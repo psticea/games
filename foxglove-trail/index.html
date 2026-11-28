@@ -1378,54 +1378,74 @@ function bakeMap(world) {
   rr(g, c0[0], c0[1], c1[0] - c0[0], c1[1] - c0[1], 26); g.stroke();
   g.setLineDash([]);
 
+  /* the hand wobble of every path is chosen once, so the ink looks the same
+     whatever size the paper is later drawn at */
+  var wob = [];
+  for (var e = 0; e < world.edges.length; e++) wob.push([(rand() - 0.5) * 9, (rand() - 0.5) * 9]);
+
+  /* Only the paper is baked here. The ink is laid on by inkMap() at the size
+     the disc is actually shown, so the symbols can be kept big and bold
+     enough to read on a phone instead of being shrunk to specks. */
+  return {
+    cv: cv, s: s, cx: cx, cy: cy, ox: ox, oy: oy, world: world, wob: wob,
+    rose: [cx + (minX - ox) * s, cy + (minY - oy) * s], smalls: {}, nSmall: 0
+  };
+}
+
+/* Ink the map on to a paper drawn at `u` CSS px per map unit. Every stroke and
+   symbol has a floor in CSS px: the landmarks a child matches to the wood stay
+   about 16px across with 1.5px lines, however small the disc. */
+function inkMap(g, m, u) {
+  var world = m.world, s = m.s, cx = m.cx, cy = m.cy, ox = m.ox, oy = m.oy;
+  function P(x, y) { return [cx + (x - ox) * s, cy + (y - oy) * s]; }
+
   /* paths, drawn with a wobble so they look inked by hand */
   g.strokeStyle = 'rgba(96,72,44,.72)';
-  g.lineWidth = 3.4; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.lineWidth = Math.max(3.4, 1.6 / u); g.lineCap = 'round'; g.lineJoin = 'round';
   for (var e = 0; e < world.edges.length; e++) {
     var ed = world.edges[e], a = world.nodes[ed.a], b = world.nodes[ed.b];
     var pa = P(a.x, a.y), pb = P(b.x, b.y);
-    var midx = (pa[0] + pb[0]) / 2 + (rand() - 0.5) * 9;
-    var midy = (pa[1] + pb[1]) / 2 + (rand() - 0.5) * 9;
+    var midx = (pa[0] + pb[0]) / 2 + m.wob[e][0];
+    var midy = (pa[1] + pb[1]) / 2 + m.wob[e][1];
     g.beginPath(); g.moveTo(pa[0], pa[1]); g.quadraticCurveTo(midx, midy, pb[0], pb[1]); g.stroke();
   }
-  g.strokeStyle = 'rgba(150,120,78,.30)'; g.lineWidth = 8;
+  g.strokeStyle = 'rgba(150,120,78,.30)'; g.lineWidth = Math.max(8, 3.4 / u);
   for (var e2 = 0; e2 < world.edges.length; e2++) {
     var ed2 = world.edges[e2], a2 = world.nodes[ed2.a], b2 = world.nodes[ed2.b];
     var pa2 = P(a2.x, a2.y), pb2 = P(b2.x, b2.y);
     g.beginPath(); g.moveTo(pa2[0], pa2[1]); g.lineTo(pb2[0], pb2[1]); g.stroke();
   }
   /* a clearing dot at every junction, so no path ever appears to stop in mid-air */
+  var jr = Math.max(5.4, 2.4 / u);
   for (var nq = 0; nq < world.nodes.length; nq++) {
     var nq2 = world.nodes[nq];
     if (nq2 === world.den) continue;
     var pn = P(nq2.x, nq2.y);
     g.fillStyle = 'rgba(238,224,192,.9)';
-    g.beginPath(); g.arc(pn[0], pn[1], 5.4, 0, TAU); g.fill();
-    g.strokeStyle = 'rgba(96,72,44,.6)'; g.lineWidth = 2;
-    g.beginPath(); g.arc(pn[0], pn[1], 5.4, 0, TAU); g.stroke();
+    g.beginPath(); g.arc(pn[0], pn[1], jr, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(96,72,44,.6)'; g.lineWidth = Math.max(2, 1 / u);
+    g.beginPath(); g.arc(pn[0], pn[1], jr, 0, TAU); g.stroke();
   }
 
-  /* landmark glyphs */
-  for (var m = 0; m < world.marks.length; m++) {
-    var mk = world.marks[m], pm = P(mk.x, mk.y);
-    drawMapGlyph(g, mk.type, pm[0], pm[1], 1);
+  /* landmark glyphs — about 26 units wide, so this floor keeps them ~16px */
+  var gk = Math.max(1, 0.64 / u);
+  for (var mi = 0; mi < world.marks.length; mi++) {
+    var mk = world.marks[mi], pm = P(mk.x, mk.y);
+    drawMapGlyph(g, mk.type, pm[0], pm[1], gk);
   }
-  /* foxgloves */
+  /* foxgloves, inked over-size so they survive on a small disc */
+  var fk = Math.max(1.6, 0.56 / u);
   for (var q = 0; q < world.gloves.length; q++) {
     var gl = world.gloves[q], pq = P(gl.x, gl.y);
-    /* the paper is shrunk hard to fit the disc in the corner, so the
-       foxgloves are inked over-size to survive the reduction */
-    drawMapGlyph(g, 'glove', pq[0], pq[1], 1.6);
+    drawMapGlyph(g, 'glove', pq[0], pq[1], fk);
   }
   /* the den — the thing you are looking for */
   var pd = P(world.den.x, world.den.y);
-  drawMapGlyph(g, 'den', pd[0], pd[1], 1.2);
+  drawMapGlyph(g, 'den', pd[0], pd[1], Math.max(1.2, 0.46 / u));
 
   /* compass rose — the paper is always north-up, so this is a fixed anchor */
-  var rx = cx + (minX - ox) * s + 60, ry = cy + (minY - oy) * s + 60;
-  drawCompassRose(g, rx, ry, 36, 'rgba(96,72,44,.78)', 'rgba(150,120,78,.35)');
-
-  return { cv: cv, s: s, cx: cx, cy: cy, ox: ox, oy: oy, world: world };
+  var rk = Math.max(1, 0.3 / u);
+  drawCompassRose(g, m.rose[0] + 60 * rk, m.rose[1] + 60 * rk, 36 * rk, 'rgba(96,72,44,.78)', 'rgba(150,120,78,.35)');
 }
 
 function drawCompassRose(g, x, y, R, ink, faint) {
@@ -2378,37 +2398,72 @@ function drawGlows() {
   }
 }
 /* ---------------------------------------------------------------- the map */
+/* The disc's paper is baked at exactly the device pixels it is shown at, ink
+   and all, so it is blitted 1:1 and stays crisp on a high-density phone. */
 function mapAtSize(m, D) {
-  var q = Math.max(96, Math.ceil(D / 32) * 32);
-  if (m.smallKey === q) return m.small;
-  var out = newCanvas(q, q);
+  var P = Math.max(64, Math.round(D * DPR));
+  var hit = m.smalls[P];
+  if (hit) return hit;
+  if (m.nSmall >= 4) { m.smalls = {}; m.nSmall = 0; }
+  var out = newCanvas(P, P);
   var g = out.getContext('2d');
+  g.imageSmoothingEnabled = true;
   g.imageSmoothingQuality = 'high';
-  g.drawImage(m.cv, 0, 0, q, q);
-  m.small = out; m.smallKey = q;
+  g.drawImage(m.cv, 0, 0, P, P);
+  g.setTransform(P / MAP_S, 0, 0, P / MAP_S, 0, 0);
+  inkMap(g, m, (P / DPR) / MAP_S);
+  m.smalls[P] = out; m.nSmall++;
   return out;
+}
+
+/* The rim and its soft drop shadow never change for a given size, so they
+   are painted once rather than asking for a 26px blur every frame. The
+   shadow values are in device pixels, as they were on the main canvas. */
+var rimCache = {};
+function rimSprite(R) {
+  var key = R.toFixed(1) + '|' + DPR.toFixed(2);
+  if (rimCache[key]) return rimCache[key];
+  var M = 64, S = Math.ceil((R + 8 + M) * 2);
+  var c = newCanvas(S * DPR, S * DPR), g = c.getContext('2d');
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var o = S / 2;
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 26; g.shadowOffsetY = 8;
+  g.fillStyle = '#2a2118';
+  g.beginPath(); g.arc(o, o, R + 8, 0, TAU); g.fill();
+  g.restore();
+  /* rim highlight; it sits just outside the paper, so it can go under it */
+  g.strokeStyle = 'rgba(226,200,150,.55)'; g.lineWidth = 2.4;
+  g.beginPath(); g.arc(o, o, R + 1.6, 0, TAU); g.stroke();
+  g.strokeStyle = 'rgba(20,14,8,.55)'; g.lineWidth = 6;
+  g.beginPath(); g.arc(o, o, R + 6, 0, TAU); g.stroke();
+  var keys = Object.keys(rimCache);
+  if (keys.length >= 4) rimCache = {};
+  rimCache[key] = { cv: c, S: S };
+  return rimCache[key];
 }
 
 function drawMapDisc(cx, cy, R, opts) {
   if (!G.map) return;
   var w = G.world, m = G.map;
+  /* snap the disc to whole device pixels so the paper is copied, not resampled */
+  cx = Math.round(cx * DPR) / DPR; cy = Math.round(cy * DPR) / DPR;
   var small = mapAtSize(m, 2 * R);
   var SS = small.width;
+  R = SS / DPR / 2;
   var k = (2 * R) / SS;
 
   ctx.save();
-  /* rim and shadow */
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 8;
-  ctx.fillStyle = '#2a2118';
-  ctx.beginPath(); ctx.arc(cx, cy, R + 8, 0, TAU); ctx.fill();
-  ctx.restore();
+  /* rim and shadow, from the cache */
+  var rim = rimSprite(R);
+  ctx.drawImage(rim.cv, cx - rim.S / 2, cy - rim.S / 2, rim.S, rim.S);
 
   ctx.save();
   ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(small, cx - R, cy - R, 2 * R, 2 * R);
   ctx.translate(cx, cy);
   ctx.scale(k, k);
-  ctx.drawImage(small, -SS / 2, -SS / 2);
 
   var s = m.s * (SS / MAP_S);
   function L(x, y) { return [(x - m.ox) * s, (y - m.oy) * s]; }
