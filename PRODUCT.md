@@ -14,11 +14,11 @@ Children of roughly 5–10, playing on a grown-up's phone in a browser or from a
 
 ## Product Purpose
 
-Five small, complete browser games, each a single round of 60–90 seconds, each practising one thinking skill. Success is a child choosing a game unaided and playing it straight away; and a grown-up feeling the whole thing is safe and unhurried.
+Six small, complete browser games, each practising one thinking skill in a short round or an untimed climb. Success is a child choosing a game unaided and playing it straight away; and a grown-up feeling the whole thing is safe and unhurried.
 
 ## Positioning
 
-Every game trains one named cognitive skill inside a very short round with **no way to lose**: Ducks in a Row — route planning; Owlet Grove — timing; Beacon Bridge — mental rotation; Foxglove Trail — map reading; Goose Down — judging risk (push your luck). No accounts, no ads, no purchases, no streaks, no score-chasing loops.
+Each game offers practice with **no way to lose**: Ducks in a Row — route planning; Owlet Grove — timing; Beacon Bridge — mental rotation; Foxglove Trail — map reading; Goose Down — judging risk (push your luck); Shadowstep Tower — predicting how light changes a shadow. No accounts, no ads, no purchases, no streaks, no score-chasing loops.
 
 ## Operating Context
 
@@ -27,20 +27,20 @@ Opened from a phone browser or added to the home screen, then played full screen
 ## Capabilities and Constraints
 
 - Static site on GitHub Pages. No build step, no framework, no bundler, no dependencies.
-- Each game is one self-contained HTML file with inline CSS and JS, rendering to `<canvas>`.
+- Each game has an HTML entry point with inline CSS and JS, rendering to `<canvas>`. Shadowstep Tower shares its local SVG dormouse with the picker.
 - The home page is a plain `index.html` with inline SVG art for each game.
 - Fonts come from Google Fonts (Baloo 2, Nunito); network is otherwise unused.
 - Persistence is `localStorage` only (best score, sound, settings).
-- **The home page must fit one screen with no scrolling, with one card per game — five since Goose Down was added** (confirmed by the user).
+- **The home page must fit one screen with no scrolling, with one card per game.**
 - Tap targets are finger-sized; a home button and a grown-ups button are visible in every game.
 
 ## Brand Commitments
 
-The five game names and their illustrated cast (the mother duck and her ducklings, the owlet, the reindeer and the beacon, the trail fox, the sleepy plush goose) are fixed, as is the existing in-game art of each. The voice is warm, plain and unhurried, and speaks to a child without baby-talk. Starfall Meadow and its fox cub Pip are no longer on the picker but remain playable by link, so their art is preserved rather than retired.
+The six games have their own illustrated cast: the mother duck and her ducklings, the owlet, the reindeer and the beacon, the trail fox, the sleepy plush goose, and Wick the paper-cut dormouse. The voice is warm, plain and unhurried, and speaks to a child without baby-talk. Starfall Meadow and its fox cub Pip are no longer on the picker but remain playable by link, so their art is preserved rather than retired.
 
 ## Evidence on Hand
 
-All five picker games exist and are playable in this repository, alongside two delisted ones (Comet Catch, Starfall Meadow) that remain reachable by link. Each has bespoke inline SVG key art on the home page and a full canvas-drawn world inside. There are no testimonials, download counts, reviews, or usage numbers, and none may be invented.
+All six picker games exist and are playable in this repository, alongside two delisted ones (Comet Catch, Starfall Meadow) that remain reachable by link. Each has bespoke SVG key art on the home page and a canvas-drawn world inside. There are no testimonials, download counts, reviews, or usage numbers, and none may be invented.
 
 ## Product Principles
 

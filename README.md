@@ -1,6 +1,6 @@
 # games
 
-Single-file browser games for kids. No build step, no server, no accounts, no API keys.
+Small browser games for kids. No build step, no server, no accounts, no API keys.
 
 **▶ [Play them here](https://psticea.github.io/games/)**
 
@@ -11,6 +11,7 @@ Single-file browser games for kids. No build step, no server, no accounts, no AP
 | Beacon Bridge | [play](https://psticea.github.io/games/beacon-bridge/) · [`beacon-bridge/`](beacon-bridge/index.html) | ~7–10 | 90s a crossing | 2D canvas, no dependencies |
 | Foxglove Trail | [play](https://psticea.github.io/games/foxglove-trail/) · [`foxglove-trail/`](foxglove-trail/index.html) | ~7–10 | 3 nights, <2 min | 2D canvas, no dependencies |
 | Goose Down | [play](https://psticea.github.io/games/goose-down/) · [`goose-down/`](goose-down/index.html) | ~7–10 | 90s | 2D canvas, no dependencies |
+| Shadowstep Tower | [play](https://psticea.github.io/games/shadowstep-tower/) · [`shadowstep-tower/`](shadowstep-tower/index.html) | 7–9 | 4 untimed floors | 2D canvas and an original SVG puppet |
 
 None of them has a "Game Over". Beacon Bridge and Foxglove Trail use **arrow keys, Space, `Q` and `H` only** — no
 mouse — and `H` closes the game and comes straight back to the picker.
@@ -19,9 +20,18 @@ Ducks in a Row is steered by **holding anywhere** on a touch screen, or by holdi
 Goose Down is played by **tapping a pillow** to pile it on and **tapping the goose** to tuck the pile in, or with `←` `→` and `↓`.
 Beacon Bridge zooms out on a narrow screen just far enough to hold the reindeer and the span being mended in the same shot, and the
 sky and the gorge run past the top and bottom of the frame so the picture still fills the screen.
-The root page is a compact picker: a painting, the game's name and a Play button for each of those five. On a phone the
-fifth card sits centred under two rows of two; sideways and on a desktop all five stand in one row; a portrait tablet shows
-three over two. It still fits one screen at every size.
+The picker fits all six games on one screen: three pairs on a portrait phone, two rows of three on tablets, and one row on wide desktops and landscape phones.
+
+## Shadowstep Tower
+
+Wick the dormouse rides the shadows of a key, a spoon and other clockroom treasures to ring the morning bell.
+Drag the lantern, or hold **Left/Right**. When the edges meet, **release** to step across; a tap or **Space/Enter** also works.
+To find a hidden bit of melody, ride past the crossing, collect a hanging chime, then bring the shadows back together.
+All eight chimes are optional. A missed crossing costs nothing, and a quiet hint marks the rail if Wick waits.
+**Q** opens the grown-ups menu; **H** returns to the picker.
+
+The art takes its cues from *Scherenschnitt* (scissor-cut paper): pierced ink silhouettes, joint pins, layers of translucent paper and one vermilion scarf. The picker and the game share the same locally drawn `wick.svg`; there are no generated paintings or remote art assets.
+Open `shadowstep-tower/index.html?test=1` to exercise the crossing and chime rules across 256 seeded towers.
 
 Two older games are still here and still playable, just no longer listed on the picker, to keep the front page short:
 Comet Catch — [play](https://psticea.github.io/games/comet-catch/) · [`comet-catch/`](comet-catch/index.html) — and
@@ -31,7 +41,7 @@ Starfall Meadow — [play](https://psticea.github.io/games/starfall-meadow/) ·
 ## On a phone
 
 Every game is driven by touch, every game has an always-visible **home button** that returns to the picker, and the picker and
-all five games try to run without browser chrome.
+all six games try to run without browser chrome.
 Full screen on the mobile web is more awkward than it looks, so it is worth being plain about what actually happens:
 
 - The Fullscreen API is **per document**. The spec fully exits fullscreen when a document unloads, so it can never survive the
