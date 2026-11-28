@@ -49,7 +49,7 @@
   .chip{
     display:inline-flex;align-items:center;gap:7px;
     padding:8px 13px 8px 11px;border:0;border-radius:999px;
-    font-family:var(--font);font-weight:800;font-size:14px;line-height:1;
+    font-family:var(--font);font-weight:800;font-size:17px;line-height:1;
     color:#2f2858;background:rgba(255,246,228,.84);
     box-shadow:0 1px 2px rgba(0,0,0,.2),0 6px 16px rgba(0,0,0,.2);
     backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
@@ -82,14 +82,26 @@
   body.playing #hud{opacity:1;}
   .gauge{display:flex;flex-direction:column;gap:1px;text-shadow:0 2px 0 rgba(15,10,40,.5);}
   .gauge b{
-    font-family:var(--font);font-weight:800;font-size:24px;line-height:.98;
+    font-family:var(--font);font-weight:800;font-size:34px;line-height:.98;
     color:var(--paper);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
   }
   .gauge span{
-    font-family:var(--caps);font-weight:900;font-size:10px;letter-spacing:.14em;
-    text-transform:uppercase;color:rgba(255,246,228,.84);
+    font-family:var(--font);font-weight:700;font-size:20px;line-height:1;
+    color:var(--paper);
   }
-  #bankGauge b{font-size:42px;color:#ffe3a3;}
+  #bankGauge b{font-size:44px;color:#ffe3a3;}
+  #timeGauge{flex-direction:row;align-items:center;gap:7px;padding-top:3px;}
+  #timeGauge svg{display:block;width:26px;height:26px;filter:drop-shadow(0 2px 0 rgba(15,10,40,.5));}
+  @media (orientation:landscape) and (max-height:520px){
+    #bankGauge{flex-direction:row;align-items:baseline;gap:8px;}
+  }
+  @media (min-width:900px) and (min-height:700px){
+    #hud{gap:26px;left:calc(env(safe-area-inset-left,0px) + 20px);}
+    #bankGauge b{font-size:56px;}
+    .gauge span{font-size:24px;}
+    #timeGauge b{font-size:42px;}
+    #timeGauge svg{width:32px;height:32px;}
+  }
   #bankGauge b.bump{animation:bump .42s cubic-bezier(.22,1,.36,1);}
   @keyframes bump{40%{transform:scale(1.16);}}
   body.lowtime #timeGauge b{color:#ffd36b;}
@@ -98,9 +110,9 @@
     position:fixed;z-index:5;pointer-events:none;
     left:50%;transform:translateX(-50%);
     bottom:calc(env(safe-area-inset-bottom,0px) + 10px);
-    font-family:var(--caps);font-weight:900;font-size:11px;letter-spacing:.13em;
-    text-transform:uppercase;color:rgba(255,246,228,.82);white-space:nowrap;
-    text-shadow:0 2px 0 rgba(20,12,30,.55);
+    font-family:var(--font);font-weight:800;font-size:clamp(21px,5.8vmin,30px);line-height:1.1;
+    color:var(--paper);white-space:nowrap;
+    text-shadow:0 2px 0 rgba(20,12,30,.75),0 4px 12px rgba(20,12,30,.7);
     opacity:0;transition:opacity .6s ease;
   }
   body.playing #hint{opacity:1;}
@@ -117,26 +129,27 @@
   .card.fading{opacity:0;}
   .card h1{
     font-family:var(--font);font-weight:800;color:var(--paper);
-    font-size:clamp(42px,12vw,80px);line-height:.94;letter-spacing:-.015em;
+    font-size:clamp(46px,13vw,96px);line-height:.94;letter-spacing:-.015em;
     text-shadow:0 3px 0 rgba(20,14,50,.45),0 14px 34px rgba(10,6,30,.5);
   }
   .card .lede{
-    margin-top:10px;font-family:var(--font);font-weight:600;
-    font-size:clamp(16px,4.3vw,21px);color:rgba(255,246,228,.95);
-    text-shadow:0 2px 0 rgba(20,14,50,.45);max-width:18em;
+    margin-top:12px;font-family:var(--font);font-weight:700;
+    font-size:clamp(22px,6.2vmin,34px);line-height:1.2;color:var(--paper);
+    text-shadow:0 2px 0 rgba(20,14,50,.5),0 4px 14px rgba(20,14,50,.6);
   }
   .card .cue{
-    margin-top:24px;font-family:var(--caps);font-weight:900;
-    font-size:12px;letter-spacing:.15em;text-transform:uppercase;
+    margin-top:24px;font-family:var(--font);font-weight:800;
+    font-size:clamp(23px,6.4vmin,34px);line-height:1.1;
     color:#2a2257;background:var(--paper);
-    padding:13px 22px;border-radius:999px;
+    padding:.42em 1.25em .36em;border-radius:999px;
     box-shadow:0 4px 0 rgba(20,14,50,.45),0 12px 26px rgba(10,6,30,.4);
     animation:breathe 2.8s ease-in-out infinite;
   }
   @keyframes breathe{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
   .card .best{
-    margin-top:16px;font-family:var(--caps);font-weight:900;font-size:11px;
-    letter-spacing:.14em;text-transform:uppercase;color:rgba(255,246,228,.82);
+    margin-top:16px;font-family:var(--font);font-weight:700;
+    font-size:clamp(21px,5.8vmin,30px);line-height:1.2;color:#ffe3a3;
+    text-shadow:0 2px 0 rgba(20,14,50,.5);
   }
   #title{
     padding-top:clamp(70px,13vh,140px);
@@ -149,31 +162,38 @@
   #endPile{display:block;height:112px;width:auto;margin-bottom:6px;overflow:visible;}
   #end .huge{
     font-family:var(--font);font-weight:800;color:var(--paper);
-    font-size:clamp(68px,19vw,132px);line-height:.86;
+    font-size:clamp(72px,20vw,140px);line-height:.86;
     font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
     text-shadow:0 4px 0 rgba(20,14,50,.45),0 16px 36px rgba(10,6,30,.5);
   }
   #end .huge.beat{color:#ffd36b;}
   #end .label{
-    font-family:var(--caps);font-weight:900;font-size:11.5px;letter-spacing:.15em;
-    text-transform:uppercase;color:rgba(255,246,228,.9);margin-top:4px;
+    font-family:var(--font);font-weight:800;font-size:clamp(32px,8.6vmin,48px);line-height:1.05;
+    color:var(--paper);margin-top:6px;
+    text-shadow:0 3px 0 rgba(20,14,50,.45);
   }
+  #end .huge.beat + .label{color:#ffd36b;}
   #end .teach{
-    margin-top:14px;font-family:var(--font);font-weight:600;
-    font-size:clamp(15px,4vw,19px);color:rgba(255,246,228,.94);max-width:18em;
-    text-shadow:0 2px 0 rgba(20,14,50,.4);
+    margin-top:14px;font-family:var(--font);font-weight:700;
+    font-size:clamp(22px,6.2vmin,34px);line-height:1.2;color:var(--paper);max-width:92vw;
+    text-shadow:0 2px 0 rgba(20,14,50,.5);
   }
   #end .tally{
-    margin-top:8px;font-family:var(--caps);font-weight:900;font-size:11px;
-    letter-spacing:.13em;text-transform:uppercase;color:rgba(255,246,228,.7);max-width:30em;
+    margin-top:8px;font-family:var(--font);font-weight:700;
+    font-size:clamp(20px,5.4vmin,28px);line-height:1.2;color:rgba(255,246,228,.8);max-width:92vw;
   }
+  #end .tally:empty{display:none;}
   @media (orientation:landscape) and (max-height:520px){
     #title,#end{justify-content:center;padding-top:20px;}
     #end .huge{font-size:clamp(48px,13vh,86px);}
-    #endPile{height:64px;}
-    .card h1{font-size:clamp(32px,8vh,56px);}
+    #endPile{height:56px;}
+    .card h1{font-size:clamp(38px,10vh,60px);}
+    .card .lede{margin-top:8px;}
     .card .cue{margin-top:14px;}
-    #end .teach{margin-top:8px;}
+    .card .best{margin-top:10px;}
+    #end .label{margin-top:2px;}
+    #end .teach{margin-top:6px;}
+    #end .tally{margin-top:4px;}
   }
   @media (prefers-reduced-motion:reduce){ .card .cue{animation:none;} #bankGauge b.bump{animation:none;} }
 
@@ -194,15 +214,15 @@
     display:flex;align-items:center;gap:10px;
   }
   #sheet .sub{
-    font-family:var(--caps);font-weight:900;font-size:10.5px;letter-spacing:.14em;
-    text-transform:uppercase;color:#6a6390;margin-top:3px;
+    font-family:var(--font);font-weight:700;font-size:15px;
+    color:#5f5885;margin:2px 0 10px;
   }
   #sheet h2{
-    font-family:var(--caps);font-weight:900;font-size:10.5px;letter-spacing:.14em;
-    text-transform:uppercase;color:#4b3f8f;margin:18px 0 6px;
+    font-family:var(--font);font-weight:800;font-size:18px;line-height:1.2;
+    color:#4b3f8f;margin:18px 0 6px;
   }
   #sheet p,#sheet li{
-    font-family:var(--font);font-weight:500;font-size:15px;line-height:1.5;color:#332c55;
+    font-family:var(--font);font-weight:500;font-size:16px;line-height:1.5;color:#332c55;
   }
   #sheet ul{margin:0 0 0 18px;}
   #sheet li{margin-bottom:5px;}
@@ -217,14 +237,14 @@
   .rule{height:1px;background:#e7e3ee;margin:18px 0 12px;}
   .footrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;}
   .btn{
-    font-family:var(--font);font-weight:800;font-size:15px;
+    font-family:var(--font);font-weight:800;font-size:16px;
     padding:11px 18px;border-radius:999px;border:0;cursor:pointer;
     background:#3b2f86;color:#fffaf0;text-decoration:none;min-height:44px;
     display:inline-flex;align-items:center;gap:7px;
   }
   .btn.ghost{background:#ece9f3;color:#332c55;}
   .btn:focus-visible{outline:3px solid #ffbe3d;outline-offset:2px;}
-  .tiny{font-size:12.5px;color:#6a6390;margin-top:12px;line-height:1.45;}
+  .tiny{font-size:14px;color:#6a6390;margin-top:12px;line-height:1.45;}
 
   #testout{
     position:fixed;inset:0;z-index:60;overflow:auto;background:#17123a;color:#e6e1ff;
@@ -241,10 +261,13 @@
 
 <div id="hud" aria-hidden="true">
   <div class="gauge" id="bankGauge"><b id="bankVal">0</b><span>Tucked in</span></div>
-  <div class="gauge" id="timeGauge"><b id="timeVal">90</b><span>Seconds</span></div>
+  <div class="gauge" id="timeGauge">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M17.8 3.6A10 10 0 1 0 22.4 17 8 8 0 0 1 17.8 3.6z" fill="#ffe3a3"/></svg>
+    <b id="timeVal">90</b>
+  </div>
 </div>
 
-<div id="hint">Tap a pillow &middot; tap the goose to tuck in</div>
+<div id="hint">Tap a pillow, then the goose</div>
 
 <div id="chrome">
   <a id="homeBtn" class="chip" href="../index.html" aria-label="Back to all games">
@@ -268,8 +291,8 @@
 
 <div class="card" id="title">
   <h1>Goose Down</h1>
-  <p class="lede">Pile pillows on the sleepy goose. Tuck them in before she yawns!</p>
-  <div class="cue" id="titleCue">Tap to start</div>
+  <p class="lede">Pile on pillows.<br>Tuck in before she yawns!</p>
+  <div class="cue" id="titleCue">Play</div>
   <p class="best" id="titleBest"></p>
 </div>
 
@@ -279,7 +302,7 @@
   <div class="label" id="endLabel">Tucked in</div>
   <p class="teach" id="endTeach"></p>
   <p class="tally" id="endTally"></p>
-  <div class="cue" id="endCue">Tap to play again</div>
+  <div class="cue" id="endCue">Play again</div>
 </div>
 
 <div id="veil" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -296,51 +319,45 @@
       </svg>
       Goose Down
     </h1>
-    <p class="sub">A note for grown-ups &nbsp;&middot;&nbsp; the game is paused</p>
+    <p class="sub">For grown-ups &nbsp;&middot;&nbsp; game paused</p>
 
-    <p>A sleepy goose sits under a washing line of pillows. Every pillow your child piles on her back makes
-    the pile worth more &mdash; and wobblier. Every few seconds she yawns, and a big yawn can topple a tall
-    pile. Tucking the pile into bed banks its points for good. The whole game is one question, asked over and
-    over: <b>one more pillow, or tuck in now?</b></p>
+    <p>Each pillow on the goose's back adds points &mdash; and wobble. Every few seconds she yawns, and a big
+    yawn can topple a tall pile. Tucking in banks the points for good. Every turn asks:
+    <b>one more pillow, or tuck in now?</b></p>
 
     <div class="cols">
       <div>
         <h2>Controls</h2>
         <ul id="ctrlList">
-          <li><b>Tap a pillow</b> on the line to drop it onto the pile.</li>
-          <li><b>Tap the goose</b> (or anywhere low on the screen) to tuck the pile into bed.</li>
-          <li><span class="kbd">&#9664;</span><span class="kbd">&#9654;</span> take the left or right pillow,
-            <span class="kbd">&#9660;</span> tuck in, on a keyboard.</li>
-          <li><span class="kbd">Space</span> start, and play again</li>
-          <li><span class="kbd">Q</span> open and close this menu &nbsp; <span class="kbd">H</span> all games</li>
+          <li><b>Tap a pillow</b> to add it to the pile.</li>
+          <li><b>Tap the goose</b> (or low on the screen) to tuck in.</li>
+          <li><span class="kbd">&#9664;</span><span class="kbd">&#9654;</span> take a pillow,
+            <span class="kbd">&#9660;</span> tuck in</li>
+          <li><span class="kbd">Space</span> start or play again</li>
+          <li><span class="kbd">Q</span> this menu &nbsp; <span class="kbd">H</span> all games</li>
         </ul>
 
         <h2>How the pile works</h2>
-        <p>The little rings above the pile show how big a yawn it can take. Wide pillows at the bottom make
-        it steadier; the star and moon cushions multiply the score but are narrow, so they are safest on top.
-        One pillow too many and it tumbles straight away.</p>
+        <p>The rings above the pile show how big a yawn it can survive. Wide pillows belong at the bottom.
+        Star and moon cushions multiply the score but are narrow, so they are safest on top.
+        One pillow too many and it falls at once.</p>
       </div>
       <div>
         <h2>What your child is practising</h2>
         <ul>
-          <li><b>Judging risk.</b> Deciding when to stop and keep what you have, while the reward for going
-            on keeps growing.</li>
-          <li><b>Reading what makes a pile steady.</b> Which pillow goes where, and why the tall pile with a
-            star near the bottom fell over.</li>
-          <li><b>Holding back.</b> The yawns get bigger towards bedtime, so the same pile that was safe early
-            is a gamble late.</li>
+          <li><b>Judging risk.</b> When to stop and keep what you have.</li>
+          <li><b>Reading a pile.</b> Which pillow goes where, and why a pile fell.</li>
+          <li><b>Holding back.</b> Yawns grow towards bedtime, so a pile that was safe early is a gamble late.</li>
         </ul>
-        <p class="tiny">This is a game, not a maths or probability lesson, and it makes no claim to make anyone
-        smarter. It does not adapt to your child and it tracks nothing. The one thing it remembers is the best
-        score on this device, kept in this browser.</p>
+        <p class="tiny">A game, not a maths lesson; it claims to make no one smarter. It doesn't adapt and
+        tracks nothing. It only keeps the best score, in this browser.</p>
       </div>
     </div>
 
     <h2>No way to lose</h2>
-    <p>One round is <b>90 seconds</b> &mdash; the moon crossing the window is the clock. There is no game over,
-    no lives and no failure sound. A toppled pile only loses the pillows that fell; everything already tucked
-    into bed stays there. At the end, whatever is still on her back is tucked in for free.</p>
-
+    <p>A round is <b>90 seconds</b>; the moon crossing the window is the clock. No game over, no lives, no
+    failure sound. A fall loses only the pillows that fell; tucked-in points stay. At the end, the pile on her
+    back is tucked in for free.</p>
     <div class="rule"></div>
     <div class="footrow">
       <button class="btn ghost" id="soundBtn" type="button">Sound: <span id="soundState">On</span></button>
@@ -348,8 +365,7 @@
       <a class="btn ghost" href="../index.html">&larr; All games</a>
       <button class="btn" id="closeBtn" type="button">Back to bed</button>
     </div>
-    <p class="tiny">Built with nothing but the browser &mdash; Canvas 2D for every picture and Web Audio for every
-    sound, all generated in the page. No images, no audio files, no libraries, no tracking.</p>
+    <p class="tiny">Drawn and voiced live with Canvas 2D and Web Audio. No images, audio files, libraries or tracking.</p>
   </div>
 </div>
 
@@ -2459,9 +2475,9 @@ function resetVisuals(){
   lean = 0; leanV = 0; lineSlide = 0; yawnBubble = 0; ringsShown = 0;
 }
 function titleText(){
-  el('titleBest').textContent = best > 0 ? 'Best so far: ' + best : '';
-  el('titleCue').textContent = TOUCH ? 'Tap to start' : 'Press space to start';
-  el('hint').innerHTML = TOUCH ? 'Tap a pillow &middot; tap the goose to tuck in' : '&larr; &rarr; take a pillow &middot; &darr; tuck in';
+  el('titleBest').textContent = best > 0 ? 'Best: ' + best : '';
+  el('titleCue').textContent = TOUCH ? 'Play' : 'Space to play';
+  el('hint').innerHTML = TOUCH ? 'Tap a pillow, then the goose' : '&larr; &rarr; take a pillow &nbsp;&middot;&nbsp; &darr; tuck in';
 }
 function startAttract(){
   attract = createSim(20261128, { round: 1e9 });
@@ -2481,13 +2497,13 @@ function startRun(){
   updateHud(sim, true);
 }
 function teachLine(st){
-  if (st.tucks === 0) return 'Tap the goose to tuck the pile in \u2014 tucked pillows are safe for good.';
-  if (st.lowStar > 0) return 'A star low in the pile is a weak spot. Stars are safest on top.';
-  if (st.greedy >= 2 && st.greedy >= st.yawned) return 'One pillow too many tips it over. When one ring is left, tuck in.';
-  if (st.yawned >= 2) return 'Yawns get bigger at bedtime. When the rings run low, tuck in first.';
-  if (st.small > st.tucks / 2) return 'Short piles are safe, but a tall pile scores far more.';
-  if (st.topples === 0) return 'Not one pile fell! A little more risk might score even more.';
-  return 'Wide pillows at the bottom make a steadier pile.';
+  if (st.tucks === 0) return 'Tap the goose to tuck in!';
+  if (st.lowStar > 0) return 'Stars are safest on top.';
+  if (st.greedy >= 2 && st.greedy >= st.yawned) return 'One ring left? Tuck in!';
+  if (st.yawned >= 2) return 'Tuck in sooner at bedtime.';
+  if (st.small > st.tucks / 2) return 'Taller piles score more!';
+  if (st.topples === 0) return 'No falls! Try one more pillow.';
+  return 'Wide pillows go at the bottom.';
 }
 function finish(){
   state = 'end';
@@ -2499,17 +2515,12 @@ function finish(){
   if (beat){ best = sim.banked; try { localStorage.setItem(STORE_BEST, String(best)); } catch (e) {} }
   el('endBig').textContent = sim.banked;
   el('endBig').classList.toggle('beat', beat && sim.banked > 0);
-  el('endLabel').textContent = beat && sim.banked > 0 ? 'Tucked in \u2014 a new best!' : 'Tucked in';
+  el('endLabel').textContent = beat && sim.banked > 0 ? 'New best!' : 'Tucked in';
   el('endTeach').textContent = teachLine(st);
-  let tally = '';
-  if (st.best){
-    tally = 'Best tuck: ' + st.best.n + (st.best.n === 1 ? ' pillow' : ' pillows') +
-            (st.best.mult > 1 ? ' \u00d7' + st.best.mult : '') + ' = ' + st.best.pot;
-  }
-  tally += (tally ? ' \u00b7 ' : '') + 'Tallest pile ' + st.tallest;
-  if (st.topples) tally += ' \u00b7 ' + st.topples + (st.topples === 1 ? ' tumble' : ' tumbles');
+  let tally = st.best ? 'Best tuck: ' + st.best.pot : '';
+  if (st.topples) tally += (tally ? ' \u00b7 ' : '') + st.topples + (st.topples === 1 ? ' tumble' : ' tumbles');
   el('endTally').textContent = tally;
-  el('endCue').textContent = TOUCH ? 'Tap to play again' : 'Press space to play again';
+  el('endCue').textContent = TOUCH ? 'Play again' : 'Space to play again';
   drawEndPile(st.best);
   setTimeout(function(){ if (state === 'end'){ show(cardEnd); endShown = true; } }, 900);
 }

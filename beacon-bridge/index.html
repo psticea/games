@@ -40,14 +40,14 @@
   #parentCard{
     width:min(92%,53em);max-height:95%;overflow:auto;
     background:var(--panel);border:1px solid rgba(240,200,138,.28);border-radius:1.1em;
-    padding:1.1em 1.5em 1em;color:var(--ink);font-size:.705em;line-height:1.42;
+    padding:1.1em 1.5em 1em;color:var(--ink);font-size:max(14px,.8em);line-height:1.42;
     box-shadow:0 20px 60px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06);
   }
   #parentCard::-webkit-scrollbar{width:.5em;}
   #parentCard::-webkit-scrollbar-thumb{background:rgba(240,200,138,.3);border-radius:1em;}
   #parentCard h1{font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:800;
     margin:0 0 .05em;font-size:1.62em;color:var(--amber);}
-  #parentCard .sub{margin:0 0 .7em;opacity:.55;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;}
+  #parentCard .sub{margin:0 0 .7em;opacity:.7;font-size:.9em;}
   #parentCard h2{font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:600;
     font-size:1.25em;margin:.62em 0 .16em;color:var(--amber);letter-spacing:.02em;}
   #parentCard p{margin:.24em 0;opacity:.88;}
@@ -61,15 +61,23 @@
   .footrow{display:flex;justify-content:space-between;align-items:center;gap:1em;margin-top:.5em;flex-wrap:wrap;}
   .soundbtn{display:inline-flex;align-items:center;gap:.4em;padding:.28em .75em;border-radius:.6em;
     background:rgba(240,200,138,.11);border:1px solid rgba(240,200,138,.3);color:var(--amber);font-weight:700;}
-  .closehint{opacity:.6;}
+  .closehint{opacity:.8;}
   .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 1.7em;align-items:start;}
-  .cols.keys ul{list-style:none;padding-left:0;}
+  .cols.keys{display:flex;flex-wrap:wrap;gap:0 1.4em;}
+  .cols.keys ul{list-style:none;padding-left:0;display:contents;}
   .levelnow{
     margin:.5em 0 .2em !important;padding:.45em .7em;border-radius:.5em;
     background:rgba(240,200,138,.09);border:1px solid rgba(240,200,138,.22);
   }
   .levelnow b{color:var(--amber);}
   @media (max-width:760px){ .cols{grid-template-columns:1fr;} }
+  @media (max-width:500px){ #parentCard{width:96%;padding:.9em 1.1em .8em;} #parentCard h2{margin:.5em 0 .1em;} }
+  /* short landscape screens: use the whole width so the card fits without scrolling */
+  @media (max-height:500px){
+    #parent{left:calc(50% - 50vw);right:auto;width:100vw;}
+    #parentCard{width:min(96%,64em);font-size:13px;line-height:1.35;padding:.8em 1.3em .7em;}
+    #parentCard h2{margin:.45em 0 .1em;}
+  }
 </style>
 </head>
 <body>
@@ -79,22 +87,21 @@
   <div id="parent" class="hidden">
     <div id="parentCard">
       <h1>Beacon Bridge</h1>
-      <p class="sub">A note for grown-ups &nbsp;&middot;&nbsp; the game is paused</p>
+      <p class="sub">For grown-ups &nbsp;&middot;&nbsp; paused</p>
 
-      <p>A reindeer has to cross a canyon before the light goes. Each of the three stone spans has a bite
-      out of it, and it takes <b>two</b> blocks to mend one: a lower one that slots into the notch, then
-      an upper one that caps it off.</p>
+      <p>Help the reindeer cross before dark. Each gap takes <b>two</b> blocks: one fills the notch,
+      one caps it.</p>
 
-      <h2 id="ctrlHead">Controls &mdash; keyboard only, nothing to click</h2>
+      <h2 id="ctrlHead">Controls</h2>
       <div class="cols keys" id="ctrlList">
         <ul>
-          <li><span class="kbd">&#9664;</span><span class="kbd">&#9654;</span> Slide the block left and right</li>
-          <li><span class="kbd">&#9650;</span><span class="kbd">&#9660;</span> Turn the block a quarter turn</li>
+          <li><span class="kbd">&#9664;</span><span class="kbd">&#9654;</span> Move the block</li>
+          <li><span class="kbd">&#9650;</span><span class="kbd">&#9660;</span> Turn it</li>
+          <li><span class="kbd">Space</span> Drop it</li>
         </ul>
         <ul>
-          <li><span class="kbd">Space</span> Drop the block into the gap</li>
-          <li><span class="kbd">Q</span> Open and close this menu</li>
-          <li><span class="kbd">H</span> Leave the game and go back to all games</li>
+          <li><span class="kbd">Q</span> This menu</li>
+          <li><span class="kbd">H</span> All games</li>
         </ul>
       </div>
 
@@ -102,37 +109,25 @@
         <div>
           <h2>What it builds</h2>
           <ul>
-            <li><b>Mental rotation.</b> Turning a shape <i>in the head</i> and picturing how it will
-              look, <i>before</i> committing. One of the most-studied spatial abilities, and it
-              underpins later geometry, map reading and design.</li>
-            <li><b>Two-step planning.</b> The next block is always shown in the corner, so the first
-              drop has to be chosen with the second already in mind. That is working memory, not trial
-              and error.</li>
-            <li><b>Persistence without sting.</b> If the finished span is wrong, both blocks float back
-              up and it is offered again. Nothing is taken away.</li>
+            <li><b>Mental rotation:</b> picturing a turned shape before placing it.</li>
+            <li><b>Planning ahead:</b> the next block is shown in the corner.</li>
+            <li><b>No losing:</b> a wrong fit floats back up.</li>
           </ul>
-
-          <h2>Session length</h2>
-          <p>Three spans and six blocks on a <b>90-second</b> light. The sky darkens as it goes, so the
-          clock is something your child can feel rather than read.</p>
+          <h2>One round</h2>
+          <p><b>90 seconds</b> of daylight. A star for each gap filled first try.</p>
         </div>
         <div>
-          <h2>How the difficulty adapts</h2>
-          <p>The game counts how many goes each span takes. An average of one and a third or better
-          nudges it up a step; two or more eases it back down, as does running out of light. One step
-          at a time, and remembered between sittings.</p>
-          <p>Six steps. Each widens the deck or brings in bigger, less symmetrical blocks, and the
-          <i>last</i> span of every crossing is always one step harder than the other two.</p>
-          <p class="levelnow">Right now: <b id="lvlNum">step 2 of 6</b> &mdash; <span id="lvlDesc"></span></p>
-          <p>After two goes at the same span, a glowing outline shows where the current block belongs,
-          so nobody ever gets stuck.</p>
+          <h2>Difficulty</h2>
+          <p>Six steps, saved on this device. Easy rounds step up; hard ones or sunset step down.
+          The last gap is one step harder. After two tries, an outline shows where the block goes.</p>
+          <p class="levelnow">Now: <b id="lvlNum">step 2 of 6</b> &mdash; <span id="lvlDesc"></span></p>
         </div>
       </div>
 
       <div class="rule"></div>
       <div class="footrow">
         <span class="soundbtn" id="soundBtn"><span class="kbd">&#9664;</span><span class="kbd">&#9654;</span>&nbsp;Sound: <span id="soundState">On</span></span>
-        <span class="closehint" id="closeHint">Press <span class="kbd">Q</span> to close and carry on playing</span>
+        <span class="closehint" id="closeHint"><span class="kbd">Q</span> Back to the game</span>
       </div>
     </div>
   </div>
@@ -192,14 +187,6 @@ const vL = ()=>VX, vR = ()=>VX+VW;
 const vT = ()=>VY, vB = ()=>VY+VH;
 /* Everything laid out for 960 wide is squeezed to fit the narrow window. */
 const uiScale = ()=>Math.min(1, VW/620);
-function withUIScale(fn){
-  const s=uiScale();
-  if(s>=1){ fn(); return; }
-  ctx.save();
-  ctx.translate(LW/2, LH/2); ctx.scale(s,s); ctx.translate(-LW/2, -LH/2);
-  fn();
-  ctx.restore();
-}
 
 /* ------------------------------------------------------------ small utils */
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -357,12 +344,12 @@ const LEVELS = [
         up:capTop(TETRO)}
 ];
 const LEVEL_BLURB = [
-  'small three-cell blocks, narrow deck',
-  'a bigger block underneath, small one on top',
-  'four-cell blocks either end, wider deck',
-  'four-cell blocks throughout',
-  'four-cell blocks on the widest deck so far',
-  'the widest deck, and the awkward S, Z and T blocks come up most'
+  'small 3-square blocks, narrow bridge',
+  'a big block below, a small one on top',
+  'some 4-square blocks, wider bridge',
+  '4-square blocks throughout',
+  '4-square blocks, wider bridge again',
+  'widest bridge, more tricky S, Z and T blocks'
 ];
 
 /* =============================================================== ONE SPAN
@@ -855,15 +842,15 @@ if(MOBILE){
 
   /* the card talks about keys; on a phone it has to talk about fingers */
   const ch=document.getElementById('ctrlHead'), cl=document.getElementById('ctrlList');
-  if(ch) ch.textContent='Controls \u2014 swipe and tap, nothing to type';
+  if(ch) ch.textContent='Controls';
   if(cl) cl.innerHTML =
-    '<ul><li><b>Swipe left or right</b> Moves the block one square \u2014 two squares takes two swipes</li>'+
-    '<li><b>Tap</b> Turn the block a quarter turn</li></ul>'+
-    '<ul><li><b>A swipe down</b> Drop the block into the gap</li>'+
-    '<li><b>The \u2630 button</b> Open and close this menu</li>'+
-    '<li><b>The \u2302 button</b> Leave the game and go back to all games</li></ul>';
+    '<ul><li><b>Swipe</b> Move one square</li>'+
+    '<li><b>Tap</b> Turn the block</li>'+
+    '<li><b>Swipe down</b> Drop it</li></ul>'+
+    '<ul><li><b>\u2630</b> This menu</li>'+
+    '<li><b>\u2302</b> All games</li></ul>';
   const chint=document.getElementById('closeHint');
-  if(chint) chint.textContent='Tap anywhere to close and carry on playing';
+  if(chint) chint.textContent='Tap anywhere to go back';
 }
 
 function togglePause(){
@@ -1949,13 +1936,18 @@ function pill(x,y,w,h,a){
   ctx.strokeStyle='rgba(255,224,176,.13)'; ctx.lineWidth=1;
   rr(x+.5,y+.5,w-1,h-1,h/2); ctx.stroke();
 }
-function keycap(x,y,label,w,h){
-  w=w||25; h=h||23;
-  ctx.fillStyle='rgba(255,244,228,.13)'; rr(x,y,w,h,6); ctx.fill();
+/* Text is laid out in world units but read in CSS pixels: these give a world
+   size that is never smaller on screen than `css` pixels. */
+const FONT='"Baloo 2", Trebuchet MS, sans-serif';
+function hudPx(design, css){ return Math.round(Math.max(design, css/viewScale)); }
+function cardPx(design, css){ return Math.round(Math.max(design*uiScale(), css/viewScale)); }
+function keycap(x,y,label,w,h,fs){
+  w=w||25; h=h||23; fs=fs||13;
+  const r=Math.min(8,h*0.26);
+  ctx.fillStyle='rgba(255,244,228,.13)'; rr(x,y,w,h,r); ctx.fill();
   ctx.strokeStyle='rgba(255,238,214,.30)'; ctx.lineWidth=1.3;
-  rr(x+.7,y+.7,w-1.4,h-1.4,6); ctx.stroke();
-  txt(label,x+w/2,y+h/2+0.5,'700 13px "Baloo 2", Trebuchet MS, sans-serif',
-      'rgba(255,247,235,.92)','center','middle');
+  rr(x+.7,y+.7,w-1.4,h-1.4,r); ctx.stroke();
+  txt(label,x+w/2,y+h/2+fs*0.06,'700 '+fs+'px '+FONT,'rgba(255,247,235,.95)','center','middle');
   return w;
 }
 function star(x,y,r,color,a){
@@ -1978,19 +1970,21 @@ function drawHUD(){
 
   /* On a narrow portrait window the strip is stacked instead of spread out. */
   const narrow = VW < 620;
-  const top = vT();
+  const top = vT(), cy = top+39;
 
-  /* beacons */
-  pill(vL()+24,top+22,132,34);
-  star(vL()+45,top+39,9,'#FFD79A',1);
-  txt('Beacons',vL()+60,top+40,'700 14px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.72)','left','middle');
-  txt(String(G.beacons),vL()+138,top+39,'700 17px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','right','middle');
+  /* beacons lit so far: a star and a number */
+  const bf=hudPx(19,24), ph=Math.max(34,bf+14), sr=Math.max(9,bf*0.44);
+  ctx.font='800 '+bf+'px '+FONT;
+  const pw=ph*0.42+sr*2+bf*0.36+ctx.measureText(String(G.beacons)).width+ph*0.5;
+  pill(vL()+24,cy-ph/2,pw,ph);
+  star(vL()+24+ph*0.42+sr,cy,sr,'#FFD79A',1);
+  txt(String(G.beacons),vL()+24+ph*0.42+sr*2+bf*0.36,cy+bf*0.06,'800 '+bf+'px '+FONT,'#FFE8C4','left','middle');
 
   /* span progress */
   const gap=narrow?27:30;
   const x0=narrow ? vR()-24-(SPANS-1)*gap : LW/2-((SPANS-1)*gap)/2;
   for(let i=0;i<SPANS;i++){
-    const px=x0+i*gap, py=top+39, done=G.spans[i] && G.spans[i].filled;
+    const px=x0+i*gap, py=cy, done=G.spans[i] && G.spans[i].filled;
     ctx.fillStyle = done ? '#FFD79A' : 'rgba(246,235,225,.20)';
     ctx.beginPath(); ctx.arc(px,py,6.5,0,6.2832); ctx.fill();
     if(done && G.spans[i].clean){
@@ -2002,13 +1996,11 @@ function drawHUD(){
     }
   }
 
-  /* daylight */
+  /* daylight: the bar and its little sun say it without a label */
   const bw=narrow ? VW-48 : 176;
   const bx=narrow ? vL()+24 : vR()-24-bw;
-  const by=narrow ? top+82 : top+28, bh=15;
+  const bh=15, by=narrow ? top+74 : cy-bh/2;
   const k=clamp(G.time/ROUND_TIME,0,1);
-  txt('DAYLIGHT',bx,by-11,'700 10px Nunito, Trebuchet MS, sans-serif',
-      'rgba(246,235,225,.45)','left','middle');
   ctx.fillStyle='rgba(22,16,30,.5)'; rr(bx,by,bw,bh,bh/2); ctx.fill();
   const lg=ctx.createLinearGradient(bx,0,bx+bw,0);
   lg.addColorStop(0,'#E9925C'); lg.addColorStop(.55,'#F6BF7C'); lg.addColorStop(1,'#FFE6B4');
@@ -2027,49 +2019,90 @@ function drawHUD(){
   /* the block that is coming next, so both drops can be planned at once */
   if(G.scene==='play' && piece.sp && piece.sp.step===0 && !piece.sp.filled){
     const nq=piece.sp.queue[1];
-    const px=narrow ? vR()-108 : LW-118, py=top+(narrow ? 112 : 64);
-    ctx.fillStyle='rgba(22,16,30,.46)'; rr(px,py,94,74,12); ctx.fill();
-    ctx.strokeStyle='rgba(255,224,176,.14)'; ctx.lineWidth=1; rr(px+.5,py+.5,93,73,12); ctx.stroke();
-    txt('NEXT',px+47,py+14,'700 10px Nunito, Trebuchet MS, sans-serif',
-        'rgba(246,235,225,.5)','center','middle');
-    miniShape(nq.rots[nq.startRot], px+47, py+45, 13);
+    const nf=hudPx(15,20), nfont='800 '+nf+'px '+FONT;
+    ctx.font=nfont;
+    const nw=Math.max(94, Math.ceil(ctx.measureText('Next').width)+28), lh=nf+6, nh=lh+60;
+    const px=narrow ? vR()-nw-14 : LW-nw-24, py=top+(narrow ? 94 : 64);
+    ctx.fillStyle='rgba(22,16,30,.5)'; rr(px,py,nw,nh,12); ctx.fill();
+    ctx.strokeStyle='rgba(255,224,176,.14)'; ctx.lineWidth=1; rr(px+.5,py+.5,nw-1,nh-1,12); ctx.stroke();
+    txt('Next',px+nw/2,py+4+nf/2+nf*0.06,nfont,'rgba(255,240,222,.94)','center','middle');
+    miniShape(nq.rots[nq.startRot], px+nw/2, py+lh+30, 13);
   }
 
   drawHint0();
 }
 function drawHint0(){
   if(MOBILE){ drawTouchHint(); return; }
-  /* the one-line control strip */
+  /* the one-line control strip, never smaller than 16 CSS px */
   const items=[['\u25C0','\u25B6','Move'],['\u25B2','\u25BC','Turn'],['Space','','Drop'],['Q','','Grown-ups'],['H','','Home']];
+  const layout=(m,draw,x,y,h)=>{
+    const lf='700 '+Math.round(16*m)+'px '+FONT, kh=25*m, kf=Math.round(14*m), ky=y+(h-kh)/2;
+    for(const it of items){
+      const kw=(it[0].length>2?52:27)*m;
+      if(draw) keycap(x,ky,it[0],kw,kh,kf);
+      x += kw + 2*m;
+      if(it[1]){ if(draw) keycap(x,ky,it[1],27*m,kh,kf); x += 29*m; }
+      x += 6*m;
+      ctx.font=lf;
+      if(draw) txt(it[2],x,y+h/2+m,lf,'rgba(246,235,225,.94)','left','middle');
+      x += ctx.measureText(it[2]).width + 22*m;
+    }
+    return x;
+  };
   ctx.save();
-  ctx.font='700 14px Nunito, Trebuchet MS, sans-serif';
-  let w=26;
-  for(const it of items){
-    w += (it[0].length>2?46:25) + (it[1]?27:0) + 8 + ctx.measureText(it[2]).width + 22;
-  }
-  const x0=LW/2-w/2, y=vB()-44;
-  pill(x0,y,w,34,.42);
-  let x=x0+16;
-  for(const it of items){
-    x += keycap(x,y+5.5,it[0], it[0].length>2?46:25) + 2;
-    if(it[1]) x += keycap(x,y+5.5,it[1]) + 2;
-    x += 6;
-    txt(it[2],x,y+17.5,'700 14px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.78)','left','middle');
-    x += ctx.measureText(it[2]).width + 22;
+  let m=Math.max(1, 1/viewScale);
+  const w1=layout(m,false,0,0,0)+10*m;
+  if(w1>LW-40) m*= (LW-40)/w1;
+  const w=layout(m,false,0,0,0)+10*m, h=36*m;
+  const x0=LW/2-w/2, y=vB()-10*m-h;
+  pill(x0,y,w,h,.5);
+  layout(m,true,x0+16*m,y,h);
+  ctx.restore();
+}
+/* Picture of what each gesture does, matching the arrows drawn round the block. */
+function gestureIcon(kind,x,cy,w,f){
+  ctx.save();
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle='#FFE0A8'; ctx.fillStyle='#FFE0A8'; ctx.lineWidth=Math.max(2,f*0.12);
+  const hd=f*0.22;
+  ctx.beginPath();
+  if(kind==='turn'){
+    const r=f*0.34, cx=x+w/2, ty=cy+f*0.06, a0=-Math.PI*0.92, a1=-Math.PI*0.12;
+    ctx.arc(cx,ty,r,a0,a1);
+    cueHead(cx+Math.cos(a1)*r, ty+Math.sin(a1)*r, -Math.sin(a1), Math.cos(a1), hd);
+    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx,ty+f*0.04,f*0.09,0,6.2832); ctx.fill();
+  }else if(kind==='move'){
+    const mid=x+w/2;
+    ctx.moveTo(mid-f*0.14,cy); ctx.lineTo(x,cy);   cueHead(x,cy,-1,0,hd);
+    ctx.moveTo(mid+f*0.14,cy); ctx.lineTo(x+w,cy); cueHead(x+w,cy,1,0,hd);
+    ctx.stroke();
+  }else{
+    const cx=x+w/2, y1=cy+f*0.38;
+    ctx.moveTo(cx,cy-f*0.38); ctx.lineTo(cx,y1); cueHead(cx,y1,0,1,hd);
+    ctx.stroke();
   }
   ctx.restore();
 }
 /* the finger version of the strip, plus the two round buttons */
 function drawTouchHint(){
   ctx.save();
-  const lines = G.scene==='play'
-    ? ['\u25C0 swipe \u25B6  one square   \u00B7   tap  turn', 'swipe down \u25BC  drop']
-    : ['tap anywhere to play'];
-  const w=Math.min(VW-24, 320), x0=LW/2-w/2, h=lines.length>1?46:30, y=vB()-62-h;
-  pill(x0,y,w,h,.42);
-  for(let i=0;i<lines.length;i++){
-    txt(lines[i],LW/2,y+(lines.length>1?16+i*17:15),
-        '700 13px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.80)','center','middle');
+  if(G.scene==='play'){
+    const f=hudPx(15,20), font='800 '+f+'px '+FONT;
+    const items=[['Tap','turn',f*0.95],['Swipe','move',f*1.5],['Swipe','drop',f*0.6]];
+    const gap=f*0.32, sep=f*0.95, padX=f*0.8, h=Math.round(f*1.9);
+    ctx.font=font;
+    let w=padX*2+sep*(items.length-1);
+    for(const it of items) w+=ctx.measureText(it[0]).width+gap+it[2];
+    const x0=LW/2-w/2, y=vB()-62-h, cy=y+h/2;
+    pill(x0,y,w,h,.55);
+    let x=x0+padX;
+    for(const it of items){
+      txt(it[0],x,cy+f*0.06,font,'rgba(250,240,230,.96)','left','middle');
+      x+=ctx.measureText(it[0]).width+gap;
+      gestureIcon(it[1],x,cy,it[2],f);
+      x+=it[2]+sep;
+    }
   }
   for(const b of touchBtns()){
     ctx.fillStyle='rgba(22,16,30,.5)';
@@ -2077,7 +2110,7 @@ function drawTouchHint(){
     ctx.strokeStyle='rgba(255,224,176,.26)'; ctx.lineWidth=1;
     ctx.beginPath(); ctx.arc(b.x,b.y,b.r-.5,0,6.2832); ctx.stroke();
     txt(b.id==='menu'?'\u2630':'\u2302', b.x, b.y+1,
-        '700 '+Math.round(b.r*1.05)+'px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','center','middle');
+        '700 '+Math.round(b.r*1.05)+'px '+FONT,'#FFE8C4','center','middle');
   }
   ctx.restore();
 }
@@ -2089,51 +2122,58 @@ function panel(w,h,cy){
   ctx.strokeStyle='rgba(255,212,150,.26)'; ctx.lineWidth=1.5;
   rr(x+.75,y+.75,w-1.5,h-1.5,20); ctx.stroke();
 }
-function blink(){ return REDUCED ? 0.84 : 0.62+Math.sin(G.t*2.4)*0.22; }
-function drawTitle(){ withUIScale(drawTitle0); }
-function drawTitle0(){
-  panel(590,222,168);
-  txt('Beacon Bridge',LW/2,114,'700 50px "Baloo 2", Trebuchet MS, sans-serif','#FFD79A','center','middle');
-  txt('Turn the block. Fill the gap. Walk the reindeer home.',LW/2,162,
-      '600 17px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.78)','center','middle');
-  txt('Three spans \u00B7 two blocks each \u00B7 ninety seconds of light',LW/2,190,
-      '600 13px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.45)','center','middle');
-  ctx.save(); ctx.globalAlpha=blink();
-  txt(MOBILE?'Tap  to begin':'Press  SPACE  to begin',LW/2,232,'700 21px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','center','middle');
-  ctx.restore();
-  star(LW/2-206,114,10,'#FFD79A',.75);
-  star(LW/2+206,114,10,'#FFD79A',.75);
-}
-function drawCrossed(){ withUIScale(drawCrossed0); }
-function drawCrossed0(){
-  panel(500,206,168);
-  txt('Beacon Lit!',LW/2,110,'700 40px "Baloo 2", Trebuchet MS, sans-serif','#FFD79A','center','middle');
-  txt(Math.round(G.time)+' seconds of light to spare',LW/2,148,
-      '600 15px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.72)','center','middle');
-  const gap=42, x0=LW/2-((SPANS-1)*gap)/2;
-  for(let i=0;i<SPANS;i++){
-    if(i<G.cleanSpans) star(x0+i*gap,186,15,'#FFD79A',1);
-    else star(x0+i*gap,186,15,'#F6EBE1',.20);
+function blink(){ return REDUCED ? 0.95 : 0.8+Math.sin(G.t*2.4)*0.18; }
+const cardHead=t=>{ const s=cardPx(52,34); return {t, size:s, font:'800 '+s+'px '+FONT, col:'#FFD79A'}; };
+const cardLine=t=>{ const s=cardPx(24,21); return {t, size:s, font:'700 '+s+'px '+FONT, col:'rgba(250,240,230,.95)'}; };
+const cardTap =t=>{ const s=cardPx(26,22); return {t, size:s, font:'800 '+s+'px '+FONT, col:'#FFE8C4', blink:true}; };
+/* A title or end card: a few short lines on a dark panel, in the sky between
+   the HUD and the reindeer's antlers so the bridge stays in view. */
+function drawCard(rows){
+  const k=uiScale();
+  let w=0, h=0;
+  for(const r of rows){
+    if(r.stars!==undefined){ r.h=r.r*2.5; r.w=r.r*2*SPANS+r.r*0.9*(SPANS-1); }
+    else{ ctx.font=r.font; r.w=ctx.measureText(r.t).width; r.h=r.size*1.22; }
+    w=Math.max(w, r.deco ? r.w+r.size*1.4 : r.w); h+=r.h;
   }
-  txt('a star for every span built first go',LW/2,214,
-      '600 12px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.42)','center','middle');
-  ctx.save(); ctx.globalAlpha=blink();
-  txt(MOBILE?'Tap  for a new bridge':'Press  SPACE  for a new bridge',LW/2,244,'700 20px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','center','middle');
-  ctx.restore();
+  const body=rows[rows.length-1].size;
+  const padX=Math.max(30*k, body*1.1), padY=Math.max(18*k, body*0.6), gapY=body*0.3;
+  h+=padY*2+gapY*(rows.length-1);
+  w=Math.min(VW-16, Math.max(w+padX*2, 300*k));
+  const hudBottom = vT() + (G.scene==='title' ? 12 : (VW<620 ? 100 : 62));
+  const y0=Math.max(hudBottom, DECK_Y-112-h);
+  panel(w,h,y0+h/2);
+  let y=y0+padY;
+  for(const r of rows){
+    const mid=y+r.h/2;
+    if(r.stars!==undefined){
+      const g=r.r*2.9, sx=LW/2-((SPANS-1)*g)/2;
+      for(let i=0;i<SPANS;i++) star(sx+i*g,mid,r.r,i<r.stars?'#FFD79A':'#F6EBE1',i<r.stars?1:.2);
+    }else{
+      ctx.save(); if(r.blink) ctx.globalAlpha=blink();
+      txt(r.t,LW/2,mid+r.size*0.06,r.font,r.col,'center','middle');
+      ctx.restore();
+      if(r.deco){
+        const d=r.w/2+r.size*0.55;
+        star(LW/2-d,mid,r.size*0.2,'#FFD79A',.75); star(LW/2+d,mid,r.size*0.2,'#FFD79A',.75);
+      }
+    }
+    y+=r.h+gapY;
+  }
 }
-function drawDusk(){ withUIScale(drawDusk0); }
-function drawDusk0(){
+const tapTo=t=>MOBILE ? 'Tap to '+t : 'Press Space to '+t;
+function drawTitle(){
+  const head=cardHead('Beacon Bridge'); head.deco=true;
+  drawCard([head, cardLine('Fill the gaps before dark'), cardTap(tapTo('play'))]);
+}
+function drawCrossed(){
+  drawCard([cardHead('Beacon lit!'), {stars:G.cleanSpans, r:cardPx(15,14)}, cardTap(tapTo('play again'))]);
+}
+function drawDusk(){
   const built=G.spans.filter(s=>s.filled).length;
-  panel(510,192,168);
-  txt('Dusk',LW/2,112,'700 40px "Baloo 2", Trebuchet MS, sans-serif','#FFD79A','center','middle');
-  txt(built===0 ? 'The reindeer settles in to wait for morning.'
-                : 'You built '+built+' of '+SPANS+' spans before the light went.',
-      LW/2,152,'600 16px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.78)','center','middle');
-  txt('The next bridge will be a little kinder.',LW/2,178,
-      '600 13px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.45)','center','middle');
-  ctx.save(); ctx.globalAlpha=blink();
-  txt(MOBILE?'Tap  to try again':'Press  SPACE  to try again',LW/2,226,'700 20px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','center','middle');
-  ctx.restore();
+  drawCard([cardHead('Sunset'),
+            cardLine(built===0 ? 'The reindeer will wait' : built+' of '+SPANS+' gaps filled!'),
+            cardTap(tapTo('try again'))]);
 }
 
 /* ===================================================================== BOOT */

@@ -48,10 +48,10 @@
   body.touch{height:100dvh;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none;}
   body.touch #stage{height:100dvh;}
   body.touch .topleft{left:12px;top:calc(10px + env(safe-area-inset-top));gap:6px;}
-  body.touch .pill{font-size:12px;padding:5px 12px 5px 10px;gap:7px;}
-  body.touch .pill .lbl{font-size:9.5px;letter-spacing:1px;}
-  body.touch .fogbar{width:82px;height:7px;}
-  body.touch #gloves svg{width:12px;height:16px;}
+  body.touch .pill{font-size:16px;padding:5px 12px 5px 11px;gap:7px;}
+  body.touch .pill .lbl{font-size:12px;letter-spacing:.6px;}
+  body.touch .fogbar{width:82px;height:9px;}
+  body.touch #gloves svg{width:14px;height:19px;}
   body.touch .controls{display:none;}
   body.touch .veil{touch-action:pan-y;padding:18px 14px calc(18px + env(safe-area-inset-bottom));}
   body.touch .touchbar{
@@ -84,7 +84,7 @@
     background:rgba(11,26,32,.62);
     border:1px solid rgba(226,206,166,.20);
     border-radius:999px;
-    color:#e9dcc4;font-weight:800;font-size:13px;letter-spacing:.4px;
+    color:#f4ead9;font-weight:800;font-size:16px;letter-spacing:.2px;
     font-family:inherit;
     backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
     box-shadow:0 6px 18px rgba(0,0,0,.30);
@@ -103,12 +103,12 @@
     background:rgba(11,26,32,.62);
     border:1px solid rgba(226,206,166,.20);
     border-radius:999px;padding:7px 16px 7px 13px;
-    font-weight:800;font-size:14px;letter-spacing:.4px;
-    color:#e9dcc4;
+    font-weight:800;font-size:17px;letter-spacing:.3px;
+    color:#f4ead9;
     backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
     box-shadow:0 6px 18px rgba(0,0,0,.30);
   }
-  .pill .lbl{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:#9fb5ad;font-weight:800;}
+  .pill .lbl{font-size:13px;letter-spacing:.9px;text-transform:uppercase;color:#b9cdc5;font-weight:800;}
   .fogbar{
     width:126px;height:8px;border-radius:999px;overflow:hidden;
     background:rgba(255,255,255,.13);
@@ -122,7 +122,7 @@
   }
   .fogbar.low i{background:linear-gradient(90deg,#e8b06a,#e5806a);}
   #gloves{display:inline-flex;gap:5px;align-items:center;}
-  #gloves svg{display:block;width:14px;height:19px;}
+  #gloves svg{display:block;width:16px;height:22px;}
   #gloves svg.off{opacity:.24;}
 
   /* ---------- bottom control strip ---------- */
@@ -134,31 +134,23 @@
     border-radius:999px;padding:8px 20px;
     backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
     box-shadow:0 8px 22px rgba(0,0,0,.34);
-    font-size:14px;font-weight:800;color:#dfd2ba;letter-spacing:.3px;
+    font-size:17px;font-weight:800;color:#f0e5cf;letter-spacing:.3px;
     white-space:nowrap;max-width:96vw;
   }
   .controls span{display:inline-flex;align-items:center;gap:6px;}
-  .controls .short{display:none;}
   kbd{
     display:inline-flex;align-items:center;justify-content:center;
-    min-width:27px;height:26px;padding:0 8px;
+    min-width:30px;height:29px;padding:0 8px;
     background:linear-gradient(180deg,#f6ecd8,#dcccae);
     border:1.5px solid #b9a685;border-bottom-width:3px;border-radius:7px;
-    font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:13px;color:#3b2d1e;
+    font-family:'Baloo 2',system-ui,sans-serif;font-weight:800;font-size:15px;color:#3b2d1e;
     line-height:1;
   }
-  kbd.wide{min-width:62px;}
-  @media (max-width:1080px){
-    .controls{font-size:12.5px;gap:12px;padding:7px 15px;}
-    .controls kbd{min-width:23px;height:23px;padding:0 6px;font-size:11.5px;}
-    .controls kbd.wide{min-width:50px;}
-    .controls .long{display:none;}
-    .controls .short{display:inline;}
-  }
+  kbd.wide{min-width:66px;}
   @media (max-width:760px){
-    .controls{font-size:11px;gap:8px;padding:6px 12px;}
-    .controls kbd{min-width:20px;height:21px;padding:0 5px;font-size:10.5px;}
-    .controls kbd.wide{min-width:42px;}
+    .controls{font-size:15px;gap:12px;padding:6px 14px;}
+    .controls kbd{min-width:24px;height:24px;padding:0 6px;font-size:13px;}
+    .controls kbd.wide{min-width:50px;}
   }
 
   /* ---------- overlays ---------- */
@@ -184,28 +176,28 @@
     letter-spacing:.3px;
   }
   .card h3{
-    font-family:'Baloo 2',system-ui,sans-serif;font-size:15px;margin:20px 0 7px;font-weight:800;
-    text-transform:uppercase;letter-spacing:1.4px;color:#8a6a3f;
+    font-family:'Baloo 2',system-ui,sans-serif;font-size:20px;margin:20px 0 6px;font-weight:800;
+    letter-spacing:.2px;color:#8a6a3f;
   }
-  .card p{margin:0 0 10px;font-size:15px;line-height:1.6;color:#4a3a27;}
-  .card ul{margin:0;padding-left:19px;font-size:15px;line-height:1.62;color:#4a3a27;}
+  .card p{margin:0 0 10px;font-size:16px;line-height:1.55;color:#4a3a27;}
+  .card ul{margin:0;padding-left:19px;font-size:16px;line-height:1.55;color:#4a3a27;}
   .card li{margin-bottom:5px;}
   .card li b{color:#3b2d1e;}
-  .lede{font-size:16.5px;color:#5a452c;}
+  .lede{font-size:17.5px;color:#5a452c;}
   .rowkeys{display:flex;flex-wrap:wrap;gap:9px 20px;margin:4px 0 2px;}
-  .rowkeys div{display:inline-flex;align-items:center;gap:7px;font-size:14.5px;font-weight:700;color:#4a3a27;}
+  .rowkeys div{display:inline-flex;align-items:center;gap:7px;font-size:16px;font-weight:700;color:#4a3a27;}
   .closehint{
-    margin-top:20px;text-align:center;font-size:13.5px;font-weight:800;
+    margin-top:20px;text-align:center;font-size:15px;font-weight:800;
     color:#8a6a3f;letter-spacing:.4px;
   }
   .readout{
     margin-top:14px;background:rgba(120,95,55,.11);border:1px solid rgba(120,95,55,.22);
-    border-radius:13px;padding:11px 15px;font-size:13.5px;line-height:1.6;color:#5a452c;
+    border-radius:13px;padding:11px 15px;font-size:15px;line-height:1.55;color:#5a452c;
   }
   .readout b{color:#3b2d1e;}
   @media (max-width:560px){
     .card{padding:22px 20px 20px;}
-    .controls{gap:11px;font-size:12.5px;padding:7px 14px;}
+    .controls{gap:11px;font-size:15px;padding:7px 14px;}
   }
 </style>
 </head>
@@ -219,8 +211,8 @@
     <div class="pill"><span class="lbl opt">Foxgloves</span><span id="gloves"></span></div>
   </div>
   <div class="controls">
-    <span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> <span class="long">or hold the mouse &mdash; </span>run</span>
-    <span><kbd class="wide">Space</kbd> <span class="long">or click the fox &mdash; sniff, puts you on the map</span><span class="short">sniff</span></span>
+    <span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> run</span>
+    <span><kbd class="wide">Space</kbd> sniff</span>
   </div>
 </div>
 
@@ -232,75 +224,61 @@
 <div class="veil" id="parentVeil">
   <div class="card">
     <h2>Foxglove Trail &mdash; for grown&#8209;ups</h2>
-    <p class="lede">A quiet map&#8209;reading game for roughly ages 7&ndash;10. A round is three short nights and
-    takes about two minutes. There is no way to lose.</p>
+    <p class="lede">A quiet map&#8209;reading game for roughly ages 7&ndash;10. Three short nights, about two
+    minutes. There is no way to lose.</p>
     <div class="snd"><button type="button" id="btnSound">Sound: on</button><button type="button" id="btnBack">Back to the wood</button></div>
 
     <h3>Controls</h3>
     <div class="touchonly">
       <ul>
-        <li><b>Touch and hold</b> anywhere &mdash; the fox runs towards your finger for as long as you hold.</li>
-        <li><b>Tap the fox</b> (or just beside it, in the middle of the screen) &mdash; sniff, which pulses your
-        position onto the map.</li>
-        <li><b>Tap anywhere</b> on a title or between&#8209;nights screen to carry on.</li>
-        <li><b>Grown&#8209;ups</b> and <b>All games</b> are the two buttons along the bottom.</li>
+        <li><b>Touch and hold</b> &mdash; the fox runs towards your finger.</li>
+        <li><b>Tap the fox</b> &mdash; sniff: the fox shows up on the map.</li>
+        <li><b>Tap</b> a title or end&#8209;of&#8209;night card to carry on.</li>
       </ul>
-      <p style="margin-top:10px">The game fills the whole screen once you touch it, and the browser bars go away.</p>
+      <p style="margin-top:10px">The game goes full screen on the first touch.</p>
     </div>
     <div class="rowkeys keysonly">
-      <div><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> run through the wood</div>
-      <div><kbd class="wide">Space</kbd> sniff &mdash; pulses your position onto the map</div>
-      <div><kbd class="wide">Space</kbd> or <kbd class="wide">Enter</kbd> starts and continues</div>
-      <div><kbd>Q</kbd> open / close this menu (the game pauses); <kbd>Esc</kbd> closes it</div>
-      <div><kbd>H</kbd> leave the game and go back to all games (during a night, press it twice)</div>
+      <div><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> run</div>
+      <div><kbd class="wide">Space</kbd> sniff (shows the fox on the map)</div>
+      <div><kbd class="wide">Space</kbd> or <kbd class="wide">Enter</kbd> start / carry on</div>
+      <div><kbd>Q</kbd> this menu (pauses); <kbd>Esc</kbd> closes it</div>
+      <div><kbd>H</kbd> all games (twice during a night)</div>
       <div><kbd>M</kbd> sound on / off</div>
     </div>
-    <p class="keysonly" style="margin-top:10px">With a mouse: <b>hold the button</b> and the fox runs towards the
-    pointer; <b>click the fox</b> to sniff; click anywhere on a title or between&#8209;nights screen to carry on.
-    The two buttons along the bottom open this menu and go back to all games.</p>
+    <p class="keysonly" style="margin-top:10px">Mouse: <b>hold</b> to run towards the pointer, <b>click the fox</b> to sniff,
+    click to carry on.</p>
 
     <h3>What you do</h3>
-    <p>A fox has to get home to the den before the evening fog closes in. You can only see a little way
-    through the trees &mdash; but a paper map in the corner shows the <em>whole</em> wood, with the den marked
-    by a dotted ring. <b>The map is always drawn the same way up as the screen</b>, so &ldquo;the den is
-    up&#8209;left on the paper&rdquo; means &ldquo;run up&#8209;left from here.&rdquo; Landmarks &mdash; log,
-    standing stone, berry bush, mushroom ring, pond &mdash; are drawn both in the wood and on the map, so a
-    child can match them up. The trails are quick going; the brambles between them slow the fox to a
-    crawl, so cutting straight through the wood does not pay &mdash; reading the map does.</p>
-    <p>Each night adds one thing to read. Night one is just the trails. On night two a storm has brought a
-    tree down across the best way home &mdash; a red &#10005; on the map &mdash; so the child has to find a way
-    round on paper. Night three is the biggest wood, with two fallen trees and thick fog. The woods are chosen so that
-    simply taking whichever trail points at home often leads into a dead end or a fallen tree: the map has to be read.
-    Pink foxgloves are an optional bonus: a night is graded against the best way home <em>through the foxgloves
-    actually picked</em>, so a well&#8209;planned detour costs nothing. On nights one and two the fog allows every foxglove
-    on a well&#8209;read route; on night three it allows all but one, so choosing which to leave is part of the plan.</p>
+    <p>Get the fox home to the den before the fog closes in. Only a little of the wood is visible, but the paper
+    map shows all of it. <b>The map is always the same way up as the screen</b>: up&#8209;left on the paper means
+    run up&#8209;left. Landmarks (log, stone, berry bush, mushrooms, pond) appear in the wood and on the map.
+    Trails are quick; brambles are very slow, so cutting straight across does not pay.</p>
+    <p>Night one is just trails. Night two adds a fallen tree across the best way (a red &#10005;). Night three is
+    the biggest wood, with two fallen trees and thick fog. Following whichever trail points home often leads into
+    a dead end, so the map has to be read. Pink foxgloves are an optional bonus: a night is graded against the
+    best way <em>through the foxgloves picked</em>, so a well&#8209;planned detour costs nothing. On night three the
+    fog allows all but one foxglove.</p>
 
     <h3>What it practises</h3>
     <ul>
-      <li><b>Turning a bird&#8217;s&#8209;eye map into a direction to run.</b> The paper stays north&#8209;up and
-      small, so the child keeps translating &ldquo;up&#8209;left on the map&rdquo; into &ldquo;up&#8209;left from here.&rdquo;</li>
-      <li><b>Choosing a route through branching trails</b> &mdash; including re&#8209;planning round a fallen tree,
-      and deciding whether a foxglove is worth the detour before the fog closes in.</li>
-      <li><b>Matching landmarks.</b> Every junction carries a landmark drawn both in the wood and on the paper.</li>
-      <li><b>Keeping track of where you are.</b> Sniffing (which shows the fox on the map) recharges slowly, so
-      it pays to keep a running sense of position rather than checking constantly.</li>
+      <li><b>Turning a bird&#8217;s&#8209;eye map into a direction to run.</b> The map never rotates.</li>
+      <li><b>Choosing a route</b> through branching trails, round fallen trees, and past foxgloves worth the detour.</li>
+      <li><b>Matching landmarks</b> between the wood and the paper.</li>
+      <li><b>Keeping track of position.</b> Sniffing recharges slowly, so it pays to keep a running sense of place.</li>
     </ul>
     <p>It is practice at reading this kind of map, not a claim about wider ability.</p>
 
     <h3>How it adapts, and how it ends</h3>
-    <p>Each night earns up to three stars for how quick the route was compared with the best way home through
-    the foxgloves picked (3&#9733; at 88%, 2&#9733; at 68%; &ldquo;the best way&rdquo; at 95%) &mdash; brambles count as slow ground,
-    and standing still to read the map costs nothing: the stars ignore it, and the fog waits while the fox stands still. After each night the map is shown again with the fox&#8217;s own
-    trail and the best way drawn on it, the junction where the two parted is ringed, and the card names it by its
-    landmark (&ldquo;At the Berry Bush, the best way went up&rdquo;). A rolling estimate of skill in this browser changes only
-    <b>how complicated the trail system is</b> &mdash; a wider wood, more junctions, more tempting wrong turns. The
-    map never rotates. Struggling brings the scaffolding back &mdash; a wider circle of sight, a
-    faster&#8209;recharging sniff, and a breadcrumb trail on the paper. There is no failure state: if the fog closes
-    in completely, an owl calls from the den &mdash; you can hear which side it is on &mdash; a soft glow points
-    home, and that night tops out at two stars. The night still finishes.</p>
+    <p>Stars compare the route with the best way through the foxgloves picked (3&#9733; at 88%, 2&#9733; at 68%;
+    &ldquo;best way&rdquo; at 95%). Brambles count as slow ground. Standing still costs nothing: the fog waits.
+    After each night the map shows the fox&#8217;s trail and the best way, rings the junction where they parted,
+    and names it (&ldquo;At the Berry Bush, go up&rdquo;). A skill estimate in this browser changes only <b>how
+    complicated the trails are</b>. Struggling brings back helpers: a wider circle of sight, a quicker sniff, and
+    a breadcrumb trail. If the fog closes in, an owl calls from the den and a glow points home; that night tops
+    out at two stars, and still finishes.</p>
     <div class="readout" id="readout"></div>
-    <div class="closehint keysonly">Press <kbd>Q</kbd> or <kbd>Esc</kbd>, or click anywhere, to close and carry on</div>
-    <div class="closehint touchonly">Tap anywhere to close and carry on</div>
+    <div class="closehint keysonly">Press <kbd>Q</kbd> or <kbd>Esc</kbd>, or click, to close</div>
+    <div class="closehint touchonly">Tap anywhere to close</div>
   </div>
 </div>
 
@@ -2513,7 +2491,7 @@ function askLeave(fromKey) {
   var b = document.getElementById('btnHome');
   b.classList.add('confirm');
   b.firstChild.nodeValue = MOBILE ? 'Leave? Tap again ' : 'Leave? Click again ';
-  toast(fromKey ? 'Press H again to leave' : MOBILE ? 'Tap again to leave' : 'Click again to leave', 'or carry on home');
+  toast(fromKey ? 'Press H again to leave' : MOBILE ? 'Tap again to leave' : 'Click again to leave', 'or keep going');
   setTimeout(function () {
     if (performance.now() - leaveAsk >= 2950) { b.classList.remove('confirm'); b.firstChild.nodeValue = 'All games '; }
   }, 3000);
@@ -2657,7 +2635,7 @@ function update(dt) {
         if (G.rustle <= 0) { G.rustle = 0.34; Snd.rustle(); }
         if (!G.brambleTold && G.walked > 60) {
           G.brambleTold = true;
-          toast('Brambles slow you down', 'the trails are much quicker');
+          toast('Brambles are slow', 'Use the trails');
         }
       }
     }
@@ -2665,7 +2643,7 @@ function update(dt) {
       var lgo = w.logs[lgI];
       if (!lgo.seen && dist(f.x, f.y, lgo.x, lgo.y) < 190) {
         lgo.seen = true;
-        toast('A fallen tree!', 'it\u2019s the \u2715 on your map \u2014 find a way round');
+        toast('A fallen tree!', 'It\u2019s the \u2715 on your map');
       }
       if (dist(f.x, f.y, lgo.x, lgo.y) < lgo.len * 0.6) G.hitLog = true;
     }
@@ -2708,7 +2686,7 @@ function update(dt) {
       if (dist(f.x, f.y, mk.x, mk.y) < 132) {
         mk.seen = true; mk.ping = 2.6;
         Snd.landmark(panOf(mk.x));
-        toast(MARK_NAMES[mk.type], 'find it on your map');
+        toast(MARK_NAMES[mk.type], 'Find it on your map');
       }
     }
     /* foxgloves */
@@ -2718,7 +2696,7 @@ function update(dt) {
       if (dist(f.x, f.y, gl.x, gl.y) < 38) {
         gl.taken = true; G.gloves++;
         Snd.glove(G.gloves - 1);
-        toast('Foxglove picked!', G.gloves + ' of ' + G.glovesTotal);
+        toast('Foxglove!', G.gloves + ' of ' + G.glovesTotal);
         updateHud();
       }
     }
@@ -2729,10 +2707,10 @@ function update(dt) {
     if (!G.owlMode) {
       var wasAbove = G.timeLeft / G.timeTotal > 0.3;
       if (!G.fogHeld) G.timeLeft -= dt;
-      if (wasAbove && G.timeLeft / G.timeTotal <= 0.3) toast('The fog is closing in!', G.gloves < G.glovesTotal ? 'head for home soon' : 'hurry home');
+      if (wasAbove && G.timeLeft / G.timeTotal <= 0.3) toast('The fog is coming!', G.gloves < G.glovesTotal ? 'Head home soon' : 'Hurry home');
       if (G.timeLeft <= 0) {
         G.timeLeft = 0; G.owlMode = true; G.owlElapsed = 0; G.owlTimer = 0.4;
-        toast('An owl is calling from the den', 'follow the sound and the glow');
+        toast('An owl is calling', 'Follow the glow');
       }
     } else {
       G.owlElapsed += dt;
@@ -3233,11 +3211,11 @@ function drawToast() {
   if (!G.toast) return;
   var a = G.toast.t < 0.25 ? G.toast.t / 0.25 : G.toast.t > 2.5 ? clamp((3.1 - G.toast.t) / 0.6, 0, 1) : 1;
 
-  var fTxt = 20, fSub = 13.5;
+  var fTxt = 26, fSub = 20;
   ctx.save();
   ctx.font = '800 ' + fTxt + 'px "Baloo 2", system-ui, sans-serif';
   var wTxt = ctx.measureText(G.toast.text).width;
-  ctx.font = '700 ' + fSub + 'px Nunito, system-ui, sans-serif';
+  ctx.font = '800 ' + fSub + 'px Nunito, system-ui, sans-serif';
   var wSub = G.toast.sub ? ctx.measureText(G.toast.sub).width : 0;
 
   /* A long label on a narrow phone is shrunk to fit rather than allowed to
@@ -3245,39 +3223,45 @@ function drawToast() {
   var maxBox = VW - 24;
   var widest = Math.max(wTxt, wSub);
   if (widest + 44 > maxBox && widest > 0) {
-    var k = Math.max(0.72, (maxBox - 44) / widest);
+    var k = Math.max(0.8, (maxBox - 44) / widest);
     fTxt *= k; fSub *= k; wTxt *= k; wSub *= k;
   }
 
   var wBox = Math.min(maxBox, Math.max(wTxt, wSub) + 44);
-  var hBox = G.toast.sub ? 62 : 44;
+  var hBox = G.toast.sub ? 84 : 54;
   var x = VW / 2 - wBox / 2;
   var y = 96;
 
   /* Never on the paper: centred near the top as designed, then under the
-     paper (and under the HUD row on an upright phone), then beside it. */
+     paper (and under the HUD row on an upright phone), then beside it — at
+     the very top on a phone held sideways, clear of the fox. */
   var mp = mapPlacement();
-  if (boxHitsRect(x, y, wBox, hBox, mp, 12)) {
-    var below = mp.y + mp.h + (MOBILE && VH > VW ? 62 : 18);
+  if (MOBILE && VW > VH) {
+    var hudR = hudEl.querySelector('.topleft').getBoundingClientRect().right / UI;
+    var lo = Math.max(150, hudR + 12), hi = mp.x - 14 - wBox;
+    x = hi < lo ? Math.max(10, hi) : clamp((lo + mp.x - 14) / 2 - wBox / 2, lo, hi);
+    y = 12;
+  } else if (boxHitsRect(x, y, wBox, hBox, mp, 12)) {
+    var below = mp.y + mp.h + (MOBILE ? 70 : 18);
     if (below + hBox <= VH - (MOBILE ? 80 : 30)) y = below;
-    else { x = Math.max(10, mp.x - 14 - wBox); }
+    else x = Math.max(10, mp.x - 14 - wBox);
   }  y -= (1 - a) * 8;
   var cx = x + wBox / 2;
 
   ctx.globalAlpha = a;
-  ctx.fillStyle = 'rgba(11,26,32,.74)';
-  ctx.strokeStyle = 'rgba(226,206,166,.22)'; ctx.lineWidth = 1.5;
-  rr(ctx, x, y, wBox, hBox, 16);
+  ctx.fillStyle = 'rgba(9,22,27,.88)';
+  ctx.strokeStyle = 'rgba(226,206,166,.28)'; ctx.lineWidth = 1.5;
+  rr(ctx, x, y, wBox, hBox, 18);
   ctx.fill(); ctx.stroke();
   ctx.textAlign = 'center';
-  ctx.fillStyle = '#f6ecd8';
+  ctx.fillStyle = '#f9efdb';
   ctx.font = '800 ' + fTxt + 'px "Baloo 2", system-ui, sans-serif';
   ctx.textBaseline = 'middle';
-  ctx.fillText(G.toast.text, cx, y + 22);
+  ctx.fillText(G.toast.text, cx, y + (G.toast.sub ? 29 : 28));
   if (G.toast.sub) {
-    ctx.fillStyle = 'rgba(198,214,206,.9)';
-    ctx.font = '700 ' + fSub + 'px Nunito, system-ui, sans-serif';
-    ctx.fillText(G.toast.sub, cx, y + 44);
+    ctx.fillStyle = '#d3e3dc';
+    ctx.font = '800 ' + fSub + 'px Nunito, system-ui, sans-serif';
+    ctx.fillText(G.toast.sub, cx, y + 59);
   }
   ctx.restore();
 }
@@ -3322,10 +3306,18 @@ function paperCard(x, y, w, h) {
   });
   ctx.drawImage(c, x - M, y - M, w + M * 2, h + M * 2);
 }
+/* light type over the dark wood carries a soft shadow, so it never sinks
+   into the trees behind the scrim */
+var TXT_SHADOW = false;
 function text(str, x, y, font, color, align) {
   ctx.font = font; ctx.fillStyle = color;
   ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(str, x, y);
+  if (TXT_SHADOW) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,.75)'; ctx.shadowBlur = 6 * DPR; ctx.shadowOffsetY = 1.5 * DPR;
+    ctx.fillText(str, x, y);
+    ctx.restore();
+  } else ctx.fillText(str, x, y);
 }
 function fontOf(weight, size, fam) {
   return weight + ' ' + size.toFixed(1) + 'px ' + (fam === 'b' ? '"Baloo 2", system-ui, sans-serif' : 'Nunito, system-ui, sans-serif');
@@ -3411,16 +3403,22 @@ function cueText(str, x, y, size, color, maxW) {
   textFit(str, x, y, 800, size, 'b', color, maxW);
   ctx.restore();
 }
-var GO = function () { return MOBILE ? 'Tap' : 'SPACE or click'; };
+var GO = function () { return MOBILE ? 'Tap' : 'Space or click'; };
 function isWide() { return VW > VH * 1.2 && VH < 560; }
+var INK_LIGHT = '#f7ecd6', INK_SOFT = '#dfeae4', INK_DIM = '#c4d6ce', INK_CUE = '#ffd28a';
 
 /* ---------------------------------------------------------------- screens */
 function screenTitle() {
   var u = clamp(VH / 760, 0.6, 1.15);
   var maxW = Math.min(VW - 36, 660);
-  var y0 = VH / 2 - 250 * u;
+  var tSize = clamp(VW * 0.1, 44, 72) * Math.min(1, u + 0.25);
+  var hints = MOBILE ? ['Hold to run', 'Tap the fox to sniff'] : ['Arrow keys to run', 'Space to sniff'];
+  var best = prefs.bestStars ? 'Best: \u2605 ' + prefs.bestStars + ' of 9' : '';
+  var art = 150 * u;
+  var block = art + tSize * 1.1 + 24 * 1.8 + 30 * 2 + 20 * 1.45 * hints.length + (best ? 20 * 1.8 : 0);
+  var top = Math.max(6, (VH - block) / 2 - 8 * u);
   ctx.save();
-  ctx.translate(VW / 2, y0 + 78 * u);
+  ctx.translate(VW / 2, top + 72 * u);
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = 0.5;
   ctx.drawImage(Art.warmGlow, -150 * u, -140 * u, 300 * u, 300 * u);
@@ -3432,62 +3430,68 @@ function screenTitle() {
   drawFox(ctx, 0, G.t, true, 1);
   ctx.restore();
 
-  textFit('Foxglove Trail', VW / 2, y0 + 196 * u, 800, clamp(VW * 0.062, 38, 68) * Math.min(1, u + 0.15), 'b', '#f7ecd6', maxW);
-  var y = y0 + 250 * u;
-  y += textWrap('Get the fox home before the fog closes in.', VW / 2, y, 700, 19 * Math.min(1, u + 0.1), 'n', 'rgba(214,228,220,.92)', maxW, 2);
-  y += 4;
-  textWrap('Trails are quick, brambles are slow. Your map shows the whole wood \u2014 up on the paper is up the screen.',
-    VW / 2, y, 700, 17 * Math.min(1, u + 0.1), 'n', 'rgba(198,214,206,.86)', maxW, 3);
-
+  TXT_SHADOW = true;
+  var y = top + art + tSize * 0.5;
+  textFit('Foxglove Trail', VW / 2, y, 800, tSize, 'b', INK_LIGHT, maxW);
+  y += tSize * 0.6 + 22;
+  textFit('Get home before the fog!', VW / 2, y, 800, 24, 'n', INK_SOFT, maxW);
+  y += 22 + 30;
   ctx.save();
   ctx.globalAlpha = pulse(0.68, 1, 3.2);
-  textFit(MOBILE ? 'Tap to set off' : 'Press SPACE or click to set off', VW / 2, y0 + 392 * u, 800, 24, 'b', '#ffd28a', maxW);
+  textFit(GO() + ' to start', VW / 2, y, 800, 30, 'b', INK_CUE, maxW);
   ctx.restore();
-  textWrap(MOBILE ? 'hold to run  \u00b7  tap the fox to sniff' : 'arrow keys or hold the mouse to run  \u00b7  SPACE or click the fox to sniff  \u00b7  Q grown-ups',
-    VW / 2, y0 + 436 * u, 700, 15, 'n', 'rgba(180,200,192,.78)', maxW, 2);
-  if (prefs.bestStars) {
-    textFit('Best so far: \u2605 ' + prefs.bestStars + ' of 9  \u00b7  ' + (prefs.bestGloves || 0) + ' foxgloves',
-      VW / 2, y0 + 480 * u, 800, 15, 'n', 'rgba(255,210,138,.8)', maxW);
+  y += 30 + 16;
+  for (var i = 0; i < hints.length; i++) {
+    textFit(hints[i], VW / 2, y, 800, 20, 'n', INK_DIM, maxW);
+    y += 29;
   }
+  if (best) textFit(best, VW / 2, y + 7, 800, 20, 'b', 'rgba(255,210,138,.92)', maxW);
+  TXT_SHADOW = false;
 }
 
+/* what is new tonight, in a glance: a short line over the map, and one
+   under it */
 function briefLine(n, w) {
-  if (n === 1) return 'Find the den \u2014 the ring with the gold star. Pink foxgloves are a bonus, if the fog allows.';
-  if (n === 2) return w.logs.length
-    ? 'A storm felled a tree across a trail \u2014 the red \u2715. Find a way round it.'
-    : 'More trails tonight. Pick the one that really leads home, not just the one that points there.';
-  return 'Thick fog tonight: time for every foxglove but one. Choose which to leave' +
-    (w.logs.length > 1 ? ', and mind the fallen trees.' : w.logs.length ? ', and mind the fallen tree.' : '.');
+  if (n === 1) return 'Run to the den';
+  if (n === 2) return w.logs.length ? 'A fallen tree \u2715' : 'More trails tonight';
+  return w.logs.length > 1 ? 'Thick fog, fallen trees \u2715' : w.logs.length ? 'Thick fog, a fallen tree \u2715' : 'Thick fog tonight';
+}
+function briefFoot(n, w) {
+  if (n === 1) return 'The orange dot is you';
+  if (n === 2) return w.logs.length ? 'Find a way round' : 'Not every trail leads home';
+  return 'Leave one foxglove behind';
 }
 function screenBrief() {
   var head = 'Night ' + G.night + ' of ' + NIGHTS;
   var line = briefLine(G.night, G.world);
-  var foot = G.night === 1
-    ? 'The orange dot is you. Up on the map is up the screen \u2014 the paper never turns.'
-    : 'Trails are quick; brambles are slow. Trace your way on the paper before you run.';
-  var cue = GO() + '  \u2014  set off';
+  var foot = briefFoot(G.night, G.world);
+  var cue = GO() + ' to start';
   var opts = { showFox: pulse(0.55, 1, 4), trail: false, meter: false, scaffold: true };
   if (isWide()) {
     var p = fitPaper(G.map, VW * 0.5, VH - 96);
     var mx = Math.max(18, VW * 0.25 - p.w / 2 + 10);
     drawMapPaper(mx, 20, p.w, p.h, opts);
     var left = mx + p.w + 24, tx = (left + VW - 16) / 2, tw = VW - 16 - left;
-    var y = 46;
-    textFit(head, tx, y, 800, 28, 'b', '#f7ecd6', tw);
-    y += 40;
-    y += textWrap(line, tx, y, 700, 17, 'n', 'rgba(214,228,220,.92)', tw, 4) + 8;
-    textWrap(foot, tx, y, 700, 14.5, 'n', 'rgba(198,214,206,.82)', tw, 3);
-    cueText(cue, tx, VH - 96, 22, '#ffd28a', tw);
+    TXT_SHADOW = true;
+    var y = 52;
+    textFit(head, tx, y, 800, 34, 'b', INK_LIGHT, tw);
+    y += 50;
+    y += textWrap(line, tx, y, 800, 24, 'n', INK_SOFT, tw, 2) + 6;
+    textWrap(foot, tx, y, 800, 21, 'n', INK_DIM, tw, 2);
+    cueText(cue, tx, VH - 96, 26, INK_CUE, tw);
+    TXT_SHADOW = false;
     return;
   }
   var maxW = Math.min(VW - 32, 640);
   var pp = fitPaper(G.map, Math.min(VW - 32, 720), VH - 300);
-  var my = Math.max(118, VH / 2 - pp.h / 2 - 10);
+  var my = Math.max(124, VH / 2 - pp.h / 2 - 10);
   drawMapPaper(VW / 2 - pp.w / 2, my, pp.w, pp.h, opts);
-  textFit(head, VW / 2, my - 84, 800, 30, 'b', '#f7ecd6', maxW);
-  textWrap(line, VW / 2, my - 48, 700, 16.5, 'n', 'rgba(214,228,220,.92)', maxW, 2);
-  var used = textWrap(foot, VW / 2, my + pp.h + 34, 700, 15, 'n', 'rgba(198,214,206,.82)', maxW, 2);
-  cueText(cue, VW / 2, my + pp.h + 50 + used, 23, '#ffd28a', maxW);
+  TXT_SHADOW = true;
+  textFit(head, VW / 2, my - 86, 800, 36, 'b', INK_LIGHT, maxW);
+  textFit(line, VW / 2, my - 40, 800, 24, 'n', INK_SOFT, maxW);
+  textFit(foot, VW / 2, my + pp.h + 36, 800, 22, 'n', INK_DIM, maxW);
+  cueText(cue, VW / 2, my + pp.h + 86, 28, INK_CUE, maxW);
+  TXT_SHADOW = false;
 }
 
 var DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
@@ -3495,62 +3499,62 @@ function dirWord(ax, ay, bx, by) {
   var a = Math.atan2(by - ay, bx - ax);
   return DIRS[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
 }
-/* One honest sentence from what actually happened on the night — and when
-   the fox left the best way, exactly where, by the landmark there. */
+/* One honest line from what actually happened on the night — and when the
+   fox left the best way, exactly where, by the landmark there. */
 function nightTip(r) {
   var w = G.world;
   /* When the fog won, blame what actually cost the time: a wrong turn first
      (by name, below), then the brambles, and the foxgloves only when every
      one of them was taken on the last night, where the fog allows all but one. */
   if (r.owl && !r.div) {
-    if (r.brambleShare > 0.25) return 'The fog closed in first. The brambles slowed you down \u2014 trails are quicker.';
-    if (r.night === NIGHTS && r.total > 1 && r.gloves === r.total) return 'The fog closed in first. Tonight there is only time for all but one foxglove.';
-    return 'The fog closed in first. Trace the whole way on the map before you run.';
+    if (r.brambleShare > 0.25) return 'The brambles slowed you down';
+    if (r.night === NIGHTS && r.total > 1 && r.gloves === r.total) return 'No time for every foxglove';
+    return 'Plan your way on the map';
   }
-  if (r.perfect) return 'The best way home, and every foxglove. Brilliant map reading!';
-  if (r.bestWay) return r.gloves < r.total ? 'You found the best way! Can you fit in more foxgloves next time?' : 'You found the best way home!';
+  if (r.perfect) return 'Best way, every foxglove!';
+  if (r.bestWay) return r.gloves < r.total ? 'Can you pick more foxgloves?' : 'Brilliant map reading!';
   if (r.div && w) {
     var dn = w.nodes[r.div.node], nx = w.nodes[r.div.next];
-    var where = r.div.node === w.start.id ? 'Right at the start'
-      : dn.mark ? 'At the ' + MARK_NAMES[dn.mark] : 'At the ringed junction';
-    return (r.owl ? 'The fog won tonight. ' : '') + where + ', the best way went ' + dirWord(dn.x, dn.y, nx.x, nx.y) + '. See the green arrow.';
+    var where = r.div.node === w.start.id ? 'At the start'
+      : dn.mark ? 'At the ' + MARK_NAMES[dn.mark] : 'At the red ring';
+    return where + ', go ' + dirWord(dn.x, dn.y, nx.x, nx.y);
   }
-  if (r.brambleShare > 0.25) return 'The brambles slowed you right down. Trails are quicker, even when they bend.';
-  return 'Right trails, but a little wobbly. Keep to the middle of the trail to be quicker.';
+  if (r.brambleShare > 0.25) return 'Trails are quicker than brambles';
+  return 'Keep to the middle of trails';
 }
 function legend(x, y, maxW) {
+  var F = 18;
   ctx.save();
-  ctx.font = fontOf(700, 13, 'n');
-  var a = 'your trail', b = 'the best way';
+  ctx.font = fontOf(800, F, 'n');
+  var a = 'your trail', b = 'best way';
   var wa = ctx.measureText(a).width, wb = ctx.measureText(b).width;
-  var total = 26 + wa + 26 + 26 + wb;
+  var total = 32 + wa + 30 + 32 + wb;
   var k = Math.min(1, maxW / total);
   ctx.translate(x, y); ctx.scale(k, k);
   var x0 = -total / 2;
   ctx.lineCap = 'round';
-  ctx.strokeStyle = 'rgba(214,110,48,.95)'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 20, 0); ctx.stroke();
-  text(a, x0 + 26, 0, fontOf(700, 13, 'n'), '#5a452c', 'left');
-  var x1 = x0 + 26 + wa + 26;
-  ctx.strokeStyle = 'rgba(30,118,72,.95)'; ctx.lineWidth = 5;
-  ctx.setLineDash([0.1, 7]);
-  ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1 + 20, 0); ctx.stroke();
+  ctx.strokeStyle = 'rgba(214,110,48,.95)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 24, 0); ctx.stroke();
+  text(a, x0 + 32, 0, fontOf(800, F, 'n'), '#4a3a27', 'left');
+  var x1 = x0 + 32 + wa + 30;
+  ctx.strokeStyle = 'rgba(30,118,72,.95)'; ctx.lineWidth = 6;
+  ctx.setLineDash([0.1, 8]);
+  ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1 + 24, 0); ctx.stroke();
   ctx.setLineDash([]);
-  text(b, x1 + 26, 0, fontOf(700, 13, 'n'), '#5a452c', 'left');
+  text(b, x1 + 32, 0, fontOf(800, F, 'n'), '#4a3a27', 'left');
   ctx.restore();
 }
 function arriveTitle(r) {
-  return r.owl ? 'Home with the owl\u2019s help' : r.perfect ? 'A perfect night!' : r.bestWay ? 'The best way home!' : 'Home safe!';
+  return r.owl ? 'The owl helped!' : r.perfect ? 'A perfect night!' : r.bestWay ? 'Best way home!' : 'Home safe!';
 }
 function screenArrive() {
   var r = G.results[G.results.length - 1];
-  var pct = Math.round(r.eff * 100);
   var title = arriveTitle(r);
-  var effLine = 'Your route: ' + pct + '% as quick as the best way';
-  var gloveLine = 'Foxgloves: ' + r.gloves + ' of ' + r.total + '   \u00b7   ' + r.time.toFixed(0) + ' seconds';
-  var cue = G.night < NIGHTS ? GO() + '  \u2014  night ' + (G.night + 1) : GO() + '  \u2014  see how you did';
+  var gloveLine = r.total ? r.gloves + ' of ' + r.total + ' foxgloves' : '';
+  var cue = G.night < NIGHTS ? GO() + ' for night ' + (G.night + 1) : GO() + ' to see your stars';
   var mapOpts = { showFox: 0, trail: true, meter: false, scaffold: false, route: r.route, div: r.div };
   var tip = nightTip(r);
+  var TIP = 21, TIP_LH = TIP * 1.3;
 
   if (isWide()) {
     /* held sideways: the map on the left, the words on the right, and the
@@ -3560,90 +3564,91 @@ function screenArrive() {
     var p = fitPaper(G.map, w * 0.5, h - 40);
     drawMapPaper(x + 22, y + (h - p.h) / 2, p.w, p.h, mapOpts);
     var left = x + 22 + p.w + 22, tx = (left + x + w - 16) / 2, tw = x + w - 16 - left;
-    var ty = y + 30;
-    textFit(title, tx, ty, 800, 28, 'b', '#3b2d1e', tw);
-    drawStars(tx, ty + 42, r.stars, 15);
-    textFit(effLine, tx, ty + 80, 800, 16, 'b', '#6d5433', tw);
-    textFit(gloveLine, tx, ty + 104, 700, 14, 'n', '#5a452c', tw);
-    legend(tx, ty + 130, tw);
-    textWrap(tip, tx, ty + 158, 700, 14, 'n', 'rgba(120,95,55,.95)', tw, 3);
-    cueText(cue, tx, y + h - 26, 20, '#a2601f', tw);
+    var ty = y + 34;
+    textFit(title, tx, ty, 800, 32, 'b', '#3b2d1e', tw);
+    drawStars(tx, ty + 46, r.stars, 16);
+    var ly = ty + 86;
+    if (gloveLine) { textFit(gloveLine, tx, ly, 800, 20, 'n', '#4a3a27', tw); ly += 34; }
+    legend(tx, ly, tw);
+    textWrap(tip, tx, ly + 38, 800, TIP, 'n', '#5a452c', tw, 2);
+    cueText(cue, tx, y + h - 26, 24, '#a2601f', tw);
     return;
   }
   var cw = Math.min(VW - 24, 540);
   var tw2 = cw - 36;
-  var pp = fitPaper(G.map, tw2, Math.max(140, VH - 420));
-  var ch = 300 + pp.h;
+  var pp = fitPaper(G.map, tw2, Math.max(140, VH - 430));
+  ctx.font = fontOf(800, TIP, 'n');
+  var tipLines = Math.min(2, wrapLines(tip, tw2).length);
+  var ch = 300 + pp.h + (tipLines - 1) * TIP_LH - (gloveLine ? 0 : 30);
   var cx = VW / 2 - cw / 2, cy = Math.max(10, VH / 2 - ch / 2);
   paperCard(cx, cy, cw, ch);
-  var yy = cy + 38;
-  textFit(title, VW / 2, yy, 800, 31, 'b', '#3b2d1e', tw2);
-  drawStars(VW / 2, yy + 44, r.stars, 17);
-  textFit(effLine, VW / 2, yy + 84, 800, 17, 'b', '#6d5433', tw2);
-  textFit(gloveLine, VW / 2, yy + 110, 700, 14.5, 'n', '#5a452c', tw2);
-  var my = yy + 132;
+  var yy = cy + 40;
+  textFit(title, VW / 2, yy, 800, 34, 'b', '#3b2d1e', tw2);
+  drawStars(VW / 2, yy + 48, r.stars, 18);
+  var my = yy + 86;
+  if (gloveLine) { textFit(gloveLine, VW / 2, yy + 92, 800, 20, 'n', '#4a3a27', tw2); my = yy + 116; }
   drawMapPaper(VW / 2 - pp.w / 2, my, pp.w, pp.h, mapOpts);
-  legend(VW / 2, my + pp.h + 22, tw2);
-  textWrap(tip, VW / 2, my + pp.h + 50, 700, 14.5, 'n', 'rgba(120,95,55,.95)', tw2, 2);
-  cueText(cue, VW / 2, cy + ch - 26, 22, '#a2601f', tw2);
+  legend(VW / 2, my + pp.h + 26, tw2);
+  textWrap(tip, VW / 2, my + pp.h + 62, 800, TIP, 'n', '#5a452c', tw2, 2);
+  cueText(cue, VW / 2, cy + ch - 32, 26, '#a2601f', tw2);
 }
 
 function screenResult() {
-  var stars = 0, gl = 0, tot = 0, eff = 0, perfect = 0;
+  var stars = 0, gl = 0, tot = 0, perfect = 0;
   for (var i = 0; i < G.results.length; i++) {
     var ri = G.results[i];
-    stars += ri.stars; gl += ri.gloves; tot += ri.total; eff += ri.eff; if (ri.perfect) perfect++;
+    stars += ri.stars; gl += ri.gloves; tot += ri.total; if (ri.perfect) perfect++;
   }
-  eff = G.results.length ? eff / G.results.length : 0;
-  var u = clamp((VH - 24) / 440, 0.7, 1);
+  var u = clamp((VH - 24) / 470, 0.7, 1);
   var nb = G.newBest && (G.newBest.stars || G.newBest.gloves);
-  var w = Math.min(VW - 24, 560), h = (nb ? 440 : 416) * u;
+  var w = Math.min(VW - 24, 560), h = (nb ? 470 : 438) * u;
   var x = VW / 2 - w / 2, y = VH / 2 - h / 2;
   var tw = w - 36;
   paperCard(x, y, w, h);
-  var yy = y + 40 * u;
-  textFit('Three nights, home every time', VW / 2, yy, 800, 29, 'b', '#3b2d1e', tw);
+  var yy = y + 44 * u;
+  textFit('Home every night!', VW / 2, yy, 800, 34, 'b', '#3b2d1e', tw);
+  yy += 50 * u;
+  textFit('\u2605 ' + stars + ' of 9', VW / 2, yy, 800, 32, 'b', '#8a6a3f', tw);
   yy += 40 * u;
-  textFit('\u2605 ' + stars + ' of 9   \u00b7   ' + gl + ' of ' + tot + ' foxgloves', VW / 2, yy, 800, 21, 'b', '#8a6a3f', tw);
+  if (tot) textFit(gl + ' of ' + tot + ' foxgloves', VW / 2, yy, 800, 21, 'n', '#4a3a27', tw);
   if (nb) {
-    yy += 24 * u;
-    textFit(G.newBest.stars ? 'Your best round yet!' : 'Your most foxgloves yet!', VW / 2, yy, 800, 15, 'n', '#b2582a', tw);
+    yy += 32 * u;
+    textFit(G.newBest.stars ? 'New best!' : 'Most foxgloves yet!', VW / 2, yy, 800, 22, 'b', '#b2582a', tw);
   }
 
   /* one column per night, so a child can see which night went best */
-  yy += 40 * u;
+  yy += 50 * u;
   var colW = tw / 3;
   for (var n = 0; n < 3; n++) {
     var rn = G.results[n];
     if (!rn) continue;
     var ccx = x + 18 + colW * (n + 0.5);
-    textFit('Night ' + (n + 1), ccx, yy, 800, 13, 'n', 'rgba(120,95,55,.9)', colW - 6);
-    drawStars(ccx, yy + 24 * u, rn.stars, Math.min(9, colW / 8.6));
-    textFit(rn.gloves + ' of ' + rn.total + ' foxgloves', ccx, yy + 46 * u, 700, 12.5, 'n', '#5a452c', colW - 6);
+    textFit('Night ' + (n + 1), ccx, yy, 800, 18, 'n', '#6d5433', colW - 6);
+    drawStars(ccx, yy + 28 * u, rn.stars, Math.min(11, colW / 8.6));
   }
 
   /* skill bar */
-  yy += 108 * u;
+  yy += 98 * u;
   var bw = tw - 60, bx = VW / 2 - bw / 2;
-  textFit('Trail reading', VW / 2, yy - 20, 800, 13, 'n', 'rgba(120,95,55,.9)', tw);
+  textFit('Trail reading', VW / 2, yy - 24 * u, 800, 18, 'n', '#6d5433', tw);
   ctx.fillStyle = 'rgba(120,95,55,.16)';
   rr(ctx, bx, yy, bw, 14, 7); ctx.fill();
   var gg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
   gg.addColorStop(0, '#7fb08a'); gg.addColorStop(1, '#e8a33e');
   ctx.fillStyle = gg;
   rr(ctx, bx, yy, Math.max(14, bw * prefs.skill), 14, 7); ctx.fill();
-  text(Math.round(prefs.skill * 100) + '%', VW / 2, yy + 32, fontOf(800, 15, 'b'), '#6d5433');
+  text(Math.round(prefs.skill * 100) + '%', VW / 2, yy + 7 + 26 * u, fontOf(800, 20, 'b'), '#6d5433');
 
   var note = perfect === 3
-    ? 'Three perfect nights. The wood will grow trickier next time.'
+    ? 'Three perfect nights!'
     : prefs.skill > 0.72
-      ? 'The wood will have more paths crossing next time.'
+      ? 'Next time: a trickier wood'
       : prefs.skill > 0.45
-        ? 'Nicely done \u2014 next time the trails branch a little more.'
-        : 'The wood will keep its helpers out for you.';
-  textWrap(note, VW / 2, yy + 62 * u, 700, 15, 'n', '#5a452c', tw, 2);
+        ? 'Nicely done!'
+        : 'Well done! Keep exploring';
+  textWrap(note, VW / 2, yy + 72 * u, 800, 21, 'n', '#4a3a27', tw, 2);
 
-  cueText(GO() + '  \u2014  a new wood', VW / 2, y + h - 30 * u, 22, '#a2601f', tw);
+  cueText(GO() + ' to play again', VW / 2, y + h - 32 * u, 26, '#a2601f', tw);
 }
 
 /* ---------------------------------------------------------------- frame */
@@ -3973,7 +3978,7 @@ function runFoxTests() {
     G.world = gr.world;
     var tip = nightTip(gr);
     greedyDiv++;
-    if (/^(At the |Right at the start)/.test(tip)) greedyNamed++;
+    if (/^At the .+, go (up|down|left|right)/.test(tip)) greedyNamed++;
   }
   ok('After a wrong turn, the card names the junction where the trail left the best way', greedyNamed >= greedyDiv * 0.8,
     greedyNamed + ' of ' + greedyDiv + ' greedy nights');
@@ -4041,7 +4046,7 @@ function runFoxTests() {
   var tipGl12 = nightTip({ owl: true, gloves: 2, total: 2, night: 1, eff: 0.7, div: null, brambleShare: 0 });
   var tipGl3 = nightTip({ owl: true, gloves: 3, total: 3, night: 3, eff: 0.9, div: null, brambleShare: 0 });
   ok('When the fog wins after a wrong turn, the card names the junction, not the foxgloves',
-    /(At the |Right at the start)/.test(tipWrong) && tipWrong.indexOf('foxglove') < 0, tipWrong);
+    /^At the .+, go (up|down|left|right)/.test(tipWrong) && tipWrong.indexOf('foxglove') < 0, tipWrong);
   ok('Foxgloves are only blamed for the fog when every one was taken on the last night',
     tipGl12.indexOf('foxglove') < 0 && tipGl3.indexOf('foxglove') >= 0, tipGl12 + ' / ' + tipGl3);
   var rt = [1, 2, 3, 4];
@@ -4104,7 +4109,7 @@ function paintLoading() {
   g2.addColorStop(0, '#153036'); g2.addColorStop(1, '#08151a');
   ctx.fillStyle = g2; ctx.fillRect(0, 0, VW, VH);
   text('Foxglove Trail', VW / 2, VH / 2 - 14, '800 ' + Math.round(clamp(VW * 0.055, 34, 58)) + 'px "Baloo 2", system-ui, sans-serif', '#f7ecd6');
-  text('drawing the map\u2026', VW / 2, VH / 2 + 32, '700 17px Nunito, system-ui, sans-serif', 'rgba(190,212,204,.72)');
+  text('drawing the map\u2026', VW / 2, VH / 2 + 34, '800 20px Nunito, system-ui, sans-serif', 'rgba(190,212,204,.72)');
 }
 var TEST_MODE = /[?&]test=1/.test(location.search);
 paintLoading();

@@ -83,19 +83,19 @@
   body.playing #hud{opacity:1;}
   .gauge{display:flex;flex-direction:column;gap:1px;text-shadow:0 2px 0 rgba(8,38,44,.42);}
   .gauge b{
-    font-family:var(--font);font-weight:800;font-size:24px;line-height:.98;
+    font-family:var(--font);font-weight:800;font-size:28px;line-height:.98;
     color:var(--paper);font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1;
   }
   .gauge span{
-    font-family:var(--caps);font-weight:900;font-size:10px;letter-spacing:.14em;
-    text-transform:uppercase;color:rgba(255,246,228,.86);
+    font-family:var(--font);font-weight:800;font-size:16px;line-height:1.05;
+    color:rgba(255,246,228,.9);
   }
   /* The number a child cares about is how many ducklings are behind her, so
      that is the big one. Score is for the grown-up and for the end card. */
   #lineGauge b{font-size:46px;}
   #lineGauge span{color:#ffe6a8;}
-  #scoreGauge b{font-size:20px;color:rgba(255,246,228,.82);}
-  #scoreGauge span{color:rgba(255,246,228,.6);}
+  #scoreGauge b{font-size:22px;color:rgba(255,246,228,.85);}
+  #scoreGauge span{color:rgba(255,246,228,.72);}
   body.lowtime #timeGauge b{color:#ffd873;}
   body.hasline #lineGauge b{color:#ffe08a;}
   /* A soft pool of shade under the numbers, so they read over bright water
@@ -111,9 +111,10 @@
     position:fixed;z-index:5;pointer-events:none;
     left:50%;transform:translateX(-50%);
     bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
-    font-family:var(--caps);font-weight:900;font-size:11px;letter-spacing:.13em;
-    text-transform:uppercase;color:rgba(255,246,228,.78);
-    text-shadow:0 2px 0 rgba(8,38,44,.4);white-space:nowrap;
+    font-family:var(--font);font-weight:800;font-size:22px;line-height:1.1;
+    color:var(--paper);padding:6px 18px;border-radius:999px;
+    background:rgba(8,38,44,.42);
+    text-shadow:0 2px 0 rgba(8,38,44,.45);white-space:nowrap;
     opacity:0;transition:opacity .8s ease;
   }
   body.playing #hint{opacity:1;}
@@ -138,22 +139,22 @@
     text-shadow:0 3px 0 rgba(8,38,44,.34),0 14px 34px rgba(4,22,28,.4);
   }
   .card .lede{
-    margin-top:10px;font-family:var(--font);font-weight:600;
-    font-size:clamp(16px,4.3vw,21px);color:rgba(255,246,228,.94);
-    text-shadow:0 2px 0 rgba(8,38,44,.34);max-width:19em;
+    margin-top:12px;font-family:var(--font);font-weight:700;line-height:1.25;
+    font-size:clamp(22px,6.1vw,30px);color:var(--paper);
+    text-shadow:0 2px 0 rgba(8,38,44,.45),0 4px 14px rgba(4,22,28,.4);
   }
   .card .cue{
-    margin-top:26px;font-family:var(--caps);font-weight:900;
-    font-size:12px;letter-spacing:.15em;text-transform:uppercase;
+    margin-top:24px;font-family:var(--font);font-weight:800;line-height:1.1;
+    font-size:clamp(22px,6.1vw,28px);white-space:nowrap;
     color:#0f3c46;background:var(--paper);
-    padding:13px 22px;border-radius:999px;
+    padding:12px 28px;border-radius:999px;
     box-shadow:0 4px 0 rgba(8,38,44,.4),0 12px 26px rgba(4,22,28,.36);
     animation:breathe 2.6s ease-in-out infinite;
   }
   @keyframes breathe{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
   .card .best{
-    margin-top:18px;font-family:var(--caps);font-weight:900;font-size:11px;
-    letter-spacing:.14em;text-transform:uppercase;color:rgba(255,246,228,.8);
+    margin-top:16px;font-family:var(--font);font-weight:800;font-size:clamp(20px,5.6vw,26px);
+    color:#ffe6a8;text-shadow:0 2px 0 rgba(8,38,44,.45);
   }
   #endLine{margin-bottom:2px;height:44px;display:block;}
   #end .huge{
@@ -164,17 +165,20 @@
   }
   #end .huge.beat{color:#ffd873;}
   #end .label{
-    font-family:var(--caps);font-weight:900;font-size:11.5px;letter-spacing:.15em;
-    text-transform:uppercase;color:rgba(255,246,228,.88);margin-top:4px;
+    font-family:var(--font);font-weight:800;font-size:clamp(22px,6.1vw,30px);line-height:1.1;
+    color:var(--paper);margin-top:6px;text-shadow:0 2px 0 rgba(8,38,44,.4);
   }
+  /* One idea per line: the coaching comes as "what happened" then "what to
+     try", split by a newline in teachLine(), never left to wrap. */
   #end .teach{
-    margin-top:16px;font-family:var(--font);font-weight:600;
-    font-size:clamp(15px,4vw,19px);color:rgba(255,246,228,.92);max-width:17em;
-    text-shadow:0 2px 0 rgba(8,38,44,.3);
+    margin-top:14px;font-family:var(--font);font-weight:700;line-height:1.25;
+    font-size:clamp(20px,5.6vw,26px);color:var(--paper);white-space:pre-line;
+    text-shadow:0 2px 0 rgba(8,38,44,.45);
   }
   #end .tally{
-    margin-top:9px;font-family:var(--caps);font-weight:900;font-size:11px;
-    letter-spacing:.13em;text-transform:uppercase;color:rgba(255,246,228,.66);
+    margin-top:8px;font-family:var(--font);font-weight:700;font-size:clamp(18px,5vw,22px);
+    line-height:1.2;color:rgba(255,246,228,.8);white-space:nowrap;
+    text-shadow:0 2px 0 rgba(8,38,44,.4);
   }
   /* Her whole round, drawn back as a little map: where she swam, where each
      duckling joined, and where the line broke. The lesson is in the picture. */
@@ -183,8 +187,9 @@
     border-radius:14px;box-shadow:0 0 0 2px rgba(255,246,228,.5),0 10px 26px rgba(4,22,28,.38);
   }
   #end .mapkey{
-    margin-top:7px;font-family:var(--caps);font-weight:900;font-size:10.5px;letter-spacing:.12em;
-    text-transform:uppercase;color:rgba(255,246,228,.8);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:center;
+    margin-top:8px;font-family:var(--font);font-weight:700;font-size:clamp(18px,5vw,22px);line-height:1.2;
+    color:rgba(255,246,228,.9);display:flex;flex-wrap:wrap;gap:2px 16px;align-items:center;justify-content:center;
+    text-shadow:0 2px 0 rgba(8,38,44,.4);
   }
   #end .mapkey i{display:inline-block;width:.95em;height:.95em;border-radius:50%;margin:0 6px 0 0;vertical-align:-1px;}
   #end .mapkey .kg{background:#ffd45c;box-shadow:0 0 0 1.5px rgba(8,38,44,.5);}
@@ -209,7 +214,15 @@
     #end{justify-content:center;padding-top:26px;}
     #end .huge{font-size:clamp(52px,13vh,92px);}
     #endLine{height:32px;}
-    .card h1{font-size:clamp(30px,7vh,52px);}
+    .card h1{font-size:clamp(34px,9vh,56px);}
+    .card .lede{font-size:22px;margin-top:8px;}
+    .card .cue{font-size:22px;margin-top:16px;padding:10px 26px;}
+    .card .best{font-size:20px;margin-top:10px;}
+    #end .label{font-size:22px;margin-top:2px;}
+    #end .teach{font-size:21px;margin-top:10px;}
+    #end .tally{font-size:18px;margin-top:6px;}
+    #end .mapkey{font-size:19px;}
+    #end .cue{margin-top:14px;}
     #mapBox{position:absolute;left:calc(env(safe-area-inset-left,0px) + 22px);top:50%;transform:translateY(-50%);}
     #endMap{height:min(58vh,230px);margin:0;}
   }
@@ -233,15 +246,14 @@
     display:flex;align-items:center;gap:10px;
   }
   #sheet .sub{
-    font-family:var(--caps);font-weight:900;font-size:10.5px;letter-spacing:.14em;
-    text-transform:uppercase;color:#5d7c84;margin-top:3px;
+    font-family:var(--font);font-weight:700;font-size:15px;color:#5d7c84;margin:2px 0 10px;
   }
   #sheet h2{
-    font-family:var(--caps);font-weight:900;font-size:10.5px;letter-spacing:.14em;
-    text-transform:uppercase;color:#2f6b78;margin:18px 0 6px;
+    font-family:var(--font);font-weight:800;font-size:19px;line-height:1.2;
+    color:#2f6b78;margin:18px 0 6px;
   }
   #sheet p,#sheet li{
-    font-family:var(--font);font-weight:500;font-size:15px;line-height:1.5;color:#2a464e;
+    font-family:var(--font);font-weight:500;font-size:17px;line-height:1.5;color:#2a464e;
   }
   #sheet ul{margin:0 0 0 18px;}
   #sheet li{margin-bottom:5px;}
@@ -256,35 +268,38 @@
   .rule{height:1px;background:#e2e9e3;margin:18px 0 12px;}
   .footrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;}
   .btn{
-    font-family:var(--font);font-weight:800;font-size:15px;
+    font-family:var(--font);font-weight:800;font-size:17px;
     padding:11px 18px;border-radius:999px;border:0;cursor:pointer;
     background:#12707f;color:#fffaf0;text-decoration:none;min-height:44px;
     display:inline-flex;align-items:center;gap:7px;
   }
   .btn.ghost{background:#e7efec;color:#2a464e;}
   .btn:focus-visible{outline:3px solid #ffbe3d;outline-offset:2px;}
-  .tiny{font-size:12.5px;color:#5d7c84;margin-top:12px;line-height:1.45;}
+  .tiny{font-size:14px;color:#5d7c84;margin-top:12px;line-height:1.45;}
 
   /* Full HD and up: the pond grows, so the type and buttons grow with it. */
   @media (min-width:1200px) and (min-height:760px){
     #hud{gap:22px;top:calc(env(safe-area-inset-top,0px) + 20px);left:calc(env(safe-area-inset-left,0px) + 26px);}
-    .gauge b{font-size:34px;}
-    .gauge span{font-size:13px;}
-    #lineGauge b{font-size:68px;}
-    #scoreGauge b{font-size:30px;}
-    #hint{font-size:15px;bottom:22px;}
+    .gauge b{font-size:40px;}
+    .gauge span{font-size:22px;}
+    #lineGauge b{font-size:72px;}
+    #scoreGauge b{font-size:32px;}
+    #hint{font-size:30px;bottom:26px;padding:8px 26px;}
     #chrome{top:18px;right:18px;gap:12px;}
-    .chip{font-size:18px;padding:12px 18px 12px 15px;min-height:54px;}
+    .chip{font-size:20px;padding:12px 18px 12px 15px;min-height:54px;}
     .chip svg{width:22px;height:22px;}
     .card h1{font-size:112px;}
-    .card .lede{font-size:30px;}
-    .card .cue{font-size:19px;padding:19px 34px;margin-top:34px;}
-    .card .best{font-size:16px;}
+    .card .lede{font-size:38px;margin-top:16px;}
+    .card .cue{font-size:32px;padding:18px 40px;margin-top:34px;}
+    .card .best{font-size:30px;margin-top:22px;}
     #endLine{height:66px;}
     #end .huge{font-size:184px;}
-    #end .label,#end .tally,#end .mapkey{font-size:17px;}
-    #end .teach{font-size:29px;}
+    #end .label{font-size:36px;}
+    #end .tally{font-size:26px;}
+    #end .mapkey{font-size:24px;}
+    #end .teach{font-size:34px;}
     #endMap{height:clamp(170px,27vh,300px);}
+    #sheet{width:min(900px,100%);max-height:min(92vh,980px);}
   }
 
   /* ---------- the ?test=1 harness ---------- */
@@ -303,11 +318,11 @@
 
 <div id="hud" aria-hidden="true">
   <div class="gauge" id="lineGauge"><b id="lineVal">0</b><span id="lineLabel">Ducklings</span></div>
-  <div class="gauge" id="timeGauge"><b id="timeVal">90</b><span>Seconds</span></div>
+  <div class="gauge" id="timeGauge"><b id="timeVal">90</b><span>Time</span></div>
   <div class="gauge" id="scoreGauge"><b id="scoreVal">0</b><span>Score</span></div>
 </div>
 
-<div id="hint">Hold anywhere to steer</div>
+<div id="hint">Hold to steer</div>
 
 <div id="chrome">
   <a id="homeBtn" class="chip" href="../index.html" aria-label="Back to all games">
@@ -331,8 +346,8 @@
 
 <div class="card" id="title">
   <h1>Ducks in a Row</h1>
-  <p class="lede">Steer the mother duck. Gather a long line &mdash; but never swim through it.</p>
-  <div class="cue" id="titleCue">Hold anywhere to start</div>
+  <p class="lede">Gather a long line.<br>Don&rsquo;t cross it!</p>
+  <div class="cue" id="titleCue">Hold to play</div>
   <p class="best" id="titleBest"></p>
 </div>
 
@@ -342,11 +357,11 @@
   <div class="label" id="endLabel">Longest line</div>
   <div id="mapBox">
     <canvas id="endMap" width="10" height="10" aria-hidden="true"></canvas>
-    <p class="mapkey" id="endKey"><i class="kg"></i>gathered <i class="ks"></i>line broke</p>
+    <p class="mapkey" id="endKey"><span><i class="kg"></i>joined</span><span><i class="ks"></i>broke</span></p>
   </div>
   <p class="teach" id="endTeach"></p>
   <p class="tally" id="endTally"></p>
-  <div class="cue" id="endCue">Hold anywhere to play again</div>
+  <div class="cue" id="endCue">Hold to play</div>
 </div>
 
 <div id="veil" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -365,60 +380,44 @@
       </svg>
       Ducks in a Row
     </h1>
-    <p class="sub">A note for grown-ups &nbsp;&middot;&nbsp; the game is paused</p>
+    <p class="sub">For grown-ups &middot; the game is paused</p>
 
-    <p>A mother duck paddles across a pond at the end of the day, gathering her ducklings into a line
-    behind her. Every duckling she collects is worth more than the last. The catch is that a long line
-    is heavy: she swims slower, and her own line is the one thing on the pond she cannot swim through.
-    By about seven ducklings the line is long enough for a tight turn to bring her round into it.
-    Brush it and a few ducklings behind that point scatter &mdash; more from a long line than a short
-    one &mdash; and they paddle off to the reeds unless she gathers them again quickly. When she is
-    about to swim into her line, the ducklings there look up and flap, so the child always sees it
-    coming.</p>
+    <p>A mother duck gathers ducklings into a line behind her, and each one is worth more than the last.
+    But a long line is slow to turn, and she must never swim through it. Brush it and a few ducklings
+    scatter to the reeds unless she gathers them again quickly. Ducklings flap a warning just before
+    she hits her line.</p>
 
     <div class="cols">
       <div>
         <h2>Controls</h2>
         <ul id="ctrlList">
-          <li><b>Hold anywhere</b> on the pond and she turns towards your finger. Slide to redirect.
-            She never stops swimming, so there is nothing to press to go.</li>
+          <li><b>Hold anywhere</b> and she turns towards your finger. She never stops swimming.</li>
           <li><span class="kbd">&#9664;</span><span class="kbd">&#9654;</span> or
-            <span class="kbd">A</span><span class="kbd">D</span> held down turn her, on a keyboard.</li>
-          <li><span class="kbd">Space</span> start, and play again &mdash; or just start steering</li>
-          <li><span class="kbd">Q</span> open and close this menu</li>
-          <li><span class="kbd">H</span> back to all games</li>
+            <span class="kbd">A</span><span class="kbd">D</span> turn her</li>
+          <li><span class="kbd">Space</span> start or play again</li>
+          <li><span class="kbd">Q</span> this menu &nbsp; <span class="kbd">H</span> all games</li>
         </ul>
 
-        <h2>Session length</h2>
-        <p>One round of <b>90 seconds</b>, with the time always on screen. It ends on a sunset rather than
-        a buzzer, and playing again is one press.</p>
+        <h2>Round length</h2>
+        <p><b>90 seconds</b>, ending on a gentle sunset. Playing again is one tap.</p>
       </div>
       <div>
-        <h2>What your child is practising</h2>
+        <h2>What it practises</h2>
         <ul>
-          <li><b>Planning a route.</b> The best duckling is usually not the nearest one &mdash; it is the
-            one she can reach without cutting across her own line. Some turn up just across the line on
-            purpose: the quick way there scatters it, the good way waits for the tail to pass.</li>
-          <li><b>Resisting the nearest reward.</b> Grabbing whatever is closest scatters the line sooner
-            or later, and a child works that out by doing it, not by being told.</li>
-          <li><b>Judging space and turning circles.</b> Her turning circle stays about the same while the
-            line behind her grows, so a turn that was safe with four ducklings loops into the line at ten.</li>
-          <li><b>Looking back at their own route.</b> The end card draws the whole round as a little map,
-            with a ring wherever the line broke and a diamond for each duckling that was waiting across the
-            line, and says in one sentence how most of the breaks happened &mdash; turning right round,
-            cutting across, or at the edge &mdash; with last round's count beside this one's.</li>
+          <li><b>Planning a route.</b> The best duckling is the one she can reach without crossing her
+            line &mdash; not always the nearest. Some wait just across it on purpose.</li>
+          <li><b>Judging turns.</b> A turn that was safe at four ducklings loops into the line at ten.</li>
+          <li><b>Looking back.</b> The end card maps the round: a ring where the line broke, a diamond
+            for each duckling that was across it, and the main cause in a few words.</li>
         </ul>
-        <p class="tiny">This is a game, not educational software. It does not test your child, it does not
-        adapt to them, and it tracks nothing. The one thing it remembers is the longest line made on this
-        device, kept in this browser.</p>
+        <p class="tiny">A game, not a test. It tracks nothing and only remembers the best line and last
+        round, in this browser.</p>
       </div>
     </div>
 
     <h2>No way to lose</h2>
-    <p>There is no game over, no lives and no failure sound. Scattering the line costs the multiplier and
-    the ducklings that paddle off before she gathers them again, and nothing else &mdash; the score already
-    earned stays put. The reeds at the pond edge turn her gently back in rather than stopping her.</p>
-
+    <p>No game over, no lives, no failure sound. A break only costs the bonus and any ducklings that
+    get away; the score stays.</p>
     <div class="rule"></div>
     <div class="footrow">
       <button class="btn ghost" id="soundBtn" type="button">Sound: <span id="soundState">On</span></button>
@@ -426,9 +425,8 @@
       <a class="btn ghost" href="../index.html">&larr; All games</a>
       <button class="btn" id="closeBtn" type="button">Back to the pond</button>
     </div>
-    <p class="tiny" id="credits">Built with nothing but the browser &mdash; Canvas 2D for the pond and Web Audio
-    for every sound, all generated in the page. No images, no audio files, no libraries, no tracking.
-    Type is Baloo&nbsp;2 and Nunito, shared with the rest of the site.</p>
+    <p class="tiny" id="credits">Made in the browser with Canvas and Web Audio. No images, audio files,
+    libraries or tracking.</p>
   </div>
 </div>
 
@@ -1191,18 +1189,19 @@ function createClock(dt, maxAccum){
   };
 }
 
-/* What broke the line most often this run, read from the scatter marks. */
+/* What broke the line most often this run, read from the scatter marks.
+   Both are kept short enough to sit on one line of a phone end card. */
 const CAUSE_TIP = {
-  across: 'Swim on until the tail has passed, or go round the end.',
-  back:   'Swing out wide before you turn back.',
-  edge:   'Keep to the open middle, away from the reeds.',
-  tail:   'Look where your tail is before you cut through.'
+  across: 'Let your tail pass.',
+  back:   'Swing wide first.',
+  edge:   'Stay in the middle.',
+  tail:   'Watch your tail.'
 };
 const CAUSE_SAID = {
-  across: 'cutting across your line to reach a duckling on the other side',
-  back:   'turning right round on yourself',
-  edge:   'at the edge of the pond, where the reeds turn you',
-  tail:   'crossing an older part of your line'
+  across: 'cutting across',
+  back:   'turning round',
+  edge:   'by the reeds',
+  tail:   'over your tail'
 };
 function breakSummary(S){
   const c = { across: 0, back: 0, edge: 0, tail: 0 };
@@ -1222,31 +1221,33 @@ function breakSummary(S){
    one thing to do about it. */
 function teachLine(S){
   const risky = crossFrom();
-  if (S.gathers === 0) return 'Swim right over a duckling to pick it up.';
-  if (S.longest <= 2)  return 'Try swimming a big slow circle and see who joins in.';
+  if (S.gathers === 0) return 'Swim over a duckling.';
+  if (S.longest <= 2)  return 'Try a big, slow circle.';
   if (S.longest < risky + 2)
-    return 'Your line stayed short, so it never got in your way. Gather faster — a long line is the real puzzle.';
+    return 'Your line stayed short.\nGather faster!';
   if (S.scatters === 0){
     if (S.longest < risky + 8)
-      return 'No scatters. Now let the line grow longer — that is when planning really counts.';
+      return 'No breaks!\nNow grow it longer.';
     if (S.closeCalls >= 3 && S.longest >= risky + 14)
-      return 'Not one scatter, and ' + S.closeCalls + ' close shaves. You steered round your own line every time.';
+      return S.closeCalls + ' close shaves, no breaks!\nYou steered round every time.';
     /* No breaks is only "planning" if the line was worth something: a run
        that hugged the reeds in big safe loops gathered slowly and never
        came near its own line, so it is nudged inwards, not praised. A line
        under about twenty-eight in ninety seconds is that kind of run. */
     if (S.longest < risky + 21)
-      return 'Safe all round, with a line of ' + S.longest + '. Now try the ducklings inside your loop — that is where the planning is.';
-    return 'A line of ' + S.longest + ' and not one scatter. You planned every turn.';
+      return 'Safe all round!\nTry ducklings inside your loop.';
+    return 'Not one break!\nYou planned every turn.';
   }
+  /* Two short lines: how the breaks came (with this run's own counts), then
+     the one thing to try. */
   const b = breakSummary(S);
   if (S.scatters === 1 && S.longest >= risky + 21)
-    return 'Just one break, with a line of ' + S.longest + ' — it came ' + CAUSE_SAID[b.top] + '. You planned nearly every turn.';
+    return 'Just 1 break: ' + CAUSE_SAID[b.top] + '.\nYou planned well!';
   if (S.scatters === 1)
-    return 'Your one break came ' + CAUSE_SAID[b.top] + '. ' + CAUSE_TIP[b.top];
+    return '1 break: ' + CAUSE_SAID[b.top] + '.\n' + CAUSE_TIP[b.top];
   if (b.k === b.n)
-    return (b.n === 2 ? 'Both of your breaks came ' : 'All ' + b.n + ' of your breaks came ') + CAUSE_SAID[b.top] + '. ' + CAUSE_TIP[b.top];
-  return b.k + ' of your ' + b.n + ' breaks came ' + CAUSE_SAID[b.top] + '. ' + CAUSE_TIP[b.top];
+    return (b.n === 2 ? 'Both breaks: ' : 'All ' + b.n + ' breaks: ') + CAUSE_SAID[b.top] + '.\n' + CAUSE_TIP[b.top];
+  return b.k + ' of ' + b.n + ' breaks: ' + CAUSE_SAID[b.top] + '.\n' + CAUSE_TIP[b.top];
 }
 
 /* =========================================================================
@@ -2943,7 +2944,7 @@ function drainEvents(S){
         spawnParticle(pool, 2, S.duck.x, S.duck.y, Math.cos(a) * 46, Math.sin(a) * 46, 0.42, 2.2, 1, 0);
       }
       pops.push({ x: p.x, y: p.y - 22, text: '+' + e.b, life: 0.85, max: 0.85,
-                  size: Math.round(15 + Math.min(13, e.b / 22)), gold: e.b >= 90 });
+                  size: Math.round(19 + Math.min(13, e.b / 22)), gold: e.b >= 90 });
     } else if (e.type === 'best'){
       /* Aggressive juice, in gentle capped doses, and only ever for something
          going right. */
@@ -2953,17 +2954,17 @@ function drainEvents(S){
       Snd.worried();
       const p = S.linePos[Math.max(0, e.b - 1)] || S.duck;
       spawnParticle(pool, 1, p.x, p.y, 0, 0, 0.7, 10, 1, 0);
-      pops.push({ x: p.x, y: p.y - 20, text: 'oh!', life: 0.9, max: 0.9, size: 17, gold: false });
+      pops.push({ x: p.x, y: p.y - 20, text: 'oh!', life: 0.9, max: 0.9, size: 24, gold: false });
       cam.shake = 0;
     } else if (e.type === 'warn'){
       Snd.fret();
     } else if (e.type === 'close'){
       Snd.phew();
-      pops.push({ x: S.duck.x, y: S.duck.y - 34, text: 'phew!', life: 0.8, max: 0.8, size: 16, gold: false });
+      pops.push({ x: S.duck.x, y: S.duck.y - 34, text: 'phew!', life: 0.8, max: 0.8, size: 22, gold: false });
     } else if (e.type === 'trio'){
       /* All three of a row in one line: a short rising run of peeps. */
       Snd.trio();
-      pops.push({ x: S.duck.x, y: S.duck.y - 40, text: 'all three!', life: 1.0, max: 1.0, size: 18, gold: true });
+      pops.push({ x: S.duck.x, y: S.duck.y - 40, text: 'all three!', life: 1.0, max: 1.0, size: 24, gold: true });
       for (let d = 0; d < 6; d++){
         const a = (d / 6) * TAU;
         spawnParticle(pool, 2, S.duck.x, S.duck.y, Math.cos(a) * 70, Math.sin(a) * 70, 0.5, 2.6, 1, 0);
@@ -3089,9 +3090,9 @@ function startAttract(){
   titleBestText();
 }
 function titleBestText(){
-  el('titleBest').textContent = best > 0 ? 'Longest line so far: ' + best : '';
-  el('titleCue').textContent = COARSE ? 'Hold anywhere to start' : 'Steer with the mouse or ← → · space to start';
-  el('hint').textContent = COARSE ? 'Hold anywhere to steer' : 'Hold the mouse or ← → to steer';
+  el('titleBest').textContent = best > 0 ? 'Best: ' + best : '';
+  el('titleCue').textContent = COARSE ? 'Hold to play' : 'Space to play';
+  el('hint').textContent = COARSE ? 'Hold to steer' : 'Mouse or ← → to steer';
 }
 function startRun(){
   if (state === 'play') return;
@@ -3117,7 +3118,7 @@ function finish(){
   if (beat){ best = sim.longest; try { localStorage.setItem(STORE_BEST, String(best)); } catch (e) {} }
   el('endBig').textContent = sim.longest;
   el('endBig').classList.toggle('beat', beat);
-  el('endLabel').textContent = beat && sim.longest > 0 ? 'Longest line — a new best!' : 'Longest line';
+  el('endLabel').textContent = beat && sim.longest > 0 ? 'New best line!' : 'Longest line';
   el('endTeach').textContent = teachLine(sim);
   /* The round before this one, so a child can see themselves improve. Only
      ever the one previous round on this device: a comparison, not a streak. */
@@ -3125,10 +3126,9 @@ function finish(){
   try { last = JSON.parse(localStorage.getItem(STORE_LAST) || 'null'); } catch (e) {}
   try { localStorage.setItem(STORE_LAST, JSON.stringify({ b: sim.scatters, l: sim.longest })); } catch (e) {}
   const breaks = sim.scatters === 1 ? '1 break' : sim.scatters + ' breaks';
-  el('endTally').textContent = 'Score ' + sim.score + ' · ' + sim.gathers + ' gathered · ' + breaks +
-    (last && last.l >= crossFrom() && sim.longest >= crossFrom() ? ' (last round ' + last.b + ')' : '') +
-    (sim.trioDone ? ' · ' + sim.trioDone + (sim.trioDone === 1 ? ' row' : ' rows') + ' of three' : '');
-  el('endCue').textContent = COARSE ? 'Hold anywhere to play again' : 'Press space to play again';
+  el('endTally').textContent = 'Score ' + sim.score + ' · ' + breaks +
+    (last && last.l >= crossFrom() && sim.longest >= crossFrom() ? ' (last time ' + last.b + ')' : '');
+  el('endCue').textContent = COARSE ? 'Hold to play' : 'Space to play';
   endedWall = performance.now();
   el('endCue').classList.add('wait');
   setTimeout(function(){ el('endCue').classList.remove('wait'); }, END_HOLD);
@@ -3208,9 +3208,9 @@ function drawRouteMap(S){
   }
   let across = 0;
   for (let i = 0; i < S.marks.length; i++) if (S.marks[i].across) across++;
-  el('endKey').innerHTML = '<span><i class="kg"></i>gathered</span>' +
-    (across ? '<span><i class="ka"></i>was across your line</span>' : '') +
-    (S.scatters ? '<span><i class="ks"></i>line broke</span>' : '<span>&middot; no breaks</span>');
+  el('endKey').innerHTML = '<span><i class="kg"></i>joined</span>' +
+    (across ? '<span><i class="ka"></i>across line</span>' : '') +
+    (S.scatters ? '<span><i class="ks"></i>broke</span>' : '<span>no breaks</span>');
 }
 function drawEndLine(n){
   const svg = el('endLine');
@@ -3703,9 +3703,9 @@ function runTests(){
     for (let s = 1; s <= 10; s++){
       const r = playRun(s * 131, botRandom);
       randomRuns++;
-      if (/not one scatter|planned|steered round/i.test(teachLine(r))) falsePraise++;
+      if (/planned|steered round/i.test(teachLine(r))) falsePraise++;
       const p = playRun(s * 131, botPlanner);
-      if (/not one scatter|planned|close shaves/i.test(teachLine(p))) earned++;
+      if (/planned|close shaves/i.test(teachLine(p))) earned++;
     }
     ok('Random steering is never praised for planning',
        falsePraise === 0, falsePraise + ' of ' + randomRuns + ' random runs were told they planned well');
@@ -3854,7 +3854,7 @@ function runTests(){
       if (R.scatters >= 2) named[breakSummary(R).top] = 1;
       if (R.scatters < 2 || R.longest < crossFrom() + 2) continue;
       const b = breakSummary(R);
-      const m = /^(?:All (\d+) of your breaks|(Both) of your breaks|(\d+) of your (\d+) breaks) came (.*?)\. /.exec(line);
+      const m = /^(?:All (\d+) breaks|(Both) breaks|(\d+) of (\d+) breaks): (.*?)\.\n/.exec(line);
       checked++;
       if (!m) { wrong++; continue; }
       const all = !!(m[1] || m[2]);
