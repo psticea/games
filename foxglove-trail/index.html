@@ -33,6 +33,16 @@
   }
   #stage{position:fixed;inset:0;}
   canvas{display:block;width:100%;height:100%;}
+  #stage canvas{position:absolute;left:0;top:0;}
+  #w,#f,#m{pointer-events:none;}
+  #f,#m{display:none;width:auto;height:auto;transform-origin:0 0;}
+  body.touch.portrait .topleft{left:50%;top:var(--hudTop,300px);flex-direction:row;align-items:center;transform:translateX(-50%);gap:6px;white-space:nowrap;}
+  body.touch.portrait .pill .lbl.opt{display:none;}
+  body.touch.portrait .fogbar{width:64px;}
+  .tbtn.confirm{background:rgba(120,52,32,.86);border-color:rgba(255,190,150,.5);}
+  .snd{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px;}
+  .snd button{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(90,70,45,.35);background:#fff8ea;color:#3b2d1e;font:800 15px 'Baloo 2',system-ui,sans-serif;cursor:pointer;}
+  #safeProbe{position:fixed;left:0;top:env(safe-area-inset-top,0px);width:1px;height:1px;pointer-events:none;visibility:hidden;}
 
   /* ---------- phones: portrait, full screen, no browser gestures ---------- */
   body.touch{height:100dvh;overscroll-behavior:none;touch-action:none;-webkit-touch-callout:none;}
@@ -50,7 +60,20 @@
     padding:0 calc(14px + env(safe-area-inset-left)) 0 calc(14px + env(safe-area-inset-right));
     pointer-events:none;
   }
-  .touchbar{display:none;}
+  .touchbar{
+    position:fixed;z-index:4;left:0;right:0;bottom:18px;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:0 22px;pointer-events:none;
+  }
+  .tbtn .k{display:inline-flex;}
+  body.touch .tbtn .k{display:none;}
+  @media (max-width:980px){ body:not(.touch) .controls{bottom:76px;} }
+  canvas{cursor:pointer;}
+  /* a big screen draws the chrome larger too, in step with the canvas (--ui) */
+  .topleft{transform:scale(var(--ui,1));transform-origin:top left;}
+  .controls{transform:translateX(-50%) scale(var(--ui,1));transform-origin:bottom center;}
+  #btnMenu{transform:scale(var(--ui,1));transform-origin:bottom left;}
+  #btnHome{transform:scale(var(--ui,1));transform-origin:bottom right;}
   .touchonly{display:none;}
   body.touch .touchonly{display:block;}
   body.touch .keysonly{display:none;}
@@ -187,32 +210,31 @@
 </style>
 </head>
 <body>
-<div id="stage"><canvas id="c"></canvas></div>
+<div id="stage"><canvas id="w" aria-hidden="true"></canvas><canvas id="f" aria-hidden="true"></canvas><canvas id="m" aria-hidden="true"></canvas><canvas id="c"></canvas></div><div id="safeProbe" aria-hidden="true"></div>
 
 <div class="hud" id="hud">
   <div class="topleft">
     <div class="pill"><span class="lbl">Night</span><span id="nightNum">1</span><span style="opacity:.45">/</span><span id="nightTot">3</span></div>
     <div class="pill"><span class="lbl">Fog</span><span class="fogbar" id="fogbar"><i id="fogfill"></i></span></div>
-    <div class="pill"><span class="lbl">Foxgloves</span><span id="gloves"></span></div>
+    <div class="pill"><span class="lbl opt">Foxgloves</span><span id="gloves"></span></div>
   </div>
   <div class="controls">
-    <span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> run</span>
-    <span><kbd class="wide">Space</kbd> <span class="long">sniff &mdash; puts you on the map</span><span class="short">sniff</span></span>
-    <span><kbd>Q</kbd> grown&#8209;ups</span>
-    <span><kbd>H</kbd> home</span>
+    <span><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> <span class="long">or hold the mouse &mdash; </span>run</span>
+    <span><kbd class="wide">Space</kbd> <span class="long">or click the fox &mdash; sniff, puts you on the map</span><span class="short">sniff</span></span>
   </div>
 </div>
 
 <div class="touchbar" id="touchbar">
-  <button class="tbtn" id="btnMenu" type="button">Grown&#8209;ups</button>
-  <button class="tbtn" id="btnHome" type="button">All games</button>
+  <button class="tbtn" id="btnMenu" type="button">Grown&#8209;ups <kbd class="k">Q</kbd></button>
+  <button class="tbtn" id="btnHome" type="button">All games <kbd class="k">H</kbd></button>
 </div>
 
 <div class="veil" id="parentVeil">
   <div class="card">
     <h2>Foxglove Trail &mdash; for grown&#8209;ups</h2>
     <p class="lede">A quiet map&#8209;reading game for roughly ages 7&ndash;10. A round is three short nights and
-    takes under two minutes. There is no way to lose.</p>
+    takes about two minutes. There is no way to lose.</p>
+    <div class="snd"><button type="button" id="btnSound">Sound: on</button><button type="button" id="btnBack">Back to the wood</button></div>
 
     <h3>Controls</h3>
     <div class="touchonly">
@@ -228,11 +250,14 @@
     <div class="rowkeys keysonly">
       <div><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd> run through the wood</div>
       <div><kbd class="wide">Space</kbd> sniff &mdash; pulses your position onto the map</div>
-      <div><kbd class="wide">Space</kbd> also starts and continues</div>
-      <div><kbd>Q</kbd> open / close this menu (the game pauses)</div>
-      <div><kbd>H</kbd> leave the game and go back to all games</div>
+      <div><kbd class="wide">Space</kbd> or <kbd class="wide">Enter</kbd> starts and continues</div>
+      <div><kbd>Q</kbd> open / close this menu (the game pauses); <kbd>Esc</kbd> closes it</div>
+      <div><kbd>H</kbd> leave the game and go back to all games (during a night, press it twice)</div>
+      <div><kbd>M</kbd> sound on / off</div>
     </div>
-    <p class="keysonly" style="margin-top:10px">Those are the only keys the game uses. No mouse, anywhere.</p>
+    <p class="keysonly" style="margin-top:10px">With a mouse: <b>hold the button</b> and the fox runs towards the
+    pointer; <b>click the fox</b> to sniff; click anywhere on a title or between&#8209;nights screen to carry on.
+    The two buttons along the bottom open this menu and go back to all games.</p>
 
     <h3>What you do</h3>
     <p>A fox has to get home to the den before the evening fog closes in. You can only see a little way
@@ -240,34 +265,41 @@
     by a dotted ring. <b>The map is always drawn the same way up as the screen</b>, so &ldquo;the den is
     up&#8209;left on the paper&rdquo; means &ldquo;run up&#8209;left from here.&rdquo; Landmarks &mdash; log,
     standing stone, berry bush, mushroom ring, pond &mdash; are drawn both in the wood and on the map, so a
-    child can match them up. Pink foxgloves are optional detours.</p>
+    child can match them up. The trails are quick going; the brambles between them slow the fox to a
+    crawl, so cutting straight through the wood does not pay &mdash; reading the map does.</p>
+    <p>Each night adds one thing to read. Night one is just the trails. On night two a storm has brought a
+    tree down across the best way home &mdash; a red &#10005; on the map &mdash; so the child has to find a way
+    round on paper. Night three is the biggest wood, with two fallen trees and thick fog. The woods are chosen so that
+    simply taking whichever trail points at home often leads into a dead end or a fallen tree: the map has to be read.
+    Pink foxgloves are an optional bonus: a night is graded against the best way home <em>through the foxgloves
+    actually picked</em>, so a well&#8209;planned detour costs nothing. On nights one and two the fog allows every foxglove
+    on a well&#8209;read route; on night three it allows all but one, so choosing which to leave is part of the plan.</p>
 
-    <h3>The skill it builds</h3>
+    <h3>What it practises</h3>
     <ul>
-      <li><b>Allocentric&nbsp;&rarr;&nbsp;egocentric translation.</b> Holding a bird's&#8209;eye model of a
-      place in mind while moving through it at ground level &mdash; the real skill behind map reading,
-      orienteering and finding your way in an unfamiliar building.</li>
-      <li><b>Route choice under branching.</b> The trail system grows more tangled as they improve, so more
-      of the work is picking the branch that keeps heading home.</li>
-      <li><b>Landmark&#8209;based wayfinding.</b> Matching a symbol on paper to an object in front of you.
-      Every junction carries a landmark, so it always pays off.</li>
-      <li><b>Route planning and self&#8209;location.</b> Sniffing is limited, so they keep a running sense of
-      where they are rather than checking constantly.</li>
-      <li><b>Spatial working memory.</b> The map is studied before the night starts and stays small during
-      it, so part of the layout is carried in the head.</li>
+      <li><b>Turning a bird&#8217;s&#8209;eye map into a direction to run.</b> The paper stays north&#8209;up and
+      small, so the child keeps translating &ldquo;up&#8209;left on the map&rdquo; into &ldquo;up&#8209;left from here.&rdquo;</li>
+      <li><b>Choosing a route through branching trails</b> &mdash; including re&#8209;planning round a fallen tree,
+      and deciding whether a foxglove is worth the detour before the fog closes in.</li>
+      <li><b>Matching landmarks.</b> Every junction carries a landmark drawn both in the wood and on the paper.</li>
+      <li><b>Keeping track of where you are.</b> Sniffing (which shows the fox on the map) recharges slowly, so
+      it pays to keep a running sense of position rather than checking constantly.</li>
     </ul>
+    <p>It is practice at reading this kind of map, not a claim about wider ability.</p>
 
     <h3>How it adapts, and how it ends</h3>
-    <p>The game measures how directly each night is walked and keeps a rolling estimate of skill in this
-    browser. Difficulty changes only one thing: <b>how complicated the trail system is</b> &mdash; a wider
-    wood, more junctions, more tempting wrong turns. The map never rotates. Struggling brings the scaffolding
-    back &mdash; a wider circle of sight, a faster&#8209;recharging sniff, and a breadcrumb trail on the paper.
-    Doing well removes those one at a time. There is no failure state: if the fog closes in completely, an owl
-    calls from the den &mdash; you can hear which side it is on &mdash; and a soft glow points home. The night
-    still finishes.</p>
-
+    <p>Each night earns up to three stars for how quick the route was compared with the best way home through
+    the foxgloves picked (3&#9733; at 88%, 2&#9733; at 68%; &ldquo;the best way&rdquo; at 95%) &mdash; brambles count as slow ground,
+    and standing still to read the map costs nothing: the stars ignore it, and the fog waits while the fox stands still. After each night the map is shown again with the fox&#8217;s own
+    trail and the best way drawn on it, the junction where the two parted is ringed, and the card names it by its
+    landmark (&ldquo;At the Berry Bush, the best way went up&rdquo;). A rolling estimate of skill in this browser changes only
+    <b>how complicated the trail system is</b> &mdash; a wider wood, more junctions, more tempting wrong turns. The
+    map never rotates. Struggling brings the scaffolding back &mdash; a wider circle of sight, a
+    faster&#8209;recharging sniff, and a breadcrumb trail on the paper. There is no failure state: if the fog closes
+    in completely, an owl calls from the den &mdash; you can hear which side it is on &mdash; a soft glow points
+    home, and that night tops out at two stars. The night still finishes.</p>
     <div class="readout" id="readout"></div>
-    <div class="closehint keysonly">Press <kbd>Q</kbd> to close and carry on</div>
+    <div class="closehint keysonly">Press <kbd>Q</kbd> or <kbd>Esc</kbd>, or click anywhere, to close and carry on</div>
     <div class="closehint touchonly">Tap anywhere to close and carry on</div>
   </div>
 </div>
@@ -324,6 +356,18 @@ function newCanvas(w, h) {
   var cv = document.createElement('canvas');
   cv.width = Math.max(1, Math.ceil(w)); cv.height = Math.max(1, Math.ceil(h));
   return cv;
+}
+/* Sprites are baked at the device pixels they are shown at (up to 3x), so a
+   high-density phone gets crisp trees rather than a 1x bitmap blown up. */
+var ART_K = 1;
+function artCanvas(w, h) {
+  var c = newCanvas(w * ART_K, h * ART_K);
+  c.getContext('2d').scale(ART_K, ART_K);
+  return c;
+}
+function spr(a, x, y, s) {
+  var k = s / a.k;
+  ctx.drawImage(a.cv, x - a.ax * k, y - a.ay * k, a.cv.width * k, a.cv.height * k);
 }
 function rr(ctx, x, y, w, h, r) {
   var rad = Math.min(r, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
@@ -438,6 +482,7 @@ var Snd = (function () {
     resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); },
     get ready() { return started; },
     get muted() { return muted; },
+    setMuted: function (b) { if (!!b !== muted) this.toggleMute(); },
     toggleMute: function () {
       muted = !muted;
       if (master) master.gain.setTargetAtTime(muted ? 0 : 0.85, ctx.currentTime, 0.25);
@@ -456,6 +501,10 @@ var Snd = (function () {
       noiseHit(t + 0.105, 0.075, 0.036, 920, 1.3, 0.12);
       tone(523.25, t + 0.04, 0.55, 0.05, 'sine', 0, 0.45);
       tone(783.99, t + 0.14, 0.6, 0.036, 'sine', 0, 0.45);
+    },
+    rustle: function () {
+      if (!ctx) return;
+      noiseHit(ctx.currentTime, 0.16, 0.03 + Math.random() * 0.012, 2200 + Math.random() * 900, 0.8, (Math.random() - 0.5) * 0.4);
     },
     sniffEmpty: function () {
       if (!ctx) return;
@@ -571,7 +620,7 @@ function bakeNoiseTile() {
    canopy the fox walks *past*, never a wall that hides her. */
 function bakeTree(seed) {
   var rnd = mulberry32(seed);
-  var W = 116, H = 132, cv = newCanvas(W, H), g = cv.getContext('2d');
+  var W = 116, H = 132, cv = artCanvas(W, H), g = cv.getContext('2d');
   var cx = W / 2, base = H - 12;
   var pine = rnd() < 0.42;
 
@@ -646,12 +695,12 @@ function bakeTree(seed) {
     g.beginPath(); g.arc(bb.x - 5, bb.y - 6, (bb.tri ? bb.r * 0.5 : bb.r) * 0.6, 0, TAU); g.fill();
   }
   g.globalCompositeOperation = 'source-over';
-  return { cv: cv, ax: cx, ay: base, r: 11 };
+  return { cv: cv, ax: cx * ART_K, ay: base * ART_K, k: ART_K, r: 11 };
 }
 
 function bakeFern(seed) {
   var rnd = mulberry32(seed);
-  var W = 76, H = 62, cv = newCanvas(W, H), g = cv.getContext('2d');
+  var W = 76, H = 62, cv = artCanvas(W, H), g = cv.getContext('2d');
   var cx = W / 2, base = H - 6;
   var n = 5 + (rnd() * 4 | 0);
   for (var i = 0; i < n; i++) {
@@ -666,12 +715,12 @@ function bakeFern(seed) {
     g.fillStyle = 'rgba(62,124,94,.6)';
     g.beginPath(); g.arc(ex, ey, 2.6, 0, TAU); g.fill();
   }
-  return { cv: cv, ax: cx, ay: base };
+  return { cv: cv, ax: cx * ART_K, ay: base * ART_K, k: ART_K };
 }
 
 /* ---- landmarks: 5 distinct silhouettes, anchored bottom-centre ---- */
 function bakeMark(type) {
-  var W = 190, H = 150, cv = newCanvas(W, H), g = cv.getContext('2d');
+  var W = 190, H = 150, cv = artCanvas(W, H), g = cv.getContext('2d');
   var cx = W / 2, base = H - 14;
   function shadow(rx) {
     var sh = g.createRadialGradient(cx, base + 3, 2, cx, base + 3, rx);
@@ -790,11 +839,11 @@ function bakeMark(type) {
       g.beginPath(); g.ellipse(lx, ly, 12, 5.4, 0.2, 0, TAU); g.fill();
     }
   }
-  return { cv: cv, ax: cx, ay: base, r: type === 'pond' ? 0 : 22 };
+  return { cv: cv, ax: cx * ART_K, ay: base * ART_K, k: ART_K, r: type === 'pond' ? 0 : 22 };
 }
 
 function bakeGlove() {
-  var W = 60, H = 96, cv = newCanvas(W, H), g = cv.getContext('2d');
+  var W = 60, H = 96, cv = artCanvas(W, H), g = cv.getContext('2d');
   var cx = W / 2, base = H - 6;
   g.fillStyle = 'rgba(6,16,18,.28)';
   g.save(); g.translate(cx, base); g.scale(1, 0.32); g.beginPath(); g.arc(0, 0, 16, 0, TAU); g.fill(); g.restore();
@@ -820,11 +869,11 @@ function bakeGlove() {
     g.beginPath(); g.ellipse(-2 * s, 6 * s, 2.4 * s, 5 * s, 0.2, 0, TAU); g.fill();
     g.restore();
   }
-  return { cv: cv, ax: cx, ay: base };
+  return { cv: cv, ax: cx * ART_K, ay: base * ART_K, k: ART_K };
 }
 
 function bakeDen() {
-  var W = 260, H = 190, cv = newCanvas(W, H), g = cv.getContext('2d');
+  var W = 260, H = 190, cv = artCanvas(W, H), g = cv.getContext('2d');
   var cx = W / 2, base = H - 18;
   g.fillStyle = 'rgba(4,12,14,.4)';
   g.save(); g.translate(cx, base + 4); g.scale(1, 0.28); g.beginPath(); g.arc(0, 0, 96, 0, TAU); g.fill(); g.restore();
@@ -865,7 +914,7 @@ function bakeDen() {
   g.fillStyle = '#767b84';
   g.beginPath(); g.ellipse(cx + 50, base - 4, 11, 7.5, -0.2, 0, TAU); g.fill();
   /* foxglove pair flanking the den — the name-drop */
-  return { cv: cv, ax: cx, ay: base, r: 0 };
+  return { cv: cv, ax: cx * ART_K, ay: base * ART_K, k: ART_K, r: 0 };
 }
 
 function bakeRadial(inner, mid, midStop) {
@@ -907,7 +956,49 @@ function trim(sprite) {
   return sprite;
 }
 
+function bakeFallen() {
+  /* a storm-felled trunk, lying along x and centred on the origin; it is drawn
+     rotated to lie square across whichever trail it blocks */
+  var W = 236, H = 84, cv = artCanvas(W, H), g = cv.getContext('2d');
+  var cx = W / 2, cy = H / 2, L = 196;
+  g.fillStyle = 'rgba(4,12,14,.42)';
+  rr(g, cx - L / 2 - 4, cy - 10, L + 12, 34, 17); g.fill();
+  /* snapped branches with a few leaves still on */
+  g.strokeStyle = '#5a4130'; g.lineWidth = 5; g.lineCap = 'round';
+  var br = [[-60, -1, -78, -30], [-18, 1, -4, 30], [30, -1, 44, -30], [70, 1, 88, 28]];
+  for (var i = 0; i < br.length; i++) {
+    var b = br[i];
+    g.beginPath(); g.moveTo(cx + b[0], cy + b[1] * 6); g.lineTo(cx + b[2], cy + b[3]); g.stroke();
+    g.fillStyle = i % 2 ? '#2f6a4c' : '#3c7a56';
+    g.beginPath(); g.ellipse(cx + b[2], cy + b[3], 9, 6, 0.5, 0, TAU); g.fill();
+  }
+  var lg = g.createLinearGradient(0, cy - 16, 0, cy + 16);
+  lg.addColorStop(0, '#9b7654'); lg.addColorStop(0.5, '#73553c'); lg.addColorStop(1, '#4a3628');
+  g.fillStyle = lg;
+  rr(g, cx - L / 2, cy - 16, L, 32, 15); g.fill();
+  g.strokeStyle = 'rgba(40,28,18,.55)'; g.lineWidth = 2;
+  rr(g, cx - L / 2, cy - 16, L, 32, 15); g.stroke();
+  g.fillStyle = 'rgba(52,36,24,.5)';
+  for (var s = 0; s < 8; s++) { rr(g, cx - L / 2 + 18 + s * 22, cy - 9 + (s % 2) * 9, 14, 3, 1.5); g.fill(); }
+  /* the pale broken end, rings and all */
+  g.fillStyle = '#d7b98d';
+  g.beginPath(); g.ellipse(cx + L / 2 - 4, cy, 8, 16, 0, 0, TAU); g.fill();
+  g.strokeStyle = 'rgba(120,88,56,.8)'; g.lineWidth = 1.5;
+  for (var r = 4; r < 15; r += 4) { g.beginPath(); g.ellipse(cx + L / 2 - 4, cy, r * 0.45, r, 0, 0, TAU); g.stroke(); }
+  /* roots at the other end */
+  g.strokeStyle = '#4a3628'; g.lineWidth = 4;
+  for (var k = -2; k <= 2; k++) {
+    g.beginPath(); g.moveTo(cx - L / 2 + 6, cy + k * 5); g.quadraticCurveTo(cx - L / 2 - 8, cy + k * 9, cx - L / 2 - 14, cy + k * 13); g.stroke();
+  }
+  g.fillStyle = 'rgba(120,190,140,.5)';
+  for (var m = 0; m < 9; m++) { g.beginPath(); g.arc(cx - 70 + m * 17, cy - 14 + (m % 3) * 2, 3, 0, TAU); g.fill(); }
+  return { cv: cv, ax: cx * ART_K, ay: cy * ART_K, k: ART_K };
+}
+
+function artScaleNeeded() { return clamp(Math.ceil(DPR * ZOOM * 1.15 * 2) / 2, 1, 3); }
 function bakeArt() {
+  ART_K = artScaleNeeded();
+  Art.trees = []; Art.ferns = []; Art.marks = {};
   bakeNoiseTile();
   Art.mist = bakeRadial('rgba(158,196,200,1)', 'rgba(158,196,200,.42)', 0.55);
   Art.warmGlow = bakeRadial('rgba(255,205,132,1)', 'rgba(240,164,86,.42)', 0.45);
@@ -919,6 +1010,7 @@ function bakeArt() {
   for (var t = 0; t < types.length; t++) Art.marks[types[t]] = trim(bakeMark(types[t]));
   Art.glove = trim(bakeGlove());
   Art.den = trim(bakeDen());
+  Art.fallen = bakeFallen();
 }
 
 /* ==================================================================== */
@@ -1012,19 +1104,72 @@ function generateWorld(seed, cfg) {
     return { d: d, prev: prev };
   }
 
-  /* den sits on an outer node, start is far away but not absurdly so */
-  var rim = nodes.filter(function (n) { return n.gx === 0 || n.gy === 0 || n.gx === cols - 1 || n.gy === rows - 1; });
-  var den = rim[(rand() * rim.length) | 0];
-  var dj = dijkstra(den.id);
-  var order = nodes.slice().sort(function (p, q) { return dj.d[q.id] - dj.d[p.id]; });
-  var wanted = cfg.targetPath;
-  var start = order[0];
-  var bestErr = Infinity;
-  for (var oi = 0; oi < order.length; oi++) {
-    var err = Math.abs(dj.d[order[oi].id] - wanted);
-    if (err < bestErr && dj.d[order[oi].id] > wanted * 0.55) { bestErr = err; start = order[oi]; }
+  /* Where the den and the start go, and where the storm drops its trees, is
+     chosen rather than rolled. Every pairing of a rim den with a start the
+     right distance away is tried, fallen trees are laid across the best way
+     home, and a player who simply heads for whichever trail points at home is
+     walked through each one (greedyLen). The wood kept is the one where that
+     shortcut-taking costs the most — a dead end that points at the den, a
+     fallen tree on the obvious line — so the paper map is genuinely worth
+     reading — while the trails still beat cutting straight through the wood. */
+  function unlink(a, b) {
+    var ia = nodes[a].adj.indexOf(b); if (ia >= 0) nodes[a].adj.splice(ia, 1);
+    var ib = nodes[b].adj.indexOf(a); if (ib >= 0) nodes[b].adj.splice(ib, 1);
   }
-  var optimal = dj.d[start.id];
+  function relink(a, b) { nodes[a].adj.push(b); nodes[b].adj.push(a); }
+  var full = nodes.map(function (n) { return n.adj.slice(); });
+  var rim = nodes.filter(function (n) { return n.gx === 0 || n.gy === 0 || n.gx === cols - 1 || n.gy === rows - 1; });
+  var wanted = cfg.targetPath, blocks = cfg.blocks || 0;
+  function connectedFrom(djx) { for (var q = 0; q < nodes.length; q++) if (!isFinite(djx.d[q])) return false; return true; }
+  var chosen = null;
+  for (var ri0 = 0; ri0 < rim.length; ri0++) {
+    var denC = rim[ri0];
+    var dj0 = dijkstra(denC.id);
+    var starts = nodes.filter(function (n) { return dj0.d[n.id] > wanted * 0.72 && dj0.d[n.id] < wanted * 1.3; });
+    if (!starts.length) starts = nodes.slice().sort(function (p, q) { return dj0.d[q.id] - dj0.d[p.id]; }).slice(0, 2);
+    for (var si = 0; si < starts.length && si < 6; si++) {
+      var st = starts[(si * 7 + ri0) % starts.length];
+      var djc = dj0, blockedC = [];
+      for (var bk = 0; bk < blocks; bk++) {
+        var route = [];
+        for (var rc = st.id; rc >= 0; rc = djc.prev[rc]) route.push(rc);
+        var bestB = null;
+        for (var ri = 1; ri < route.length - 2; ri++) {
+          var ea = route[ri], eb = route[ri + 1];
+          unlink(ea, eb);
+          var dj2 = dijkstra(denC.id);
+          if (connectedFrom(dj2) && dj2.d[st.id] <= djc.d[st.id] * 1.6) {
+            var gl = greedyLen(nodes, full, st.id, denC.id, blockedC.concat([[ea, eb]]));
+            var ge = dj2.d[st.id] / gl;
+            if (!bestB || ge < bestB.ge) bestB = { a: ea, b: eb, dj: dj2, ge: ge };
+          }
+          relink(ea, eb);
+        }
+        if (!bestB) break;
+        unlink(bestB.a, bestB.b);
+        blockedC.push([bestB.a, bestB.b]);
+        djc = bestB.dj;
+      }
+      var opt = djc.d[st.id];
+      var geff = opt / greedyLen(nodes, full, st.id, denC.id, blockedC);
+      var ratio = opt / Math.max(1, dist(st.x, st.y, denC.x, denC.y));
+      var score = geff * (cfg.trap || 1) + 1.2 * Math.abs(opt / wanted - 1)
+        + (ratio > 1.65 ? (ratio - 1.65) * 2 : 0) + (ratio < 1.15 ? (1.15 - ratio) * 1.5 : 0)
+        + (geff < cfg.floor ? (cfg.floor - geff) * 2 : 0) + (blockedC.length < blocks ? 2 : 0) + (geff > 0 ? 0 : 5);
+      if (!chosen || score < chosen.score) chosen = { score: score, den: denC, start: st, blocked: blockedC.slice(), geff: geff };
+      for (var ub = 0; ub < blockedC.length; ub++) relink(blockedC[ub][0], blockedC[ub][1]);
+    }
+  }
+  var den = chosen.den, start = chosen.start;
+  for (var pb = 0; pb < chosen.blocked.length; pb++) {
+    var ba = chosen.blocked[pb][0], bb = chosen.blocked[pb][1];
+    unlink(ba, bb);
+    for (var ee = 0; ee < edges.length; ee++) {
+      var ed0 = edges[ee];
+      if ((ed0.a === ba && ed0.b === bb) || (ed0.a === bb && ed0.b === ba)) ed0.blocked = true;
+    }
+  }
+  var dj = dijkstra(den.id);  var optimal = dj.d[start.id];
 
   /* shortest path node list, for placing foxgloves nicely off it */
   var onPath = {};
@@ -1056,11 +1201,16 @@ function generateWorld(seed, cfg) {
   var gloveCandidates = nodes.filter(function (n) {
     return n !== den && n !== start && dj.d[n.id] < optimal * 1.5;
   });
-  gloveCandidates.sort(function (p, q) {
-    var pp = (onPath[p.id] ? 1 : 0) - (onPath[q.id] ? 1 : 0);
-    if (pp !== 0) return pp;
-    return rand() - 0.5;
-  });
+  /* each foxglove should be a real detour — worth weighing against the fog —
+     so clearings that cost about the night's chosen detour are preferred */
+  var fromStart = dijkstra(start.id);
+  var gScore = {};
+  for (var gc = 0; gc < gloveCandidates.length; gc++) {
+    var cnd = gloveCandidates[gc];
+    var detour = (fromStart.d[cnd.id] + dj.d[cnd.id] - optimal) / optimal;
+    gScore[cnd.id] = Math.abs(detour - (cfg.detour || 0.2)) + rand() * 0.08;
+  }
+  gloveCandidates.sort(function (p, q) { return gScore[p.id] - gScore[q.id]; });
   var gloves = [];
   for (var gi = 0; gi < gloveCandidates.length && gloves.length < cfg.gloves; gi++) {
     var gn = gloveCandidates[gi];
@@ -1110,8 +1260,62 @@ function generateWorld(seed, cfg) {
   return {
     W: W, H: H, nodes: nodes, edges: edges, den: den, start: start,
     optimal: optimal, gloves: gloves, trees: trees, ferns: ferns,
-    seed: seed, noise: noise
+    seed: seed, noise: noise, full: full, greedyEff: chosen.geff,
+    denDj: dj, gloveDj: gloves.map(function (gl) { return dijkstra(gl.node); })
   };
+}
+
+/* A player who never looks at the map: at every junction, take the trail
+   whose far end is nearest home (as the crow flies), avoiding trails already
+   tried, and only learn of a fallen tree by walking up to it and back. The
+   world generator uses this to choose woods where it does badly. */
+function greedyLen(nodes, full, startId, denId, blocked) {
+  var bl = {};
+  for (var i = 0; i < blocked.length; i++) bl[Math.min(blocked[i][0], blocked[i][1]) + ':' + Math.max(blocked[i][0], blocked[i][1])] = 1;
+  var den = nodes[denId], cur = startId, len = 0, visits = {}, known = {};
+  for (var steps = 0; cur !== denId && steps < 400; steps++) {
+    visits[cur] = (visits[cur] || 0) + 1;
+    var best = -1, bs = Infinity, nb = full[cur];
+    for (var k = 0; k < nb.length; k++) {
+      var n = nb[k], key = Math.min(cur, n) + ':' + Math.max(cur, n);
+      if (known[key]) continue;
+      var sc = dist(nodes[n].x, nodes[n].y, den.x, den.y) + (visits[n] || 0) * 900;
+      if (sc < bs) { bs = sc; best = n; }
+    }
+    if (best < 0) return Infinity;
+    var el = dist(nodes[cur].x, nodes[cur].y, nodes[best].x, nodes[best].y);
+    var bk = Math.min(cur, best) + ':' + Math.max(cur, best);
+    if (bl[bk]) { known[bk] = 1; len += el; continue; }
+    len += el; cur = best;
+  }
+  return cur === denId ? len : Infinity;
+}
+
+/* The best way home through a given set of foxgloves: every visiting order is   tried (there are never more than four), over the trail graph with the fallen
+   trees taken out. Returns its length and the node-by-node route. */
+function bestRoute(w, picked) {
+  var best = { len: Infinity, order: [] };
+  function walk(at, left, len, order) {
+    if (len >= best.len) return;
+    if (!left.length) {
+      var total = len + w.denDj.d[at];
+      if (total < best.len) best = { len: total, order: order.slice() };
+      return;
+    }
+    for (var i = 0; i < left.length; i++) {
+      var gi = left[i];
+      var rest = left.slice(0, i).concat(left.slice(i + 1));
+      order.push(gi);
+      walk(w.gloves[gi].node, rest, len + w.gloveDj[gi].d[at], order);
+      order.pop();
+    }
+  }
+  walk(w.start.id, picked.slice(), 0, []);
+  var nodesOut = [w.start.id], at = w.start.id;
+  function follow(prev) { var c = at; while (prev[c] >= 0) { c = prev[c]; nodesOut.push(c); } at = c; }
+  for (var k = 0; k < best.order.length; k++) follow(w.gloveDj[best.order[k]].prev);
+  follow(w.denDj.prev);
+  return { len: best.len, nodes: nodesOut };
 }
 /* ---- place landmarks just off the clearing so junctions stay walkable ---- */
 var MARK_HIT = { log: 32, stone: 20, bush: 28, mushrooms: 0, pond: 50 };
@@ -1174,6 +1378,26 @@ function placeMarks(world) {
   world.trees = world.trees.filter(function (t) { return !blocked(t.x, t.y, 8); });
   world.ferns = world.ferns.filter(function (f) { return !blocked(f.x, f.y, -12); });
 
+  /* fallen trees lie square across the blocked trail, long enough to reach
+     well into the brambles on both sides */
+  world.logs = [];
+  for (var e = 0; e < world.edges.length; e++) {
+    var ed = world.edges[e];
+    if (!ed.blocked) continue;
+    var na = nodes[ed.a], nb = nodes[ed.b];
+    var ang = Math.atan2(nb.y - na.y, nb.x - na.x) + Math.PI / 2;
+    world.logs.push({ x: (na.x + nb.x) / 2, y: (na.y + nb.y) / 2, ang: ang, len: 2 * (PATH_HALF + 62), seen: false });
+  }
+  function onLog(x, y, pad) {
+    for (var k = 0; k < world.logs.length; k++) {
+      var lg = world.logs[k], c = Math.cos(lg.ang) * lg.len / 2, s = Math.sin(lg.ang) * lg.len / 2;
+      if (segDist(x, y, lg.x - c, lg.y - s, lg.x + c, lg.y + s) < pad) return true;
+    }
+    return false;
+  }
+  world.trees = world.trees.filter(function (t) { return !onLog(t.x, t.y, 30); });
+  world.ferns = world.ferns.filter(function (f) { return !onLog(f.x, f.y, 16); });
+
   /* collision grid */
   var CS = 120;
   var gw = Math.ceil(world.W / CS), gh = Math.ceil(world.H / CS);
@@ -1194,7 +1418,39 @@ function placeMarks(world) {
     var mm = world.marks[m2];
     if (mm.r > 0) push({ x: mm.x, y: mm.y, r: mm.r });
   }
+  for (var l2 = 0; l2 < world.logs.length; l2++) {
+    var lo = world.logs[l2];
+    for (var sl = -lo.len / 2; sl <= lo.len / 2 + 0.1; sl += 14) {
+      push({ x: lo.x + Math.cos(lo.ang) * sl, y: lo.y + Math.sin(lo.ang) * sl, r: 15, log: true, lg: lo });
+    }
+  }
   world.grid = { cells: grid, gw: gw, gh: gh, cs: CS };
+}
+
+/* How easy the going is underfoot: 1 on a trail or in a clearing, falling to a
+   crawl in the brambles between them, and slower still in the tangle round a
+   fallen tree. The trails are the quick way home, so the map is worth reading. */
+var BRAMBLE = 0.22;
+function groundFactor(world, x, y) {
+  var d = Infinity, nodes = world.nodes, e, k;
+  for (e = 0; e < world.edges.length; e++) {
+    var ed = world.edges[e];
+    var sd = segDist(x, y, nodes[ed.a].x, nodes[ed.a].y, nodes[ed.b].x, nodes[ed.b].y);
+    if (sd < d) d = sd;
+  }
+  for (k = 0; k < nodes.length; k++) {
+    var dn = dist(x, y, nodes[k].x, nodes[k].y) - (CLEARING_R * 0.8 - PATH_HALF);
+    if (dn < d) d = dn;
+  }
+  var lo = PATH_HALF + 10, hi = PATH_HALF + 42;
+  var f = d <= lo ? 1 : d >= hi ? BRAMBLE : lerp(1, BRAMBLE, smooth((d - lo) / (hi - lo)));
+  if (f < 1) {
+    for (k = 0; k < world.logs.length; k++) {
+      var lg = world.logs[k];
+      if (dist(x, y, lg.x, lg.y) < lg.len * 0.75) f *= 0.6;
+    }
+  }
+  return f;
 }
 
 function solidsNear(world, x, y) {
@@ -1299,6 +1555,36 @@ function bakeGround(world) {
       g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(ta) * tl, py + Math.sin(ta) * tl); g.stroke();
     }
   }
+  /* brambles: the tangle between the trails that slows the fox right down.
+     Baked into the ground, so they cost nothing per frame. */
+  var tangles = Math.round(W * H / 5200);
+  for (var bt = 0; bt < tangles; bt++) {
+    var tx = rand() * W, ty = rand() * H;
+    var gf = groundFactor(world, tx, ty);
+    if (gf > 0.5) continue;
+    var tr = 14 + rand() * 16;
+    g.lineCap = 'round';
+    for (var cl = 0; cl < 4; cl++) {
+      var a0 = rand() * TAU, rad = tr * (0.5 + rand() * 0.6);
+      g.strokeStyle = cl % 2 ? 'rgba(96,52,66,.55)' : 'rgba(64,92,58,.55)';
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.arc(tx + (rand() - 0.5) * tr, ty + (rand() - 0.5) * tr * 0.6, rad, a0, a0 + 2 + rand() * 2.2);
+      g.stroke();
+    }
+    g.strokeStyle = 'rgba(120,74,82,.5)'; g.lineWidth = 1.4;
+    for (var th = 0; th < 5; th++) {
+      var hx = tx + (rand() - 0.5) * tr * 1.6, hy = ty + (rand() - 0.5) * tr;
+      g.beginPath(); g.moveTo(hx, hy); g.lineTo(hx + 3, hy - 4); g.stroke();
+    }
+    if (rand() < 0.45) {
+      g.fillStyle = 'rgba(122,40,70,.75)';
+      for (var bb = 0; bb < 3; bb++) {
+        g.beginPath(); g.arc(tx + (rand() - 0.5) * tr, ty + (rand() - 0.5) * tr * 0.6, 2.4, 0, TAU); g.fill();
+      }
+    }
+  }
+
   /* vignette at the world's rim so the edges read as deeper wood */
   var vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.32, W / 2, H / 2, Math.max(W, H) * 0.62);
   vg.addColorStop(0, 'rgba(0,0,0,0)');
@@ -1328,124 +1614,147 @@ function bakeGround(world) {
 /* ==================================================================== */
 /*  MAP BAKE — an aged paper chart of the whole wood                    */
 /* ==================================================================== */
-var MAP_S = 760;
+/* The map is a sheet of paper cut to the shape of the wood, so the wood fills
+   it edge to edge rather than sitting in a band across a circle. Only its
+   geometry is fixed here; the paper and ink are laid down by mapAtSize() at
+   exactly the size and density the sheet is shown at. */
+var MAP_PAD = 12;     /* CSS px of bare paper round the wood */
 function bakeMap(world) {
-  var cv = newCanvas(MAP_S, MAP_S), g = cv.getContext('2d');
-  /* the map is scaled to what is actually *on* it, not to the padded world,
-     so the paper is well filled however wide the surrounding wood is */
   var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
   function grow(x, y) {
     if (x < minX) minX = x; if (x > maxX) maxX = x;
     if (y < minY) minY = y; if (y > maxY) maxY = y;
   }
   for (var ni2 = 0; ni2 < world.nodes.length; ni2++) grow(world.nodes[ni2].x, world.nodes[ni2].y);
-  for (var mi2 = 0; mi2 < world.marks.length; mi2++) grow(world.marks[mi2].x, world.marks[mi2].y);
-  for (var gi2 = 0; gi2 < world.gloves.length; gi2++) grow(world.gloves[gi2].x, world.gloves[gi2].y);
-  var PAD = 110;
-  minX -= PAD; minY -= PAD; maxX += PAD; maxY += PAD;
-  var bw = maxX - minX, bh = maxY - minY;
-  var ox = (minX + maxX) / 2, oy = (minY + maxY) / 2;
-  var diag = Math.hypot(bw, bh);
-  var s = MAP_S * 0.955 / diag;
-  var cx = MAP_S / 2, cy = MAP_S / 2;
+  var M = 150;   /* room for the glyphs that sit beside the outer clearings */
+  minX -= M; minY -= M; maxX += M; maxY += M;
   var rand = mulberry32(world.seed ^ 0xa11);
-  function P(x, y) { return [cx + (x - ox) * s, cy + (y - oy) * s]; }
-
-  /* paper */
-  var pg = g.createRadialGradient(cx - 40, cy - 50, 30, cx, cy, MAP_S * 0.62);
-  pg.addColorStop(0, '#f7ecd2');
-  pg.addColorStop(0.62, '#eeddb8');
-  pg.addColorStop(1, '#d9c294');
-  g.fillStyle = pg; g.fillRect(0, 0, MAP_S, MAP_S);
-  g.save();
-  g.globalAlpha = 0.16; g.globalCompositeOperation = 'multiply';
-  g.scale(1.9, 1.9); g.fillStyle = g.createPattern(Art.noiseTile, 'repeat');
-  g.fillRect(0, 0, MAP_S / 1.9, MAP_S / 1.9);
-  g.restore();
-  for (var st = 0; st < 7; st++) {
-    var sx = rand() * MAP_S, sy = rand() * MAP_S, sr = 40 + rand() * 110;
-    var sg = g.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr);
-    sg.addColorStop(0, 'rgba(160,124,72,.09)');
-    sg.addColorStop(0.8, 'rgba(160,124,72,.05)');
-    sg.addColorStop(1, 'rgba(160,124,72,0)');
-    g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
-  }
-
-  /* faint hand-ruled wood boundary */
-  var c0 = P(minX + 30, minY + 30), c1 = P(maxX - 30, maxY - 30);
-  g.strokeStyle = 'rgba(122,96,58,.28)'; g.lineWidth = 2.6;
-  g.setLineDash([9, 7]);
-  rr(g, c0[0], c0[1], c1[0] - c0[0], c1[1] - c0[1], 26); g.stroke();
-  g.setLineDash([]);
-
   /* the hand wobble of every path is chosen once, so the ink looks the same
      whatever size the paper is later drawn at */
   var wob = [];
-  for (var e = 0; e < world.edges.length; e++) wob.push([(rand() - 0.5) * 9, (rand() - 0.5) * 9]);
-
-  /* Only the paper is baked here. The ink is laid on by inkMap() at the size
-     the disc is actually shown, so the symbols can be kept big and bold
-     enough to read on a phone instead of being shrunk to specks. */
+  for (var e = 0; e < world.edges.length; e++) wob.push([(rand() - 0.5) * 0.9, (rand() - 0.5) * 0.9]);
   return {
-    cv: cv, s: s, cx: cx, cy: cy, ox: ox, oy: oy, world: world, wob: wob,
-    rose: [cx + (minX - ox) * s, cy + (minY - oy) * s], smalls: {}, nSmall: 0
+    world: world, wob: wob, seed: world.seed,
+    ox: (minX + maxX) / 2, oy: (minY + maxY) / 2, bw: maxX - minX, bh: maxY - minY,
+    sizes: {}, nSizes: 0
   };
 }
+/* The biggest sheet of the wood's shape that fits a box. */
+function fitPaper(m, maxW, maxH) {
+  var a = m.bh / m.bw;
+  var w = maxW, h = (maxW - 2 * MAP_PAD) * a + 2 * MAP_PAD;
+  if (h > maxH) { h = maxH; w = (maxH - 2 * MAP_PAD) / a + 2 * MAP_PAD; }
+  return { w: Math.round(w), h: Math.round(h) };
+}
+/* Map units to CSS px on a sheet of the given size, origin at its top-left. */
+function paperScale(m, w, h) {
+  return Math.min((w - 2 * MAP_PAD) / m.bw, (h - 2 * MAP_PAD) / m.bh);
+}
+function glyphScale(w, h) { return clamp(Math.min(w, h * 1.4) / 500, 0.6, 1); }
 
-/* Ink the map on to a paper drawn at `u` CSS px per map unit. Every stroke and
-   symbol has a floor in CSS px: the landmarks a child matches to the wood stay
-   about 16px across with 1.5px lines, however small the disc. */
-function inkMap(g, m, u) {
-  var world = m.world, s = m.s, cx = m.cx, cy = m.cy, ox = m.ox, oy = m.oy;
-  function P(x, y) { return [cx + (x - ox) * s, cy + (y - oy) * s]; }
-
-  /* paths, drawn with a wobble so they look inked by hand */
-  g.strokeStyle = 'rgba(96,72,44,.72)';
-  g.lineWidth = Math.max(3.4, 1.6 / u); g.lineCap = 'round'; g.lineJoin = 'round';
+/* Glyphs are placed beside their clearing, never on a trail: around each
+   clearing, the spot with most room from every inked trail and every glyph
+   already placed wins, leaning towards the side the landmark really is on in
+   the wood so the paper and the wood agree. */
+function placeGlyphs(m, w, h) {
+  var world = m.world, k = paperScale(m, w, h), gk = glyphScale(w, h);
+  function P(x, y) { return [w / 2 + (x - m.ox) * k, h / 2 + (y - m.oy) * k]; }
+  var segs = [];
   for (var e = 0; e < world.edges.length; e++) {
-    var ed = world.edges[e], a = world.nodes[ed.a], b = world.nodes[ed.b];
-    var pa = P(a.x, a.y), pb = P(b.x, b.y);
-    var midx = (pa[0] + pb[0]) / 2 + m.wob[e][0];
-    var midy = (pa[1] + pb[1]) / 2 + m.wob[e][1];
-    g.beginPath(); g.moveTo(pa[0], pa[1]); g.quadraticCurveTo(midx, midy, pb[0], pb[1]); g.stroke();
+    var ed = world.edges[e];
+    segs.push([P(world.nodes[ed.a].x, world.nodes[ed.a].y), P(world.nodes[ed.b].x, world.nodes[ed.b].y)]);
   }
-  g.strokeStyle = 'rgba(150,120,78,.30)'; g.lineWidth = Math.max(8, 3.4 / u);
+  var placed = [];
+  var dp = P(world.den.x, world.den.y);
+  placed.push({ x: dp[0], y: dp[1], r: 20 * gk });
+  var jr = 4.5;
+  function room(x, y, r) {
+    var best = Infinity;
+    for (var i = 0; i < segs.length; i++) best = Math.min(best, segDist(x, y, segs[i][0][0], segs[i][0][1], segs[i][1][0], segs[i][1][1]) - r - 2.5);
+    for (var j = 0; j < placed.length; j++) best = Math.min(best, dist(x, y, placed[j].x, placed[j].y) - r - placed[j].r);
+    best = Math.min(best, x - r - 2, y - r - 2, w - x - r - 2, h - y - r - 2);
+    return best;
+  }
+  function put(node, r, pref) {
+    var c = P(node.x, node.y), bx = c[0], by = c[1], bs = -Infinity;
+    for (var ring = 0; ring < 3; ring++) {
+      var d = jr + r + 3 + ring * r * 0.8;
+      for (var a = 0; a < 16; a++) {
+        var ang = a / 16 * TAU;
+        var x = c[0] + Math.cos(ang) * d, y = c[1] + Math.sin(ang) * d;
+        var sc = Math.min(room(x, y, r), 6) - (pref == null ? 0 : Math.abs(angDelta(pref, ang)) * 1.6) - ring * 2;
+        if (sc > bs) { bs = sc; bx = x; by = y; }
+      }
+      if (bs >= 3) break;
+    }
+    placed.push({ x: bx, y: by, r: r });
+    return [bx, by];
+  }
+  var marks = [], gloves = [];
+  for (var mi = 0; mi < world.marks.length; mi++) {
+    var mk = world.marks[mi], nd = world.nodes[mk.node];
+    marks.push(put(nd, 11 * gk, Math.atan2(mk.y - nd.y, mk.x - nd.x)));
+  }
+  for (var q = 0; q < world.gloves.length; q++) gloves.push(put(world.nodes[world.gloves[q].node], 12 * gk, null));
+  /* the compass rose takes whichever corner is emptiest */
+  var corners = [[22, h - 22], [w - 22, h - 22], [22, 30], [w - 22, 30]], rose = corners[0], rb = -Infinity;
+  for (var ci = 0; ci < 4; ci++) { var rm = room(corners[ci][0], corners[ci][1], 15); if (rm > rb) { rb = rm; rose = corners[ci]; } }
+  return { k: k, gk: gk, marks: marks, gloves: gloves, rose: rose };
+}
+
+function inkMap(g, m, w, h, pl) {
+  var world = m.world, k = pl.k, gk = pl.gk;
+  function P(x, y) { return [w / 2 + (x - m.ox) * k, h / 2 + (y - m.oy) * k]; }
+  /* paths: a soft wash, then the ink line with a hand wobble */
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.strokeStyle = 'rgba(150,120,78,.28)'; g.lineWidth = 7;
   for (var e2 = 0; e2 < world.edges.length; e2++) {
     var ed2 = world.edges[e2], a2 = world.nodes[ed2.a], b2 = world.nodes[ed2.b];
     var pa2 = P(a2.x, a2.y), pb2 = P(b2.x, b2.y);
     g.beginPath(); g.moveTo(pa2[0], pa2[1]); g.lineTo(pb2[0], pb2[1]); g.stroke();
   }
+  g.strokeStyle = 'rgba(92,68,40,.82)'; g.lineWidth = 2.6;
+  for (var e = 0; e < world.edges.length; e++) {
+    var ed = world.edges[e], a = world.nodes[ed.a], b = world.nodes[ed.b];
+    var pa = P(a.x, a.y), pb = P(b.x, b.y);
+    var midx = (pa[0] + pb[0]) / 2 + m.wob[e][0] * gk * 6;
+    var midy = (pa[1] + pb[1]) / 2 + m.wob[e][1] * gk * 6;
+    g.beginPath(); g.moveTo(pa[0], pa[1]); g.quadraticCurveTo(midx, midy, pb[0], pb[1]); g.stroke();
+  }
   /* a clearing dot at every junction, so no path ever appears to stop in mid-air */
-  var jr = Math.max(5.4, 2.4 / u);
   for (var nq = 0; nq < world.nodes.length; nq++) {
     var nq2 = world.nodes[nq];
     if (nq2 === world.den) continue;
     var pn = P(nq2.x, nq2.y);
-    g.fillStyle = 'rgba(238,224,192,.9)';
-    g.beginPath(); g.arc(pn[0], pn[1], jr, 0, TAU); g.fill();
-    g.strokeStyle = 'rgba(96,72,44,.6)'; g.lineWidth = Math.max(2, 1 / u);
-    g.beginPath(); g.arc(pn[0], pn[1], jr, 0, TAU); g.stroke();
+    g.fillStyle = 'rgba(244,232,204,.95)';
+    g.beginPath(); g.arc(pn[0], pn[1], 4.2, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(92,68,40,.7)'; g.lineWidth = 1.6;
+    g.beginPath(); g.arc(pn[0], pn[1], 4.2, 0, TAU); g.stroke();
   }
-
-  /* landmark glyphs — about 26 units wide, so this floor keeps them ~16px */
-  var gk = Math.max(1, 0.64 / u);
-  for (var mi = 0; mi < world.marks.length; mi++) {
-    var mk = world.marks[mi], pm = P(mk.x, mk.y);
-    drawMapGlyph(g, mk.type, pm[0], pm[1], gk);
+  /* fallen trees: a log across the path and a bold red cross, so a blocked
+     trail is the loudest thing on the paper after home itself */
+  var lk = gk * 0.95;
+  for (var fl = 0; fl < world.logs.length; fl++) {
+    var lgm = world.logs[fl], plg = P(lgm.x, lgm.y);
+    g.save();
+    g.translate(plg[0], plg[1]); g.scale(lk, lk);
+    g.fillStyle = 'rgba(255,246,228,.85)';
+    g.beginPath(); g.arc(0, 0, 12.5, 0, TAU); g.fill();
+    g.save(); g.rotate(lgm.ang);
+    g.fillStyle = 'rgba(122,84,52,.95)'; g.strokeStyle = 'rgba(60,40,22,.95)'; g.lineWidth = 2;
+    rr(g, -15, -4.5, 30, 9, 4.5); g.fill(); g.stroke();
+    g.restore();
+    g.strokeStyle = 'rgba(196,40,28,.98)'; g.lineWidth = 3.8;
+    g.beginPath(); g.moveTo(-8, -8); g.lineTo(8, 8); g.moveTo(8, -8); g.lineTo(-8, 8); g.stroke();
+    g.restore();
   }
-  /* foxgloves, inked over-size so they survive on a small disc */
-  var fk = Math.max(1.6, 0.56 / u);
-  for (var q = 0; q < world.gloves.length; q++) {
-    var gl = world.gloves[q], pq = P(gl.x, gl.y);
-    drawMapGlyph(g, 'glove', pq[0], pq[1], fk);
-  }
+  for (var mi = 0; mi < world.marks.length; mi++) drawMapGlyph(g, world.marks[mi].type, pl.marks[mi][0], pl.marks[mi][1], gk * 0.85);
+  for (var q = 0; q < world.gloves.length; q++) drawMapGlyph(g, 'glove', pl.gloves[q][0], pl.gloves[q][1], gk * 0.9);
   /* the den — the thing you are looking for */
   var pd = P(world.den.x, world.den.y);
-  drawMapGlyph(g, 'den', pd[0], pd[1], Math.max(1.2, 0.46 / u));
-
+  drawMapGlyph(g, 'den', pd[0], pd[1], gk * 0.72);
   /* compass rose — the paper is always north-up, so this is a fixed anchor */
-  var rk = Math.max(1, 0.3 / u);
-  drawCompassRose(g, m.rose[0] + 60 * rk, m.rose[1] + 60 * rk, 36 * rk, 'rgba(96,72,44,.78)', 'rgba(150,120,78,.35)');
+  drawCompassRose(g, pl.rose[0], pl.rose[1] + 3, 10, 'rgba(96,72,44,.7)', 'rgba(150,120,78,.32)');
 }
 
 function drawCompassRose(g, x, y, R, ink, faint) {
@@ -1558,11 +1867,18 @@ function drawMapGlyph(g, type, x, y, k) {
     g.setLineDash([6, 5]);
     g.beginPath(); g.arc(0, 0, 30, 0, TAU); g.stroke();
     g.setLineDash([]);
-    /* a small cross-hatched X above so it reads as "the goal" */
-    g.strokeStyle = 'rgba(198,86,54,.95)'; g.lineWidth = 3.6;
+    /* a warm gold star on top so it reads as "home" — deliberately nothing
+       like the red cross that marks a fallen tree */
+    g.save(); g.translate(0, -30);
     g.beginPath();
-    g.moveTo(-6, -24); g.lineTo(6, -36); g.moveTo(6, -24); g.lineTo(-6, -36);
-    g.stroke();
+    for (var sp = 0; sp < 10; sp++) {
+      var sa = -Math.PI / 2 + sp * Math.PI / 5, sr = sp % 2 ? 4.4 : 10;
+      g.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+    }
+    g.closePath();
+    g.fillStyle = 'rgba(240,176,56,1)'; g.fill();
+    g.strokeStyle = 'rgba(120,72,20,.9)'; g.lineWidth = 2; g.stroke();
+    g.restore();
   }
   g.restore();
 }
@@ -1658,6 +1974,16 @@ function drawFox(g, heading, t, moving, scale) {
 /* ==================================================================== */
 var cv = document.getElementById('c');
 var ctx = cv.getContext('2d');
+/* Two layers. The wood, the fog and the glows sit on a lower canvas whose
+   backing store stops at 2x: the ground is a soft painted texture and the fog
+   a gradient, and at 3x that layer alone was most of the frame. The fox, the
+   map, every word and every card are drawn on the top canvas at the screen's
+   full density (up to 3x), so everything a child reads or steers stays crisp. */
+var wcv = document.getElementById('w');
+var wctx = wcv.getContext('2d');
+var WDPR = 1;
+var fcv = document.getElementById('f'), fctx = fcv.getContext('2d');
+var mcv = document.getElementById('m'), mctx = mcv.getContext('2d');
 var hudEl = document.getElementById('hud');
 var veil = document.getElementById('parentVeil');
 var fogFill = document.getElementById('fogfill');
@@ -1728,7 +2054,7 @@ var G = {
 window.__FG = G;
 
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = Math.min(window.devicePixelRatio || 1, 3);
   VW = window.innerWidth; VH = window.innerHeight;
   if (MOBILE && window.visualViewport) {
     /* in full screen the visual viewport is the honest height, browser bars
@@ -1738,18 +2064,25 @@ function resize() {
   }
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
   cv.style.width = VW + 'px'; cv.style.height = VH + 'px';
+  WDPR = Math.min(DPR, 2);   /* measured: the wood at 3x doubles the frame on a 3x phone */
+  wcv.width = Math.round(VW * WDPR); wcv.height = Math.round(VH * WDPR);
+  wcv.style.width = VW + 'px'; wcv.style.height = VH + 'px';
+  if (typeof bgSnap !== 'undefined') bgSnap.key = '';
   if (MOBILE) {
     /* a tall portrait window: the wood is framed on the narrow side, so the
        circle of sight still shows a useful stretch of trail. The whole scene
        is then stepped up by a fifth, so the fox reads clearly on a small
        screen and the lit circle covers more of the glass. */
-    ZOOM = clamp(Math.min(VW / 620, VH / 1080), 0.5, 1.1) * 1.2;
+    ZOOM = clamp(VW > VH ? Math.min(VW / 1080, VH / 620) : Math.min(VW / 620, VH / 1080), 0.5, 1.1) * 1.2;
   } else {
-    ZOOM = clamp(Math.min(VW / 1180, VH / 720), 0.62, 1.32);
+    ZOOM = clamp(Math.min(VW / 1180, VH / 720), 0.62, 1.5);
   }
-  FOCUS_X = VW / 2;
-  FOCUS_Y = MOBILE ? VH * 0.6 : VH / 2;
+  UI = uiScale();
+  document.documentElement.style.setProperty('--ui', UI.toFixed(3));
+  layoutPlay();
+  if (typeof layers !== 'undefined') { layers.topDirty = true; layers.mapKey = ''; }
   if (fogCache) fogCache.key = '';   /* DPR may have changed; rebuild the fog */
+  if (Art.den && artScaleNeeded() > ART_K) bakeArt();   /* a bigger or denser screen: sharper sprites */
 }
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', resize);
@@ -1762,39 +2095,86 @@ resize();
    The map is always drawn north-up, so difficulty lives entirely in the trail
    system: how wide the wood is, how many junctions it has, and how far home is. */
 function nightConfig(night, skill) {
+  /* Each night adds one thing to read, and the run builds to a peak. Night
+     one is just the trails. On night two a storm has felled a tree across the
+     best way home. Night three is the biggest wood, with two fallen trees, and
+     the fog is thick: there is time for every foxglove but one, so choosing
+     which to leave is part of the plan. A good route takes about 20, 25 and
+     30 seconds, a little longer with the foxgloves. */
   var base = [
-    { cols: 5, rows: 3, cell: 430, gloves: 2, loopiness: 0.10 },
-    { cols: 5, rows: 4, cell: 424, gloves: 3, loopiness: 0.16 },
-    { cols: 6, rows: 4, cell: 418, gloves: 3, loopiness: 0.22 }
+    { cols: 5, rows: 4, cell: 430, gloves: 2, loopiness: 0.12, blocks: 0, path: 3400, trap: 0.8, detour: 0.18 },
+    { cols: 6, rows: 4, cell: 426, gloves: 3, loopiness: 0.18, blocks: 1, path: 4500, trap: 1, detour: 0.22 },
+    { cols: 7, rows: 5, cell: 410, gloves: 3, loopiness: 0.22, blocks: 2, path: 5600, trap: 1, detour: 0.32 }
   ][night - 1];
   return {
     /* the wood grows a little, but most of the difficulty is in the extra
-       loop edges: more real junctions to read on the same readable paper */
+       loop edges and the traps chosen among them */
     cols: base.cols + (skill > 0.72 ? 1 : 0),
     rows: base.rows,
     cell: base.cell,
     gloves: base.gloves + (skill > 0.62 ? 1 : 0),
     loopiness: base.loopiness * (0.7 + skill * 1.3),
-    targetPath: (2100 + night * 620) * (0.88 + skill * 0.26)
+    blocks: base.blocks,
+    trap: base.trap * (0.7 + skill * 0.9),
+    floor: 0.68 - skill * 0.16,
+    detour: base.detour,
+    targetPath: base.path * (0.9 + skill * 0.2)
   };
 }
 
 function startRun() {
   G.night = 1;
+  G.brambleTold = false;
   G.results = [];
   startNight(1);
 }
 
-function startNight(n) {
+/* Build night n's wood and reset everything for it. `bake` is false only in
+   the ?test=1 harness, which plays thousands of nights and never draws them. */
+/* How long the fog allows on a night, before scaffolding: straight home there
+   is always time to spare; every foxglove fits only along a well-read route;
+   on the last night the fog only allows all but one of them. */
+function fogSeconds(w, n) {
+  var allIdx = [];
+  for (var gi = 0; gi < w.gloves.length; gi++) allIdx.push(gi);
+  w.allPar = bestRoute(w, allIdx).len;
+  var fogPar = w.allPar;
+  if (n === NIGHTS && allIdx.length > 1) {
+    fogPar = Infinity;
+    for (var drop = 0; drop < allIdx.length; drop++) {
+      fogPar = Math.min(fogPar, bestRoute(w, allIdx.filter(function (q) { return q !== drop; })).len);
+    }
+  }
+  w.fogPar = fogPar;
+  return n === NIGHTS
+    ? Math.max(w.optimal / (SPEED * 0.72), fogPar / (SPEED * 0.85))
+    : Math.max(w.optimal / (SPEED * 0.62), fogPar / (SPEED * 0.86) + 3);
+}
+
+/* Build night n's wood and reset everything for it. `bake` is false only in
+   the ?test=1 harness, which plays hundreds of nights and never draws them. */
+function prepareNight(n, seed, skill, bake) {
   G.night = n;
-  var skill = prefs.skill;
   var cfg = nightConfig(n, skill);
-  var seed = (Math.random() * 1e9) | 0;
-  var w = generateWorld(seed, cfg);
-  placeMarks(w);
+  /* On the last night the foxgloves must be a real gamble: even a perfect
+     route through all of them should lose the race with the fog. A wood
+     where they sit too close to the way home is grown again. */
+  var w = null, fogT = 0, best = null;
+  for (var attempt = 0; attempt < 10; attempt++) {
+    var cw = generateWorld((seed + attempt * 7777) | 0, cfg);
+    placeMarks(cw);
+    var ft = fogSeconds(cw, n);
+    var margin = cw.allPar / (SPEED * 0.96) - ft;
+    if (!best || margin > best.margin) best = { w: cw, t: ft, margin: margin };
+    if (n !== NIGHTS || margin >= 4.5) break;
+  }
+  w = best.w; fogT = best.t;
   G.world = w;
-  G.ground = bakeGround(w);
-  G.map = bakeMap(w);
+  if (bake) {
+    G.ground = bakeGround(w);
+    G.map = bakeMap(w);
+    if (typeof bgSnap !== 'undefined') bgSnap.key = '';
+  }
 
   G.assist = clamp(1 - skill, 0, 1);
   G.vision = 232 + G.assist * 98;
@@ -1805,49 +2185,102 @@ function startNight(n) {
   G.fox.x = w.start.x; G.fox.y = w.start.y;
   G.fox.vx = G.fox.vy = 0;
   var dx = w.den.x - w.start.x, dy = w.den.y - w.start.y;
-  G.fox.heading = Math.atan2(dy, dx) + (Math.random() - 0.5) * 2.2;
+  G.fox.heading = Math.atan2(dy, dx) + (mulberry32(seed ^ 0xf0)() - 0.5) * 2.2;
   G.cam.x = w.start.x; G.cam.y = w.start.y;
 
-  G.timeTotal = w.optimal / 122 + 16 + G.assist * 12;
-  G.timeLeft = G.timeTotal;
+  G.timeTotal = fogT + G.assist * (n === NIGHTS ? 4 : 7);  G.timeLeft = G.timeTotal;
+  G.fogLow = n === NIGHTS ? 0.52 : 0.68;
   G.owlMode = false; G.owlTimer = 0; G.owlElapsed = 0;
-  G.walked = 0; G.gloves = 0; G.glovesTotal = w.gloves.length;
-  G.trail = []; G.trailTimer = 0;
-  G.toast = null; G.jam = 0;
-  G.state = 'brief'; G.screenT = 0;
+  G.walked = 0; G.cost = 0; G.bramble = 0; G.sniffs = 0; G.hitLog = false;
+  G.gloves = 0; G.glovesTotal = w.gloves.length;
+  G.trail = []; G.trailTimer = 0; G.visits = [w.start.id];
+  G.toast = null; G.jam = 0; G.rustle = 0;
+  G.ghost = 0; G.stuckT = 0; G.anchor = null; G.escSide = 0; G.escHold = 0; G.under = 1;
+  G.logTouch = null; G.logWay = null; G.logT = 9; G.prog = null; G.scramble = 0;
+  G.state = 'brief'; G.screenT = 0; G.screenWall = performance.now();
+}
+
+function startNight(n) {
+  prepareNight(n, (Math.random() * 1e9) | 0, prefs.skill, true);
+  layoutPlay();
   updateHud();
 }
 
 function beginPlay() {
   G.state = 'play';
-  G.screenT = 0;
+  G.screenT = 0; G.screenWall = performance.now();
   hudEl.classList.add('on');
+}
+
+/* Where the fox's walk first left the best way: the junction, and the trail
+   the best way took from it. Null if she never left it. */
+function divergence(visits, route) {
+  var j = 0;
+  for (var k = 1; k < visits.length; k++) {
+    if (j + 1 < route.length && visits[k] === route[j + 1]) { j++; continue; }
+    if (visits[k] === route[j]) continue;
+    return j + 1 < route.length ? { node: route[j], next: route[j + 1] } : null;
+  }
+  return null;
+}
+var STARS_3 = 0.88, STARS_2 = 0.68, BEST_WAY = 0.95;
+/* how a night is graded, kept apart so the test harness checks the same rule */
+function gradeNight(w, picked, cost, owl) {
+  var best = bestRoute(w, picked);
+  /* the den is entered from its doorstep, not its middle */
+  var par = Math.max(1, best.len - 60);
+  var eff = clamp(par / Math.max(cost, par), 0, 1);
+  var stars = eff >= STARS_3 ? 3 : eff >= STARS_2 ? 2 : 1;
+  if (owl) stars = Math.min(stars, 2);
+  return { eff: eff, stars: stars, route: best.nodes, bestWay: eff >= BEST_WAY && !owl };
 }
 
 function finishNight() {
   var w = G.world;
-  var eff = clamp(w.optimal / Math.max(G.walked, w.optimal), 0, 1);
-  var stars = eff >= 0.74 ? 3 : eff >= 0.52 ? 2 : 1;
-  if (G.owlMode) stars = Math.min(stars, 2);
-  G.results.push({ eff: eff, stars: stars, gloves: G.gloves, total: G.glovesTotal, owl: G.owlMode, time: G.timeTotal - G.timeLeft });
-  var target = clamp(eff * 0.78 + (G.owlMode ? 0 : 0.22), 0, 1);
+  /* Graded against the best way home through the foxgloves actually picked,
+     so a detour for a foxglove costs nothing if it was routed well. Distance
+     is weighed by the going underfoot: a pace through brambles counts as the
+     ground it would have covered on a trail. Standing still to read the map
+     costs nothing at all. */
+  var picked = [];
+  for (var i = 0; i < w.gloves.length; i++) if (w.gloves[i].taken) picked.push(i);
+  if (G.visits[G.visits.length - 1] !== w.den.id) G.visits.push(w.den.id);
+  var gr = gradeNight(w, picked, G.cost, G.owlMode);
+  var perfect = gr.bestWay && G.gloves === G.glovesTotal;
+  G.results.push({
+    eff: gr.eff, stars: gr.stars, gloves: G.gloves, total: G.glovesTotal, owl: G.owlMode,
+    time: G.timeTotal - G.timeLeft, route: gr.route, perfect: perfect, bestWay: gr.bestWay,
+    div: gr.bestWay ? null : divergence(G.visits, gr.route),
+    brambleShare: G.cost > 0 ? G.bramble / G.cost : 0,
+    sniffs: G.sniffs, hitLog: G.hitLog, blocks: w.logs.length, night: G.night
+  });
+  var target = clamp(gr.eff * 0.78 + (G.owlMode ? 0 : 0.22), 0, 1);
   prefs.skill = clamp(prefs.skill * 0.72 + target * 0.28, 0.05, 0.97);
   savePrefs(prefs);
-  G.state = 'arrive'; G.screenT = 0;
+  G.state = 'arrive'; G.screenT = 0; G.screenWall = performance.now();
   hudEl.classList.remove('on');
   Snd.arrive();
 }
 
 function endRun() {
   prefs.runs = (prefs.runs || 0) + 1;
-  var got = 0, tot = 0;
-  for (var i = 0; i < G.results.length; i++) { got += G.results[i].gloves; tot += G.results[i].total; }
+  var got = 0, tot = 0, stars = 0, perf = 0;
+  for (var i = 0; i < G.results.length; i++) {
+    got += G.results[i].gloves; tot += G.results[i].total; stars += G.results[i].stars;
+    if (G.results[i].perfect) perf++;
+  }
+  G.newBest = {
+    stars: stars > (prefs.bestStars || 0) && prefs.runs > 1,
+    gloves: got > (prefs.bestGloves || 0) && prefs.runs > 1,
+    perfect: perf > (prefs.bestPerfect || 0) && prefs.runs > 1
+  };
   prefs.bestGloves = Math.max(prefs.bestGloves || 0, got);
+  prefs.bestStars = Math.max(prefs.bestStars || 0, stars);
+  prefs.bestPerfect = Math.max(prefs.bestPerfect || 0, perf);
   savePrefs(prefs);
-  G.state = 'result'; G.screenT = 0;
+  G.state = 'result'; G.screenT = 0; G.screenWall = performance.now();
   Snd.fanfare();
 }
-
 /* ---------------------------------------------------------------- HUD */
 var GLOVE_SVG = '<svg viewBox="0 0 14 19" aria-hidden="true"><path d="M7 19V7" stroke="#5f9c72" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="5" cy="9" rx="3.3" ry="4.2" fill="#e07ab2"/><ellipse cx="4.4" cy="4.6" rx="2.9" ry="3.6" fill="#eb96c6"/><ellipse cx="4.6" cy="1.6" rx="2.2" ry="2.4" fill="#f6b6d6"/></svg>';
 function updateHud() {
@@ -1866,10 +2299,15 @@ function updateFogBar() {
 }
 /* ---------------------------------------------------------------- input */
 var keys = {};
-var MARK_NAMES = { log: 'Fallen Log', stone: 'Standing Stone', bush: 'Berry Bush', mushrooms: 'Mushroom Ring', pond: 'Little Pond' };
+var MARK_NAMES = { log: 'Mossy Log', stone: 'Standing Stone', bush: 'Berry Bush', mushrooms: 'Mushroom Ring', pond: 'Little Pond' };
 
 function onSpace() {
-  if (G.state === 'title') { Snd.ui(); G.state = 'brief'; G.screenT = 0; }
+  /* a press that was meant for the last screen, or a sniff held as the fox
+     reached home, must never skip the screen that just appeared */
+  var shown = Math.max(G.screenT, (performance.now() - (G.screenWall || 0)) / 1000);
+  if ((G.state === 'arrive' || G.state === 'result') && shown < 0.9) return;
+  if (G.state === 'brief' && shown < 1.0) return;
+  if (G.state === 'title') { Snd.ui(); G.state = 'brief'; G.screenT = 0; G.screenWall = performance.now(); }
   else if (G.state === 'brief') { Snd.ui(); beginPlay(); }
   else if (G.state === 'play') { doSniff(); }
   else if (G.state === 'arrive') {
@@ -1881,6 +2319,7 @@ function doSniff() {
   if (G.sniffCharge >= 1) {
     G.sniffCharge = 0;
     G.sniffTime = G.sniffDur;
+    G.sniffs++;
     Snd.sniff();
   } else {
     Snd.sniffEmpty();
@@ -1900,20 +2339,26 @@ function refreshReadout() {
   var bits = [];
   bits.push('<b>Trail-reading estimate:</b> ' + pct + '%');
   bits.push('<b>Junctions in tonight\u2019s wood:</b> ' + junctions);
+  bits.push('<b>Fallen trees across a trail tonight:</b> ' + (w && w.logs ? w.logs.length : 0));
   bits.push('<b>Circle of sight:</b> ' + Math.round(G.vision) + ' paces');
   bits.push('<b>Sniff recharges in:</b> ' + G.sniffCd.toFixed(1) + 's');
   bits.push('<b>Breadcrumb trail on the map:</b> ' + (G.assist > 0.45 ? 'on (scaffold)' : 'off'));
+  bits.push('<b>Fog tonight:</b> ' + Math.round(G.timeTotal) + ' s');
   bits.push('<b>Rounds played on this browser:</b> ' + (prefs.runs || 0));
   readoutEl.innerHTML = bits.join('<br>');
 }
 
 window.addEventListener('keydown', function (e) {
   var k = e.key;
+  if (e.target && e.target.tagName === 'BUTTON' && (k === 'Enter' || k === ' ')) return;
   if (k === 'ArrowLeft' || k === 'ArrowRight' || k === 'ArrowUp' || k === 'ArrowDown' || k === ' ' || k === 'Spacebar') e.preventDefault();
   if (!Snd.ready) Snd.init();
   Snd.resume();
   if (k === 'q' || k === 'Q') { toggleParent(); return; }
+  if ((k === 'm' || k === 'M') && !e.repeat) { toggleSound(); return; }
+  if (k === 'Escape') { if (G.paused) toggleParent(); return; }
   if (G.paused) return;
+  if (k === 'Enter') { e.preventDefault(); if (!e.repeat) onSpace(); return; }
   if (k === ' ' || k === 'Spacebar') { if (!keys.space) onSpace(); keys.space = true; return; }
   if (k === 'ArrowLeft') keys.l = true;
   else if (k === 'ArrowRight') keys.r = true;
@@ -1956,76 +2401,127 @@ function localPoint(t) {
   return { x: t.clientX - b.left, y: t.clientY - b.top };
 }
 
-if (MOBILE) {
-  /* Chrome only counts a *finished* tap as the user gesture the Fullscreen API
-     insists on — a request made from touchstart is rejected outright when that
-     listener is passive, and is unreliable even when it is not. So the request
-     on touchstart below is backed up by this one, on the first touchend. */
-  document.addEventListener('touchend', goFullscreen, { once: true, passive: true });
-
-  cv.addEventListener('touchstart', function (e) {
-    goFullscreen();
-    if (!Snd.ready) Snd.init();
-    Snd.resume();
-    e.preventDefault();
-    if (G.paused || TOUCH.id !== null) return;
-    var t = e.changedTouches[0];
-    var p = localPoint(t);
-    TOUCH.id = t.identifier; TOUCH.x0 = p.x; TOUCH.y0 = p.y;
-    TOUCH.t0 = performance.now();
-    TOUCH.hold = G.state === 'play';
-    if (TOUCH.hold) touchAim(p.x, p.y);
-  }, { passive: false });
-
-  cv.addEventListener('touchmove', function (e) {
-    if (TOUCH.id === null) return;
-    var t = touchPoint(e, TOUCH.id);
-    if (!t) return;
-    e.preventDefault();
-    if (!TOUCH.hold) return;
-    var p = localPoint(t);
-    touchAim(p.x, p.y);
-  }, { passive: false });
-
-  var endTouch = function (e) {
-    if (TOUCH.id === null) return;
-    var t = touchPoint(e, TOUCH.id);
-    if (!t) return;
-    e.preventDefault();
-    TOUCH.id = null; TOUCH.hold = false; TOUCH.dx = 0; TOUCH.dy = 0;
-    var p = localPoint(t);
-    var moved = Math.hypot(p.x - TOUCH.x0, p.y - TOUCH.y0);
-    var quick = performance.now() - TOUCH.t0 < 400;
-    if (moved > 18 || !quick) return;         /* that was a hold, not a tap */
-    if (G.state === 'play') {
-      /* a tap on the fox, or very near it, sniffs */
-      if (Math.hypot(p.x - FOCUS_X, p.y - FOCUS_Y) <= foxTapRadius()) doSniff();
-    } else {
-      onSpace();
-    }
-  };
-  cv.addEventListener('touchend', endTouch, { passive: false });
-  cv.addEventListener('touchcancel', function () {
-    TOUCH.id = null; TOUCH.hold = false; TOUCH.dx = 0; TOUCH.dy = 0;
-  }, { passive: false });
-
-  document.getElementById('btnMenu').addEventListener('click', function (e) {
-    e.preventDefault();
-    if (!Snd.ready) Snd.init();
-    Snd.resume();
-    TOUCH.id = null; TOUCH.hold = false; TOUCH.dx = 0; TOUCH.dy = 0;
-    toggleParent();
-  });
-  document.getElementById('btnHome').addEventListener('click', function (e) {
-    e.preventDefault();
-    window.location.href = '../index.html';
-  });
-  /* the grown-ups card closes on a tap anywhere in it */
-  veil.addEventListener('click', function () { if (G.paused) toggleParent(); });
+/* One set of rules for a finger and for a mouse: press and hold to run towards
+   the point, a quick tap or click on the fox sniffs, and a tap or click on any
+   of the title / between-nights screens carries on. */
+function pressStart(x, y, id) {
+  if (!Snd.ready) Snd.init();
+  Snd.resume();
+  if (G.paused || TOUCH.id !== null) return;
+  TOUCH.id = id; TOUCH.x0 = x; TOUCH.y0 = y;
+  TOUCH.t0 = performance.now();
+  TOUCH.hold = G.state === 'play';
+  if (TOUCH.hold) touchAim(x, y);
 }
+function pressMove(x, y) {
+  if (TOUCH.id === null || !TOUCH.hold) return;
+  touchAim(x, y);
+}
+function pressEnd(x, y) {
+  if (TOUCH.id === null) return;
+  TOUCH.id = null; TOUCH.hold = false; TOUCH.dx = 0; TOUCH.dy = 0;
+  var moved = Math.hypot(x - TOUCH.x0, y - TOUCH.y0);
+  var quick = performance.now() - TOUCH.t0 < 400;
+  if (moved > 18 || !quick) return;         /* that was a hold, not a tap */
+  if (G.state === 'play') {
+    /* a tap on the fox, or very near it, sniffs */
+    if (Math.hypot(x - FOCUS_X, y - FOCUS_Y) <= foxTapRadius()) doSniff();
+  } else {
+    onSpace();
+  }
+}
+function pressCancel() { TOUCH.id = null; TOUCH.hold = false; TOUCH.dx = 0; TOUCH.dy = 0; }
 
+/* Chrome only counts a *finished* tap as the user gesture the Fullscreen API
+   insists on — a request made from touchstart is rejected outright when that
+   listener is passive, and is unreliable even when it is not. So the request
+   on touchstart below is backed up by this one, on the first touchend. */
+if (MOBILE) document.addEventListener('touchend', goFullscreen, { once: true, passive: true });
+
+cv.addEventListener('touchstart', function (e) {
+  goFullscreen();
+  e.preventDefault();
+  var t = e.changedTouches[0];
+  var p = localPoint(t);
+  pressStart(p.x, p.y, 't' + t.identifier);
+}, { passive: false });
+cv.addEventListener('touchmove', function (e) {
+  if (TOUCH.id === null) return;
+  e.preventDefault();
+  for (var i = 0; i < e.changedTouches.length; i++) {
+    var t = e.changedTouches[i];
+    if ('t' + t.identifier === TOUCH.id) { var p = localPoint(t); pressMove(p.x, p.y); }
+  }
+}, { passive: false });
+cv.addEventListener('touchend', function (e) {
+  if (TOUCH.id === null) return;
+  e.preventDefault();
+  for (var i = 0; i < e.changedTouches.length; i++) {
+    var t = e.changedTouches[i];
+    if ('t' + t.identifier === TOUCH.id) { var p = localPoint(t); pressEnd(p.x, p.y); }
+  }
+}, { passive: false });
+cv.addEventListener('touchcancel', pressCancel, { passive: false });
+
+/* the mouse: touches are handled above, so only real mouse pointers here */
+cv.addEventListener('pointerdown', function (e) {
+  if (e.pointerType !== 'mouse' || e.button !== 0) return;
+  e.preventDefault();
+  var p = localPoint(e);
+  pressStart(p.x, p.y, 'mouse');
+});
+window.addEventListener('pointermove', function (e) {
+  if (e.pointerType !== 'mouse' || TOUCH.id !== 'mouse') return;
+  var p = localPoint(e);
+  pressMove(p.x, p.y);
+});
+window.addEventListener('pointerup', function (e) {
+  if (e.pointerType !== 'mouse' || TOUCH.id !== 'mouse') return;
+  var p = localPoint(e);
+  pressEnd(p.x, p.y);
+});
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+document.getElementById('btnMenu').addEventListener('click', function (e) {
+  e.preventDefault();
+  if (!Snd.ready) Snd.init();
+  Snd.resume();
+  pressCancel();
+  this.blur();
+  toggleParent();
+});
+document.getElementById('btnHome').addEventListener('click', function (e) {
+  e.preventDefault();
+  this.blur();
+  askLeave(false);
+});
+/* sound, remembered in this browser */
+var sndBtn = document.getElementById('btnSound');
+function syncSound() { sndBtn.textContent = 'Sound: ' + (prefs.muted ? 'off' : 'on'); }
+function toggleSound() { prefs.muted = !prefs.muted; Snd.setMuted(prefs.muted); savePrefs(prefs); syncSound(); }
+Snd.setMuted(!!prefs.muted); syncSound();
+sndBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleSound(); });
+document.getElementById('btnBack').addEventListener('click', function (e) { e.stopPropagation(); if (G.paused) toggleParent(); });
+
+/* Leaving in the middle of a night takes two presses — of H, or of the All
+   games button — so a thumb that strays there while steering never loses the
+   night. Anywhere else, one press goes. */
+var leaveAsk = 0;
+function askLeave(fromKey) {
+  if (G.state !== 'play' || G.paused || performance.now() - leaveAsk < 3000) { window.location.href = '../index.html'; return; }
+  leaveAsk = performance.now();
+  var b = document.getElementById('btnHome');
+  b.classList.add('confirm');
+  b.firstChild.nodeValue = MOBILE ? 'Leave? Tap again ' : 'Leave? Click again ';
+  toast(fromKey ? 'Press H again to leave' : MOBILE ? 'Tap again to leave' : 'Click again to leave', 'or carry on home');
+  setTimeout(function () {
+    if (performance.now() - leaveAsk >= 2950) { b.classList.remove('confirm'); b.firstChild.nodeValue = 'All games '; }
+  }, 3000);
+}
+/* the grown-ups card closes on a tap or click anywhere in it */
+veil.addEventListener('click', function () { if (G.paused) toggleParent(); });
 /* ---------------------------------------------------------------- physics */
-var FOX_R = 13, SPEED = 178, ACCEL = 1400, DRAG = 9.5;
+var FOX_R = 13, SPEED = 175, ACCEL = 1400, DRAG = 9.5;
 var stamp = 0;
 
 function resolveCollisions(p) {
@@ -2042,6 +2538,7 @@ function resolveCollisions(p) {
         var o = cell[i];
         if (o.stamp === stamp) continue;
         o.stamp = stamp;
+        if (G.scramble > 0 || (G.ghost > 0 && !o.log)) continue;
         var dx = p.x - o.x, dy = p.y - o.y;
         var d = Math.hypot(dx, dy);
         var min = o.r + FOX_R;
@@ -2049,6 +2546,7 @@ function resolveCollisions(p) {
           var push = (min - d);
           p.x += (dx / d) * push; p.y += (dy / d) * push;
           var nx = dx / d, ny = dy / d;
+          if (o.log) { G.logTouch = o.lg; G.logNX = nx; G.logNY = ny; G.logT = 0; }
           var dot = p.vx * nx + p.vy * ny;
           if (dot < 0) { p.vx -= nx * dot; p.vy -= ny * dot; }
         }
@@ -2080,20 +2578,47 @@ function update(dt) {
     var dy = (keys.d ? 1 : 0) - (keys.u ? 1 : 0);
     if (!dx && !dy && TOUCH.hold) { dx = TOUCH.dx; dy = TOUCH.dy; }
     var mag = Math.hypot(dx, dy);
+    var under = groundFactor(w, f.x, f.y);
+    G.under = under;
+    var cap = SPEED * under;
     if (mag > 0) {
       dx /= mag; dy /= mag;
       /* If a child holds a direction and the fox has not budged, the fox is
-         wedged between two obstacles. Ease the push sideways until it slips
-         free, alternating sides so it always escapes. */
-      if (G.jam > 0.42) {
-        var turn = (Math.floor(G.jam * 1.6) % 2 ? 1 : -1) * 0.72;
+         wedged between obstacles. Steer her sideways, further the longer she
+         stays stuck, and keep to one side long enough to work right round the
+         snag; switch sides if that side is no good either. */
+      if (G.jam > 0.3) {
+        if (!G.escSide) { G.escFlip = -(G.escFlip || 1); G.escSide = G.escFlip; }
+        if (G.jam > 2.4) { G.escSide = -G.escSide; G.jam = 0.31; }
+        G.escHold = 0.7;
+      }
+      if (G.escHold > 0 && G.escSide) {
+        var turn = G.escSide * Math.min(1.9, 0.8 + Math.max(0, G.jam - 0.3) * 1.2);
+        if (G.jam <= 0.3) turn = G.escSide * 0.8;
         var cs = Math.cos(turn), sn = Math.sin(turn);
         var rx2 = dx * cs - dy * sn, ry2 = dx * sn + dy * cs;
         dx = rx2; dy = ry2;
+        G.escHold -= dt;
+      }
+      /* Pushing into a fallen tree: she is led round whichever end is nearer,
+         to a point well past it, instead of sliding to and fro along the trunk
+         or jamming against its end. Turning away from it cancels that. */
+      G.logT = (G.logT || 0) + dt;
+      if (G.logTouch && G.logT < 0.2 && dx * G.logNX + dy * G.logNY < -0.2 && !G.logWay) {
+        var lt = G.logTouch, tx = Math.cos(lt.ang), ty = Math.sin(lt.ang);
+        var side = ((f.x - lt.x) * tx + (f.y - lt.y) * ty) >= 0 ? 1 : -1;
+        var nside = ((f.x - lt.x) * -ty + (f.y - lt.y) * tx) >= 0 ? 1 : -1;
+        G.logWay = { x: lt.x + tx * side * (lt.len / 2 + 60) - ty * nside * 44, y: lt.y + ty * side * (lt.len / 2 + 60) + tx * nside * 44, t: 0 };
+      }
+      if (G.logWay) {
+        var lwx = G.logWay.x - f.x, lwy = G.logWay.y - f.y, lwl = Math.hypot(lwx, lwy) || 1;
+        G.logWay.t += dt;
+        if (lwl < 26 || G.logWay.t > 4 || (dx * lwx + dy * lwy) / lwl < -0.3) G.logWay = null;
+        else { dx = lwx / lwl; dy = lwy / lwl; }
       }
       f.vx += dx * ACCEL * dt; f.vy += dy * ACCEL * dt;
       var sp = Math.hypot(f.vx, f.vy);
-      if (sp > SPEED) { f.vx = f.vx / sp * SPEED; f.vy = f.vy / sp * SPEED; }
+      if (sp > cap) { f.vx = f.vx / sp * cap; f.vy = f.vy / sp * cap; }
       f.heading = angLerp(f.heading, Math.atan2(f.vy, f.vx), Math.min(1, dt * 12));
     } else {
       var k = Math.max(0, 1 - DRAG * dt);
@@ -2103,10 +2628,49 @@ function update(dt) {
     f.x += f.vx * dt; f.y += f.vy * dt;
     resolveCollisions(f);
     var moved = dist(before.x, before.y, f.x, f.y);
-    if (mag > 0 && moved < SPEED * dt * 0.28) G.jam += dt; else G.jam = 0;
+    /* the last resort: if all that steering has still not moved her a body
+       length in well over a second, she squeezes between the trunks. Only a
+       fallen tree, which is a straight wall she can always slide along, stays
+       solid, so this can never be used to climb over one. */
+    if (G.ghost > 0) G.ghost -= dt;
+    /* and the very last: eight seconds of pushing without getting anywhere,
+       and she scrambles over whatever is in the way. Slow, but never stuck. */
+    if (G.scramble > 0) G.scramble -= dt;
+    if (mag > 0) {
+      if (!G.prog || dist(f.x, f.y, G.prog.x, G.prog.y) > 160) G.prog = { x: f.x, y: f.y, t: 0 };
+      else if ((G.prog.t += dt) > 8) { G.scramble = 0.7; G.prog = null; G.logWay = null; }
+    }
+    if (mag > 0) {
+      if (!G.anchor || dist(f.x, f.y, G.anchor.x, G.anchor.y) > 44) { G.anchor = { x: f.x, y: f.y }; G.stuckT = 0; }
+      else { G.stuckT += dt; if (G.stuckT > 1.5) { G.ghost = 0.8; G.stuckT = 0; G.escSide = G.escSide ? -G.escSide : 1; G.escHold = 1.2; } }
+    }
+    if (mag > 0 && moved < cap * dt * 0.28) { G.jam += dt; G.freeT = 0; }
+    else { G.jam = 0; G.freeT = (G.freeT || 0) + dt; if (G.freeT > 2.5) G.escSide = 0; }
     G.walked += moved;
+    /* the effort of the walk: a pace through brambles counts for as much
+       ground as it would have covered on a trail */
+    G.cost += moved / under;
+    if (under < 0.8) {
+      G.bramble += moved / under;
+      if (moved > 0.5) {
+        G.rustle -= dt;
+        if (G.rustle <= 0) { G.rustle = 0.34; Snd.rustle(); }
+        if (!G.brambleTold && G.walked > 60) {
+          G.brambleTold = true;
+          toast('Brambles slow you down', 'the trails are much quicker');
+        }
+      }
+    }
+    for (var lgI = 0; lgI < w.logs.length; lgI++) {
+      var lgo = w.logs[lgI];
+      if (!lgo.seen && dist(f.x, f.y, lgo.x, lgo.y) < 190) {
+        lgo.seen = true;
+        toast('A fallen tree!', 'it\u2019s the \u2715 on your map \u2014 find a way round');
+      }
+      if (dist(f.x, f.y, lgo.x, lgo.y) < lgo.len * 0.6) G.hitLog = true;
+    }
     var speed = moved / Math.max(dt, 0.0001);
-    f.moving = speed > 25;
+    f.moving = speed > 18;
 
     /* footfalls */
     if (f.moving) {
@@ -2121,8 +2685,16 @@ function update(dt) {
       var lastP = G.trail[G.trail.length - 1];
       if (!lastP || dist(lastP.x, lastP.y, f.x, f.y) > 16) {
         G.trail.push({ x: f.x, y: f.y });
-        if (G.trail.length > 260) G.trail.shift();
+        if (G.trail.length > 1600) G.trail.shift();
       }
+    }
+
+    /* which clearings she has passed through, in order: after the night this
+       is laid against the best way to find the junction where they parted */
+    var lastV = G.visits[G.visits.length - 1];
+    for (var vn = 0; vn < w.nodes.length; vn++) {
+      var nv = w.nodes[vn];
+      if (vn !== lastV && Math.abs(nv.x - f.x) < 64 && Math.abs(nv.y - f.y) < 64 && dist(nv.x, nv.y, f.x, f.y) < 60) { G.visits.push(vn); break; }
     }
 
     /* sniff */
@@ -2151,9 +2723,13 @@ function update(dt) {
       }
     }
 
-    /* fog clock */
+    /* fog clock. It holds while the fox stands still — nothing pressed, and
+       she has stopped — so stopping to read the map really does cost nothing. */
+    G.fogHeld = mag === 0 && speed < 30;
     if (!G.owlMode) {
-      G.timeLeft -= dt;
+      var wasAbove = G.timeLeft / G.timeTotal > 0.3;
+      if (!G.fogHeld) G.timeLeft -= dt;
+      if (wasAbove && G.timeLeft / G.timeTotal <= 0.3) toast('The fog is closing in!', G.gloves < G.glovesTotal ? 'head for home soon' : 'hurry home');
       if (G.timeLeft <= 0) {
         G.timeLeft = 0; G.owlMode = true; G.owlElapsed = 0; G.owlTimer = 0.4;
         toast('An owl is calling from the den', 'follow the sound and the glow');
@@ -2165,7 +2741,7 @@ function update(dt) {
     if (G.owlMode && G.owlTimer <= 0) {
       G.owlTimer = 6.5;
       Snd.owl(panOf(w.den.x));
-    } else if (!G.owlMode && G.walked > w.optimal * 1.7 && G.owlTimer <= 0) {
+    } else if (!G.owlMode && G.cost > w.allPar * 1.5 && G.owlTimer <= 0) {
       G.owlTimer = 13;
       Snd.owl(panOf(w.den.x));
     }
@@ -2196,7 +2772,7 @@ function visionNow() {
      takes to find home, the further they can see. No one gets stranded. */
   if (G.owlMode) return G.vision * clamp(0.86 + G.owlElapsed * 0.016, 0.86, 1.7);
   var frac = clamp(G.timeLeft / G.timeTotal, 0, 1);
-  return G.vision * lerp(0.68, 1, frac);
+  return G.vision * lerp(G.fogLow || 0.68, 1, frac);
 }
 
 function fogQuant() {
@@ -2204,7 +2780,7 @@ function fogQuant() {
   return { R: R, Rq: Math.ceil(R / 16) * 16 + 16 };
 }
 
-function drawWorld() {
+function drawWorld(withFox) {
   var w = G.world;
   ctx.save();
   ctx.translate(FOCUS_X, FOCUS_Y); ctx.scale(ZOOM, ZOOM); ctx.translate(-G.cam.x, -G.cam.y);
@@ -2213,10 +2789,15 @@ function drawWorld() {
      so only the lit square is ever worth drawing */
   var hw = fogQuant().Rq / ZOOM;
   var bx0 = G.fox.x - hw, bx1 = G.fox.x + hw, by0 = G.fox.y - hw, by1 = G.fox.y + hw;
-  /* the deep wood continues past the generated area, so fill first and then
-     blit the baked ground over it — no hard edge at the world border */
-  ctx.fillStyle = '#0e2125';
-  ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+  /* ...and only the part of it that is actually on the glass */
+  bx0 = Math.max(bx0, G.cam.x - FOCUS_X / ZOOM); bx1 = Math.min(bx1, G.cam.x + (VW - FOCUS_X) / ZOOM);
+  by0 = Math.max(by0, G.cam.y - FOCUS_Y / ZOOM); by1 = Math.min(by1, G.cam.y + (VH - FOCUS_Y) / ZOOM);
+  /* the deep wood continues past the generated area, so where the lit square
+     runs off the edge of the world it is filled first — no hard edge there */
+  if (bx0 < 0 || by0 < 0 || bx1 > w.W || by1 > w.H) {
+    ctx.fillStyle = '#0e2125';
+    ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+  }
   var x0 = clamp(bx0, 0, w.W), y0 = clamp(by0, 0, w.H);
   var x1 = clamp(bx1, 0, w.W), y1 = clamp(by1, 0, w.H);
   if (x1 > x0 && y1 > y0) {
@@ -2233,7 +2814,7 @@ function drawWorld() {
     var fn = w.ferns[i];
     if (!vis(fn)) continue;
     var af = Art.ferns[fn.v];
-    ctx.drawImage(af.cv, fn.x - af.ax * fn.s, fn.y - af.ay * fn.s, af.cv.width * fn.s, af.cv.height * fn.s);
+    spr(af, fn.x, fn.y, fn.s);
   }
 
   var items = [];
@@ -2241,6 +2822,10 @@ function drawWorld() {
   for (var m = 0; m < w.marks.length; m++) if (vis(w.marks[m])) items.push({ k: 'm', o: w.marks[m], y: w.marks[m].y });
   for (var g2 = 0; g2 < w.gloves.length; g2++) if (!w.gloves[g2].taken && vis(w.gloves[g2])) items.push({ k: 'g', o: w.gloves[g2], y: w.gloves[g2].y });
   if (vis(w.den)) items.push({ k: 'd', o: w.den, y: w.den.y });
+  for (var lq = 0; lq < w.logs.length; lq++) {
+    var lgq = w.logs[lq];
+    if (lgq.x > bx0 - 140 && lgq.x < bx1 + 140 && lgq.y > by0 - 140 && lgq.y < by1 + 140) items.push({ k: 'l', o: lgq, y: lgq.y });
+  }
   items.sort(function (a, b) { return a.y - b.y; });
 
   for (var q = 0; q < items.length; q++) {
@@ -2255,17 +2840,22 @@ function drawWorld() {
     if (fade < 1) ctx.globalAlpha = fade;
     if (it.k === 't') {
       a = Art.trees[o.v];
-      ctx.drawImage(a.cv, o.x - a.ax * o.s, o.y - a.ay * o.s, a.cv.width * o.s, a.cv.height * o.s);
+      spr(a, o.x, o.y, o.s);
     } else if (it.k === 'm') {
       a = Art.marks[o.type];
-      ctx.drawImage(a.cv, o.x - a.ax, o.y - a.ay);
+      spr(a, o.x, o.y, 1);
     } else if (it.k === 'g') {
       a = Art.glove;
       var bob = Math.sin(G.t * 1.9 + o.bob) * 3;
-      ctx.drawImage(a.cv, o.x - a.ax, o.y - a.ay + bob);
+      spr(a, o.x, o.y + bob, 1);
+    } else if (it.k === 'l') {
+      a = Art.fallen;
+      ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.ang);
+      spr(a, 0, 0, 1);
+      ctx.restore();
     } else {
       a = Art.den;
-      ctx.drawImage(a.cv, o.x - a.ax, o.y - a.ay);
+      spr(a, o.x, o.y, 1);
     }
     if (fade < 1) ctx.globalAlpha = 1;
   }
@@ -2281,14 +2871,14 @@ function drawWorld() {
   ctx.fillStyle = 'rgba(4,12,14,.38)';
   ctx.save(); ctx.translate(0, 11); ctx.scale(1, 0.36);
   ctx.beginPath(); ctx.arc(0, 0, 23, 0, TAU); ctx.fill(); ctx.restore();
-  drawFox(ctx, G.fox.heading, G.t, G.fox.moving, 1.22);
+  if (withFox) drawFoxBody();
   ctx.restore();
 
   /* low mist rolling through the trees, drawn in world space so it sits still
      when the camera moves and drifts only on its own account */
-  ctx.globalAlpha = 0.085;
+  ctx.globalAlpha = 0.1;
   var drift = G.t * 9;
-  for (var mi = 0; mi < 6; mi++) {
+  for (var mi = 0; mi < 6; mi += 2) {
     var mw = ((mi * 617 + drift) % (w.W + 700)) - 350;
     var mh = ((mi * 389 + Math.sin(G.t * 0.11 + mi) * 70) % (w.H + 500)) - 250;
     var mr = 170 + mi * 32;
@@ -2296,6 +2886,33 @@ function drawWorld() {
     ctx.drawImage(Art.mist, mw - mr, mh - mr, mr * 2, mr * 2);
   }
   ctx.globalAlpha = 1;
+  ctx.restore();
+}
+
+/* The fox herself. During play she is drawn on the sharp top layer, so the
+   hero is crisp on any screen; behind a title card she is part of the wood. */
+function drawFoxBody() {
+  drawFox(ctx, G.fox.heading, G.t, G.fox.moving, 1.22);
+  if (G.state === 'play' && G.under < 0.8) {
+    /* wading through the tangle: brambles brush round her legs */
+    var thick = clamp((0.8 - G.under) / 0.44, 0, 1);
+    ctx.globalAlpha = 0.85 * thick;
+    ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    for (var bq = 0; bq < 5; bq++) {
+      var ba = bq * 1.3 + Math.sin(G.t * 3 + bq) * 0.15;
+      ctx.strokeStyle = bq % 2 ? '#6a3a48' : '#3f6a46';
+      ctx.beginPath();
+      ctx.arc(Math.cos(ba) * 14, 8 + Math.sin(ba) * 5, 9 + (bq % 3) * 3, ba, ba + 2.1);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawFoxTop() {
+  ctx.save();
+  ctx.translate(FOCUS_X, FOCUS_Y); ctx.scale(ZOOM, ZOOM); ctx.translate(-G.cam.x, -G.cam.y);
+  ctx.translate(G.fox.x, G.fox.y);
+  drawFoxBody();
   ctx.restore();
 }
 
@@ -2308,9 +2925,12 @@ function fogSprite(R, Rq) {
   var key = Rq + '|' + Math.round(R) + '|' + DPR.toFixed(2);
   if (fogCache.key === key) return fogCache;
   var D = Rq * 2;
-  var cvv = (fogCache.cv && fogCache.D === D) ? fogCache.cv : newCanvas(D * DPR, D * DPR);
+  /* the fog is nothing but a soft gradient, so it is baked at half the
+     screen's density; blown back up it looks identical and costs far less */
+  var FD = Math.max(1, DPR / 2);
+  var cvv = (fogCache.cv && fogCache.D === D) ? fogCache.cv : newCanvas(D * FD, D * FD);
   var g = cvv.getContext('2d');
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.setTransform(FD, 0, 0, FD, 0, 0);
   g.globalCompositeOperation = 'source-over';
   g.clearRect(0, 0, D, D);
   g.fillStyle = DARK_FOG;
@@ -2398,82 +3018,107 @@ function drawGlows() {
   }
 }
 /* ---------------------------------------------------------------- the map */
-/* The disc's paper is baked at exactly the device pixels it is shown at, ink
-   and all, so it is blitted 1:1 and stays crisp on a high-density phone. */
-function mapAtSize(m, D) {
-  var P = Math.max(64, Math.round(D * DPR));
-  var hit = m.smalls[P];
-  if (hit) return hit;
-  if (m.nSmall >= 4) { m.smalls = {}; m.nSmall = 0; }
-  var out = newCanvas(P, P);
-  var g = out.getContext('2d');
-  g.imageSmoothingEnabled = true;
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(m.cv, 0, 0, P, P);
-  g.setTransform(P / MAP_S, 0, 0, P / MAP_S, 0, 0);
-  inkMap(g, m, (P / DPR) / MAP_S);
-  m.smalls[P] = out; m.nSmall++;
+/* The sheet is baked at exactly the device pixels it is shown at, ink and
+   all, so it is blitted 1:1 and stays crisp on a high-density phone. */
+function mapAtSize(m, w, h) {
+  w = Math.round(w); h = Math.round(h);
+  var key = w + 'x' + h + '@' + DPR.toFixed(2);
+  if (m.sizes[key]) return m.sizes[key];
+  if (m.nSizes >= 4) { m.sizes = {}; m.nSizes = 0; }
+  var cvp = newCanvas(w * DPR, h * DPR), g = cvp.getContext('2d');
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  var rand = mulberry32(m.seed ^ 0xbee);
+  g.save();
+  rr(g, 0, 0, w, h, 9); g.clip();
+  var pg = g.createRadialGradient(w * 0.42, h * 0.38, 20, w / 2, h / 2, Math.max(w, h) * 0.7);
+  pg.addColorStop(0, '#f8eed6'); pg.addColorStop(0.65, '#efdfbc'); pg.addColorStop(1, '#dcc597');
+  g.fillStyle = pg; g.fillRect(0, 0, w, h);
+  g.globalAlpha = 0.15; g.globalCompositeOperation = 'multiply';
+  g.fillStyle = g.createPattern(Art.noiseTile, 'repeat');
+  g.fillRect(0, 0, w, h);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  for (var st = 0; st < 6; st++) {
+    var sx = rand() * w, sy = rand() * h, sr = 20 + rand() * Math.min(w, h) * 0.3;
+    var sg = g.createRadialGradient(sx, sy, sr * 0.2, sx, sy, sr);
+    sg.addColorStop(0, 'rgba(160,124,72,.08)'); sg.addColorStop(1, 'rgba(160,124,72,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill();
+  }
+  /* the edges of old paper go a little darker */
+  g.strokeStyle = 'rgba(140,100,52,.16)'; g.lineWidth = 12;
+  rr(g, 0, 0, w, h, 9); g.stroke();
+  g.restore();
+  var pl = placeGlyphs(m, w, h);
+  inkMap(g, m, w, h, pl);
+  var out = { cv: cvp, w: w, h: h, pl: pl };
+  m.sizes[key] = out; m.nSizes++;
   return out;
 }
 
-/* The rim and its soft drop shadow never change for a given size, so they
-   are painted once rather than asking for a 26px blur every frame. The
-   shadow values are in device pixels, as they were on the main canvas. */
-var rimCache = {};
-function rimSprite(R) {
-  var key = R.toFixed(1) + '|' + DPR.toFixed(2);
-  if (rimCache[key]) return rimCache[key];
-  var M = 64, S = Math.ceil((R + 8 + M) * 2);
-  var c = newCanvas(S * DPR, S * DPR), g = c.getContext('2d');
+/* The board the paper is pinned to, with its soft drop shadow, painted once
+   per size rather than asking for a blur every frame. */
+var frameCache = {};
+function frameSprite(w, h) {
+  var key = w + 'x' + h + '|' + DPR.toFixed(2);
+  if (frameCache[key]) return frameCache[key];
+  var M = 40, W = w + 2 * M, H = h + 2 * M;
+  var c = newCanvas(W * DPR, H * DPR), g = c.getContext('2d');
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  var o = S / 2;
   g.save();
-  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 26; g.shadowOffsetY = 8;
+  g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = 22; g.shadowOffsetY = 8;
   g.fillStyle = '#2a2118';
-  g.beginPath(); g.arc(o, o, R + 8, 0, TAU); g.fill();
+  rr(g, M - 7, M - 7, w + 14, h + 14, 14); g.fill();
   g.restore();
-  /* rim highlight; it sits just outside the paper, so it can go under it */
-  g.strokeStyle = 'rgba(226,200,150,.55)'; g.lineWidth = 2.4;
-  g.beginPath(); g.arc(o, o, R + 1.6, 0, TAU); g.stroke();
-  g.strokeStyle = 'rgba(20,14,8,.55)'; g.lineWidth = 6;
-  g.beginPath(); g.arc(o, o, R + 6, 0, TAU); g.stroke();
-  var keys = Object.keys(rimCache);
-  if (keys.length >= 4) rimCache = {};
-  rimCache[key] = { cv: c, S: S };
-  return rimCache[key];
+  g.strokeStyle = 'rgba(226,200,150,.5)'; g.lineWidth = 2;
+  rr(g, M - 1.5, M - 1.5, w + 3, h + 3, 10); g.stroke();
+  if (Object.keys(frameCache).length >= 6) frameCache = {};
+  frameCache[key] = { cv: c, M: M, W: W, H: H };
+  return frameCache[key];
 }
 
-function drawMapDisc(cx, cy, R, opts) {
+/* The map sheet at (x, y), w by h CSS px, with whatever live marks `opts`
+   asks for: the fox (after a sniff), her breadcrumb trail, the best way
+   home, the junction where she left it, and the sniff meter. */
+function drawMapPaper(x, y, w, h, opts) {
   if (!G.map) return;
-  var w = G.world, m = G.map;
-  /* snap the disc to whole device pixels so the paper is copied, not resampled */
-  cx = Math.round(cx * DPR) / DPR; cy = Math.round(cy * DPR) / DPR;
-  var small = mapAtSize(m, 2 * R);
-  var SS = small.width;
-  R = SS / DPR / 2;
-  var k = (2 * R) / SS;
+  var wd = G.world, m = G.map;
+  x = Math.round(x * DPR) / DPR; y = Math.round(y * DPR) / DPR;
+  var sheet = mapAtSize(m, w, h);
+  w = sheet.w; h = sheet.h;
+  var pl = sheet.pl, k = pl.k;
+  function L(wx, wy) { return [x + w / 2 + (wx - m.ox) * k, y + h / 2 + (wy - m.oy) * k]; }
 
+  var fr = frameSprite(w, h);
+  ctx.drawImage(fr.cv, x - fr.M, y - fr.M, fr.W, fr.H);
+  ctx.drawImage(sheet.cv, x, y, w, h);
   ctx.save();
-  /* rim and shadow, from the cache */
-  var rim = rimSprite(R);
-  ctx.drawImage(rim.cv, cx - rim.S / 2, cy - rim.S / 2, rim.S, rim.S);
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
 
-  ctx.save();
-  ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.clip();
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(small, cx - R, cy - R, 2 * R, 2 * R);
-  ctx.translate(cx, cy);
-  ctx.scale(k, k);
+  /* foxgloves already picked fade on the paper */
+  for (var gq = 0; gq < wd.gloves.length; gq++) {
+    if (!wd.gloves[gq].taken || opts.route) continue;
+    ctx.fillStyle = 'rgba(240,228,200,.72)';
+    ctx.beginPath(); ctx.arc(x + pl.gloves[gq][0], y + pl.gloves[gq][1], 12 * pl.gk, 0, TAU); ctx.fill();
+  }
 
-  var s = m.s * (SS / MAP_S);
-  function L(x, y) { return [(x - m.ox) * s, (y - m.oy) * s]; }
+  /* the best way home, on the after-night replay */
+  if (opts.route && opts.route.length > 1) {
+    ctx.strokeStyle = 'rgba(30,118,72,.95)';
+    ctx.lineWidth = 5;
+    ctx.setLineDash([0.1, 8]);
+    ctx.beginPath();
+    for (var ri = 0; ri < opts.route.length; ri++) {
+      var nd = wd.nodes[opts.route[ri]], pr2 = L(nd.x, nd.y);
+      if (ri) ctx.lineTo(pr2[0], pr2[1]); else ctx.moveTo(pr2[0], pr2[1]);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
 
   /* breadcrumb trail — a scaffold that fades out as the child improves */
   if (opts.trail && G.trail.length > 1) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(214,118,58,' + (0.20 + 0.34 * G.assist).toFixed(2) + ')';
-    ctx.lineWidth = 3.4 / k; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    ctx.setLineDash([7 / k, 7 / k]);
+    ctx.strokeStyle = 'rgba(214,110,48,' + (opts.route ? 0.92 : (0.25 + 0.4 * G.assist)).toFixed(2) + ')';
+    ctx.lineWidth = opts.route ? 2.6 : 2.4;
+    ctx.setLineDash(opts.route ? [] : [5, 5]);
     ctx.beginPath();
     var p0 = L(G.trail[0].x, G.trail[0].y);
     ctx.moveTo(p0[0], p0[1]);
@@ -2482,109 +3127,108 @@ function drawMapDisc(cx, cy, R, opts) {
       ctx.lineTo(p[0], p[1]);
     }
     ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  /* where the fox's trail left the best way: a ring, and an arrow along the
+     trail the best way took */
+  if (opts.div) {
+    var dn = wd.nodes[opts.div.node], nx = wd.nodes[opts.div.next];
+    var pdv = L(dn.x, dn.y), pnx = L(nx.x, nx.y);
+    var ph = reduceMotion ? 0.5 : (G.t * 1.4) % 1;
+    ctx.strokeStyle = 'rgba(200,60,40,.95)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(pdv[0], pdv[1], 11, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = 'rgba(200,60,40,' + (0.6 * (1 - ph)).toFixed(3) + ')'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(pdv[0], pdv[1], 11 + ph * 12, 0, TAU); ctx.stroke();
+    var ang = Math.atan2(pnx[1] - pdv[1], pnx[0] - pdv[0]);
+    var al = Math.min(28, dist(pdv[0], pdv[1], pnx[0], pnx[1]) * 0.6);
+    ctx.save();
+    ctx.translate(pdv[0], pdv[1]); ctx.rotate(ang);
+    ctx.strokeStyle = 'rgba(30,118,72,1)'; ctx.fillStyle = 'rgba(30,118,72,1)'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(13, 0); ctx.lineTo(al, 0); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(al + 6, 0); ctx.lineTo(al - 3, -6); ctx.lineTo(al - 3, 6); ctx.closePath(); ctx.fill();
     ctx.restore();
   }
 
   /* a landmark just noticed gets a ring so the two pictures link up */
-  for (var mi = 0; mi < w.marks.length; mi++) {
-    var mk = w.marks[mi];
+  for (var mi = 0; mi < wd.marks.length; mi++) {
+    var mk = wd.marks[mi];
     if (!mk.ping || mk.ping <= 0) continue;
-    var pm = L(mk.x, mk.y);
     var f2 = 1 - clamp(mk.ping / 2.6, 0, 1);
-    var rr2 = (16 + f2 * 26) / k;
     ctx.strokeStyle = 'rgba(200,96,58,' + (0.85 * (1 - f2)).toFixed(3) + ')';
-    ctx.lineWidth = 3.2 / k;
-    ctx.beginPath(); ctx.arc(pm[0], pm[1], rr2, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.arc(x + pl.marks[mi][0], y + pl.marks[mi][1], 10 + f2 * 16, 0, TAU); ctx.stroke();
   }
 
   /* the den keeps a slow heartbeat so it is always findable */
-  var pd = L(w.den.x, w.den.y);
-  var beat = (G.t * 0.55) % 1;
+  var pd = L(wd.den.x, wd.den.y);
+  var beat = reduceMotion ? 0.3 : (G.t * 0.55) % 1;
   ctx.strokeStyle = 'rgba(214,104,64,' + (0.55 * (1 - beat)).toFixed(3) + ')';
-  ctx.lineWidth = 3 / k;
-  ctx.beginPath(); ctx.arc(pd[0], pd[1], (26 + beat * 20) / k, 0, TAU); ctx.stroke();
+  ctx.lineWidth = 2.4;
+  ctx.beginPath(); ctx.arc(pd[0], pd[1], 22 * pl.gk + beat * 14, 0, TAU); ctx.stroke();
 
   /* you are here */
-  var showFox = opts.showFox;
-  if (showFox > 0.001) {
+  if (opts.showFox > 0.001) {
     var pf = L(G.fox.x, G.fox.y);
-    var pr = (10 + Math.sin(G.t * 5) * 1.6) / k;
-    ctx.save();
-    ctx.globalAlpha = showFox;
-    var glowR = 34 / k;
-    ctx.drawImage(Art.foxGlow, pf[0] - glowR, pf[1] - glowR, glowR * 2, glowR * 2);
-    ctx.globalAlpha = showFox;
+    var pr = 7 + (reduceMotion ? 0 : Math.sin(G.t * 5) * 1.2);
+    ctx.globalAlpha = opts.showFox;
+    ctx.drawImage(Art.foxGlow, pf[0] - 24, pf[1] - 24, 48, 48);
     ctx.fillStyle = '#ef8b41';
     ctx.beginPath(); ctx.arc(pf[0], pf[1], pr, 0, TAU); ctx.fill();
-    ctx.strokeStyle = 'rgba(60,40,22,.85)'; ctx.lineWidth = 2.4 / k;
+    ctx.strokeStyle = 'rgba(60,40,22,.9)'; ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(pf[0], pf[1], pr, 0, TAU); ctx.stroke();
-    ctx.restore();
-  }
-  ctx.restore();
-
-  /* rim highlight */
-  ctx.strokeStyle = 'rgba(226,200,150,.55)'; ctx.lineWidth = 2.4;
-  ctx.beginPath(); ctx.arc(cx, cy, R + 1.6, 0, TAU); ctx.stroke();
-  ctx.strokeStyle = 'rgba(20,14,8,.55)'; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.arc(cx, cy, R + 6, 0, TAU); ctx.stroke();
-
-  /* sniff meter drawn as a slim arc on the rim */
-  if (opts.meter) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 5;
-    ctx.beginPath(); ctx.arc(cx, cy, R + 13, -Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
-    var ready = G.sniffCharge >= 1;
-    ctx.strokeStyle = ready ? 'rgba(255,208,138,.95)' : 'rgba(140,196,180,.8)';
-    ctx.lineWidth = 5; ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.arc(cx, cy, R + 13, -Math.PI * 0.5, -Math.PI * 0.5 + TAU * G.sniffCharge);
-    ctx.stroke();
-    ctx.restore();
+    ctx.globalAlpha = 1;
   }
 
-  /* scaffold: the paper is always north-up, so a small marker on the rim
-     confirms that "up on the map" is "up the screen". Drawn just inside the
-     rim so it never collides with the text around the disc. */
+  /* scaffold: the paper is always north-up, so a small marker at the top
+     edge confirms that "up on the map" is "up the screen" */
   var scaff = clamp((0.62 - prefs.skill) / 0.45, 0, 1);
   if (opts.scaffold && scaff > 0.02) {
-    ctx.save();
     ctx.globalAlpha = 0.4 + 0.5 * scaff;
-    ctx.translate(cx, cy - (R - 19));
     ctx.fillStyle = '#e0761f';
-    ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(7.5, 6); ctx.lineTo(0, 2.5); ctx.lineTo(-7.5, 6); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.translate(x + w / 2, y - 1);
+    ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(7, 5); ctx.lineTo(0, 2); ctx.lineTo(-7, 5); ctx.closePath(); ctx.fill();
     ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+
+  /* sniff meter, along the bottom of the board */
+  if (opts.meter) {
+    var ready = G.sniffCharge >= 1;
+    ctx.strokeStyle = 'rgba(255,255,255,.12)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(x + 6, y + h + 3.5); ctx.lineTo(x + w - 6, y + h + 3.5); ctx.stroke();
+    ctx.strokeStyle = ready ? 'rgba(255,208,138,.98)' : 'rgba(140,196,180,.85)';
+    ctx.beginPath(); ctx.moveTo(x + 6, y + h + 3.5); ctx.lineTo(x + 6 + (w - 12) * G.sniffCharge, y + h + 3.5); ctx.stroke();
   }
   ctx.restore();
 }
 
-
 /* ---------------------------------------------------------------- chrome */
-/* Where the paper disc sits while a night is being played. The renderer and
-   the toast both read this, so the toast can be certain of never covering the
-   map — half its messages are telling the child to go and look at it. `r`
-   includes the rim, so it is the whole drawn footprint. */
+/* Where the paper sits while a night is being played, in the layer's CSS px.
+   The renderer, the toast, the HUD and the fox's spot on the glass all read
+   this, so nothing is ever drawn over the map — half the messages are telling
+   the child to go and look at it.
+   - phone held upright: across the top, the full width of the glass;
+   - phone held sideways: down the right-hand side;
+   - desktop: the top-right corner. */
 function mapPlacement() {
-  var R, mx, my;
-  if (MOBILE) {
-    /* on a narrow screen the paper is drawn much larger in proportion, and
-       kept up in the corner so it never covers the fox or a running thumb */
-    R = clamp(VW * 0.235, 84, 150);
-    mx = VW - R - 12; my = R + 56;
-  } else {
-    R = clamp(Math.min(VW, VH) * 0.155, 76, 124);
-    mx = VW - R - 40; my = R + 44;
+  var m = G.map;
+  if (!m) return { x: 0, y: 0, w: 1, h: 1 };
+  var p;
+  if (MOBILE && VH > VW) {
+    p = fitPaper(m, VW - 26, VH * 0.34);
+    return { x: Math.round((VW - p.w) / 2), y: SAFE_TOP + 12, w: p.w, h: p.h };
   }
-  return { x: mx, y: my, r: R, foot: R + 8 };
+  if (MOBILE) {
+    p = fitPaper(m, VW * 0.38, VH - 96);
+    return { x: VW - p.w - 18, y: 14, w: p.w, h: p.h };
+  }
+  p = fitPaper(m, clamp(VW * 0.33, 300, 520), VH * 0.48);
+  return { x: VW - p.w - 32, y: 32, w: p.w, h: p.h };
 }
-/* Does a box touch the paper disc? The map is a circle, so a box-on-box test
-   would push the toast away needlessly at the corners. */
-function boxHitsDisc(bx, by, bw, bh, cx, cy, cr) {
-  var nx = clamp(cx, bx, bx + bw);
-  var ny = clamp(cy, by, by + bh);
-  var dx = cx - nx, dy = cy - ny;
-  return dx * dx + dy * dy < cr * cr;
+function boxHitsRect(x, y, w, h, r, pad) {
+  return x < r.x + r.w + pad && x + w > r.x - pad && y < r.y + r.h + pad && y + h > r.y - pad;
 }
-
 function drawToast() {
   if (!G.toast) return;
   var a = G.toast.t < 0.25 ? G.toast.t / 0.25 : G.toast.t > 2.5 ? clamp((3.1 - G.toast.t) / 0.6, 0, 1) : 1;
@@ -2610,22 +3254,14 @@ function drawToast() {
   var x = VW / 2 - wBox / 2;
   var y = 96;
 
-  /* Never on the paper. Three places are tried in order, because on a short
-     screen the disc is tall enough to rule the first two out: centred at the
-     top as designed, then under the disc, then beside it. */
+  /* Never on the paper: centred near the top as designed, then under the
+     paper (and under the HUD row on an upright phone), then beside it. */
   var mp = mapPlacement();
-  var clear = mp.foot + 10;
-  if (boxHitsDisc(x, y, wBox, hBox, mp.x, mp.y, clear)) {
-    var below = mp.y + mp.foot + 14;
-    var floor = VH - hBox - (MOBILE ? 78 : 26);
-    if (below <= floor) {
-      y = below;
-    } else {
-      x = Math.max(10, mp.x - clear - wBox);
-      if (boxHitsDisc(x, y, wBox, hBox, mp.x, mp.y, clear)) y = floor;
-    }
-  }
-  y -= (1 - a) * 8;
+  if (boxHitsRect(x, y, wBox, hBox, mp, 12)) {
+    var below = mp.y + mp.h + (MOBILE && VH > VW ? 62 : 18);
+    if (below + hBox <= VH - (MOBILE ? 80 : 30)) y = below;
+    else { x = Math.max(10, mp.x - 14 - wBox); }
+  }  y -= (1 - a) * 8;
   var cx = x + wBox / 2;
 
   ctx.globalAlpha = a;
@@ -2646,27 +3282,103 @@ function drawToast() {
   ctx.restore();
 }
 
+/* Full-screen dims and paper cards never change from one frame to the next,
+   so each is painted once per size into its own canvas and blitted. A 40px
+   shadow blur redrawn every frame was the most expensive thing on screen. */
+var layerCache = {};
+function cachedLayer(key, w, h, paint) {
+  var full = key + '|' + Math.round(w) + 'x' + Math.round(h) + '|' + DPR;
+  var hit = layerCache[full];
+  if (!hit) {
+    if (Object.keys(layerCache).length > 12) layerCache = {};
+    var c = newCanvas(w * DPR, h * DPR), g = c.getContext('2d');
+    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    paint(g);
+    hit = layerCache[full] = c;
+  }
+  return hit;
+}
 function scrim(alpha) {
-  var g2 = ctx.createRadialGradient(VW / 2, VH * 0.44, 40, VW / 2, VH * 0.5, Math.max(VW, VH) * 0.75);
-  g2.addColorStop(0, 'rgba(10,26,30,' + (alpha * 0.82).toFixed(3) + ')');
-  g2.addColorStop(1, 'rgba(4,12,15,' + alpha.toFixed(3) + ')');
-  ctx.fillStyle = g2; ctx.fillRect(0, 0, VW, VH);
+  var c = cachedLayer('scrim' + alpha, VW, VH, function (g) {
+    var g2 = g.createRadialGradient(VW / 2, VH * 0.44, 40, VW / 2, VH * 0.5, Math.max(VW, VH) * 0.75);
+    g2.addColorStop(0, 'rgba(10,26,30,' + (alpha * 0.82).toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(4,12,15,' + alpha.toFixed(3) + ')');
+    g.fillStyle = g2; g.fillRect(0, 0, VW, VH);
+  });
+  ctx.drawImage(c, 0, 0, VW, VH);
 }
 function paperCard(x, y, w, h) {
-  ctx.save();
-  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 14;
-  var g2 = ctx.createLinearGradient(0, y, 0, y + h);
-  g2.addColorStop(0, '#f7eeda'); g2.addColorStop(1, '#e8d8b7');
-  ctx.fillStyle = g2;
-  rr(ctx, x, y, w, h, 24); ctx.fill();
-  ctx.restore();
-  ctx.strokeStyle = 'rgba(90,70,45,.28)'; ctx.lineWidth = 1.6;
-  rr(ctx, x + 0.8, y + 0.8, w - 1.6, h - 1.6, 24); ctx.stroke();
+  var M = 64;
+  var c = cachedLayer('card', w + M * 2, h + M * 2, function (g) {
+    g.save();
+    g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 40; g.shadowOffsetY = 14;
+    var g2 = g.createLinearGradient(0, M, 0, M + h);
+    g2.addColorStop(0, '#f7eeda'); g2.addColorStop(1, '#e8d8b7');
+    g.fillStyle = g2;
+    rr(g, M, M, w, h, 24); g.fill();
+    g.restore();
+    g.strokeStyle = 'rgba(90,70,45,.28)'; g.lineWidth = 1.6;
+    rr(g, M + 0.8, M + 0.8, w - 1.6, h - 1.6, 24); g.stroke();
+  });
+  ctx.drawImage(c, x - M, y - M, w + M * 2, h + M * 2);
 }
 function text(str, x, y, font, color, align) {
   ctx.font = font; ctx.fillStyle = color;
   ctx.textAlign = align || 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(str, x, y);
+}
+function fontOf(weight, size, fam) {
+  return weight + ' ' + size.toFixed(1) + 'px ' + (fam === 'b' ? '"Baloo 2", system-ui, sans-serif' : 'Nunito, system-ui, sans-serif');
+}
+/* One line, shrunk until it fits its width. Nothing on a canvas is allowed to
+   run off the glass, however narrow the phone. */
+function textFit(str, x, y, weight, size, fam, color, maxW, align) {
+  ctx.font = fontOf(weight, size, fam);
+  var w = ctx.measureText(str).width;
+  if (w > maxW) size *= maxW / w;
+  text(str, x, y, fontOf(weight, size, fam), color, align);
+  return size;
+}
+function wrapLines(str, maxW) {
+  var words = str.split(' '), lines = [], cur = '';
+  for (var i = 0; i < words.length; i++) {
+    var tryLine = cur ? cur + ' ' + words[i] : words[i];
+    if (cur && ctx.measureText(tryLine).width > maxW) { lines.push(cur); cur = words[i]; }
+    else cur = tryLine;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+/* A sentence wrapped to its width over at most `maxLines`, shrinking a little
+   if it still will not fit. Returns the height it used. */
+function textWrap(str, x, y, weight, size, fam, color, maxW, maxLines, align) {
+  var lines, widest, s = size;
+  for (var t = 0; t < 8; t++) {
+    ctx.font = fontOf(weight, s, fam);
+    lines = wrapLines(str, maxW);
+    widest = 0;
+    for (var i = 0; i < lines.length; i++) widest = Math.max(widest, ctx.measureText(lines[i]).width);
+    if (lines.length <= maxLines && widest <= maxW) break;
+    s *= 0.92;
+  }
+  /* balance the lines, so a sentence never leaves one word stranded below */
+  if (lines.length > 1) {
+    var lo = maxW * 0.4, hi = maxW;
+    for (var b = 0; b < 10; b++) {
+      var mid = (lo + hi) / 2;
+      if (wrapLines(str, mid).length > lines.length) lo = mid; else hi = mid;
+    }
+    lines = wrapLines(str, hi);
+  }
+  var lh = s * 1.3;
+  for (var j = 0; j < lines.length; j++) {
+    var line = lines[j];
+    ctx.font = fontOf(weight, s, fam);
+    var lw = ctx.measureText(line).width;
+    var ls = lw > maxW ? s * maxW / lw : s;
+    text(line, x, y + j * lh, fontOf(weight, ls, fam), color, align);
+  }
+  return lines.length * lh;
 }
 function drawStars(x, y, n, size) {
   for (var i = 0; i < 3; i++) {
@@ -2687,151 +3399,399 @@ function drawStars(x, y, n, size) {
   }
 }
 function pulse(min, max, speed) {
+  if (reduceMotion) return max;
   return min + (max - min) * (0.5 + 0.5 * Math.sin(G.t * speed));
 }
+/* the "carry on" line, shown only once a press would actually be taken */
+function cueText(str, x, y, size, color, maxW) {
+  var shown = Math.max(G.screenT, (performance.now() - (G.screenWall || 0)) / 1000);
+  var ready = !((G.state === 'arrive' || G.state === 'result') && shown < 0.9) && !(G.state === 'brief' && shown < 1.0);
+  ctx.save();
+  ctx.globalAlpha = ready ? pulse(0.66, 1, 3.4) : 0.25;
+  textFit(str, x, y, 800, size, 'b', color, maxW);
+  ctx.restore();
+}
+var GO = function () { return MOBILE ? 'Tap' : 'SPACE or click'; };
+function isWide() { return VW > VH * 1.2 && VH < 560; }
 
 /* ---------------------------------------------------------------- screens */
 function screenTitle() {
-  scrim(0.93);
-  var cy = VH * 0.5;
+  var u = clamp(VH / 760, 0.6, 1.15);
+  var maxW = Math.min(VW - 36, 660);
+  var y0 = VH / 2 - 250 * u;
   ctx.save();
-  ctx.translate(VW / 2, cy - 152);
+  ctx.translate(VW / 2, y0 + 78 * u);
   ctx.globalCompositeOperation = 'lighter';
   ctx.globalAlpha = 0.5;
-  ctx.drawImage(Art.warmGlow, -150, -140, 300, 300);
+  ctx.drawImage(Art.warmGlow, -150 * u, -140 * u, 300 * u, 300 * u);
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = 'source-over';
-  ctx.scale(2.2, 2.2);
+  ctx.scale(2.2 * u, 2.2 * u);
   ctx.fillStyle = 'rgba(0,0,0,.28)';
   ctx.save(); ctx.translate(0, 11); ctx.scale(1, 0.34); ctx.beginPath(); ctx.arc(0, 0, 21, 0, TAU); ctx.fill(); ctx.restore();
   drawFox(ctx, 0, G.t, true, 1);
   ctx.restore();
 
-  text('Foxglove Trail', VW / 2, cy - 34, '800 ' + Math.round(clamp(VW * 0.062, 38, 68)) + 'px "Baloo 2", system-ui, sans-serif', '#f7ecd6');
-  text('Get the fox home before the fog closes in.', VW / 2, cy + 22, '700 19px Nunito, system-ui, sans-serif', 'rgba(214,228,220,.92)');
-  text('Your map shows the whole wood \u2014 up on the paper is up the screen.', VW / 2, cy + 50, '700 19px Nunito, system-ui, sans-serif', 'rgba(214,228,220,.92)');
+  textFit('Foxglove Trail', VW / 2, y0 + 196 * u, 800, clamp(VW * 0.062, 38, 68) * Math.min(1, u + 0.15), 'b', '#f7ecd6', maxW);
+  var y = y0 + 250 * u;
+  y += textWrap('Get the fox home before the fog closes in.', VW / 2, y, 700, 19 * Math.min(1, u + 0.1), 'n', 'rgba(214,228,220,.92)', maxW, 2);
+  y += 4;
+  textWrap('Trails are quick, brambles are slow. Your map shows the whole wood \u2014 up on the paper is up the screen.',
+    VW / 2, y, 700, 17 * Math.min(1, u + 0.1), 'n', 'rgba(198,214,206,.86)', maxW, 3);
 
   ctx.save();
   ctx.globalAlpha = pulse(0.68, 1, 3.2);
-  text(MOBILE ? 'Tap to set off' : 'Press  SPACE  to set off', VW / 2, cy + 112, '800 24px "Baloo 2", system-ui, sans-serif', '#ffd28a');
+  textFit(MOBILE ? 'Tap to set off' : 'Press SPACE or click to set off', VW / 2, y0 + 392 * u, 800, 24, 'b', '#ffd28a', maxW);
   ctx.restore();
-  text(MOBILE ? 'hold to run  \u00b7  tap the fox to sniff' : '\u2190 \u2191 \u2193 \u2192  run     SPACE  sniff     Q  grown-ups',
-    VW / 2, cy + 158, '700 15px Nunito, system-ui, sans-serif', 'rgba(180,200,192,.75)');
+  textWrap(MOBILE ? 'hold to run  \u00b7  tap the fox to sniff' : 'arrow keys or hold the mouse to run  \u00b7  SPACE or click the fox to sniff  \u00b7  Q grown-ups',
+    VW / 2, y0 + 436 * u, 700, 15, 'n', 'rgba(180,200,192,.78)', maxW, 2);
+  if (prefs.bestStars) {
+    textFit('Best so far: \u2605 ' + prefs.bestStars + ' of 9  \u00b7  ' + (prefs.bestGloves || 0) + ' foxgloves',
+      VW / 2, y0 + 480 * u, 800, 15, 'n', 'rgba(255,210,138,.8)', maxW);
+  }
 }
 
+function briefLine(n, w) {
+  if (n === 1) return 'Find the den \u2014 the ring with the gold star. Pink foxgloves are a bonus, if the fog allows.';
+  if (n === 2) return w.logs.length
+    ? 'A storm felled a tree across a trail \u2014 the red \u2715. Find a way round it.'
+    : 'More trails tonight. Pick the one that really leads home, not just the one that points there.';
+  return 'Thick fog tonight: time for every foxglove but one. Choose which to leave' +
+    (w.logs.length > 1 ? ', and mind the fallen trees.' : w.logs.length ? ', and mind the fallen tree.' : '.');
+}
 function screenBrief() {
-  scrim(0.88);
-  var R = MOBILE
-    ? clamp(Math.min(VW * 0.42, (VH - 330) * 0.5), 110, 240)
-    : clamp(Math.min(VW * 0.28, (VH - 268) * 0.5), 92, 220);
-  var cyM = VH * 0.5 + 10;
-  drawMapDisc(VW / 2, cyM, R, { showFox: pulse(0.55, 1, 4), trail: false, meter: false, scaffold: true });
-
-  text('Night ' + G.night + ' of ' + NIGHTS, VW / 2, cyM - R - 76, '800 30px "Baloo 2", system-ui, sans-serif', '#f7ecd6');
-  var line = G.night === 1
-    ? 'Find the den \u2014 the dotted ring on the paper.'
-    : 'More paths tonight. Pick the line that keeps going the right way.';
-  text(line, VW / 2, cyM - R - 40, '700 17px Nunito, system-ui, sans-serif', 'rgba(214,228,220,.92)');
-
-  text('The orange dot is you. Up on the map is up the screen \u2014 the paper never turns.',
-    VW / 2, cyM + R + 44, '700 15.5px Nunito, system-ui, sans-serif', 'rgba(198,214,206,.82)');
-  ctx.save();
-  ctx.globalAlpha = pulse(0.66, 1, 3.4);
-  text(MOBILE ? 'Tap  \u2014  set off' : 'SPACE  \u2014  set off', VW / 2, cyM + R + 84, '800 23px "Baloo 2", system-ui, sans-serif', '#ffd28a');
-  ctx.restore();
+  var head = 'Night ' + G.night + ' of ' + NIGHTS;
+  var line = briefLine(G.night, G.world);
+  var foot = G.night === 1
+    ? 'The orange dot is you. Up on the map is up the screen \u2014 the paper never turns.'
+    : 'Trails are quick; brambles are slow. Trace your way on the paper before you run.';
+  var cue = GO() + '  \u2014  set off';
+  var opts = { showFox: pulse(0.55, 1, 4), trail: false, meter: false, scaffold: true };
+  if (isWide()) {
+    var p = fitPaper(G.map, VW * 0.5, VH - 96);
+    var mx = Math.max(18, VW * 0.25 - p.w / 2 + 10);
+    drawMapPaper(mx, 20, p.w, p.h, opts);
+    var left = mx + p.w + 24, tx = (left + VW - 16) / 2, tw = VW - 16 - left;
+    var y = 46;
+    textFit(head, tx, y, 800, 28, 'b', '#f7ecd6', tw);
+    y += 40;
+    y += textWrap(line, tx, y, 700, 17, 'n', 'rgba(214,228,220,.92)', tw, 4) + 8;
+    textWrap(foot, tx, y, 700, 14.5, 'n', 'rgba(198,214,206,.82)', tw, 3);
+    cueText(cue, tx, VH - 96, 22, '#ffd28a', tw);
+    return;
+  }
+  var maxW = Math.min(VW - 32, 640);
+  var pp = fitPaper(G.map, Math.min(VW - 32, 720), VH - 300);
+  var my = Math.max(118, VH / 2 - pp.h / 2 - 10);
+  drawMapPaper(VW / 2 - pp.w / 2, my, pp.w, pp.h, opts);
+  textFit(head, VW / 2, my - 84, 800, 30, 'b', '#f7ecd6', maxW);
+  textWrap(line, VW / 2, my - 48, 700, 16.5, 'n', 'rgba(214,228,220,.92)', maxW, 2);
+  var used = textWrap(foot, VW / 2, my + pp.h + 34, 700, 15, 'n', 'rgba(198,214,206,.82)', maxW, 2);
+  cueText(cue, VW / 2, my + pp.h + 50 + used, 23, '#ffd28a', maxW);
 }
 
-var TIPS = [
-  'Look for a landmark, then find its picture on the map.',
-  'Sniff at a junction \u2014 that is where it tells you most.',
-  'Trace the path on the paper before you start running.',
-  'The dotted ring is home. The little \u2715 marks it too.',
-  'Foxgloves are a detour. Take them if there is time.'
-];
-function screenArrive() {
-  scrim(0.84);
-  var r = G.results[G.results.length - 1];
-  var w = Math.min(VW * 0.82, 520), h = 322;
-  var x = VW / 2 - w / 2, y = VH / 2 - h / 2;
-  paperCard(x, y, w, h);
-  text(r.owl ? 'Home with the owl\u2019s help' : 'Home safe!', VW / 2, y + 52, '800 34px "Baloo 2", system-ui, sans-serif', '#3b2d1e');
-  drawStars(VW / 2, y + 112, r.stars, 19);
-  var pct = Math.round(r.eff * 100);
-  text('You read the trail ' + pct + '% straight', VW / 2, y + 158, '800 19px "Baloo 2", system-ui, sans-serif', '#6d5433');
-  text('Foxgloves picked: ' + r.gloves + ' of ' + r.total + '   \u00b7   ' + r.time.toFixed(0) + ' seconds',
-    VW / 2, y + 188, '700 15.5px Nunito, system-ui, sans-serif', '#5a452c');
-  text(TIPS[(G.night - 1 + (r.stars === 3 ? 2 : 0)) % TIPS.length], VW / 2, y + 226, '700 14.5px Nunito, system-ui, sans-serif', 'rgba(120,95,55,.9)');
+var DIRS = ['right', 'down-right', 'down', 'down-left', 'left', 'up-left', 'up', 'up-right'];
+function dirWord(ax, ay, bx, by) {
+  var a = Math.atan2(by - ay, bx - ax);
+  return DIRS[((Math.round(a / (Math.PI / 4)) % 8) + 8) % 8];
+}
+/* One honest sentence from what actually happened on the night — and when
+   the fox left the best way, exactly where, by the landmark there. */
+function nightTip(r) {
+  var w = G.world;
+  /* When the fog won, blame what actually cost the time: a wrong turn first
+     (by name, below), then the brambles, and the foxgloves only when every
+     one of them was taken on the last night, where the fog allows all but one. */
+  if (r.owl && !r.div) {
+    if (r.brambleShare > 0.25) return 'The fog closed in first. The brambles slowed you down \u2014 trails are quicker.';
+    if (r.night === NIGHTS && r.total > 1 && r.gloves === r.total) return 'The fog closed in first. Tonight there is only time for all but one foxglove.';
+    return 'The fog closed in first. Trace the whole way on the map before you run.';
+  }
+  if (r.perfect) return 'The best way home, and every foxglove. Brilliant map reading!';
+  if (r.bestWay) return r.gloves < r.total ? 'You found the best way! Can you fit in more foxgloves next time?' : 'You found the best way home!';
+  if (r.div && w) {
+    var dn = w.nodes[r.div.node], nx = w.nodes[r.div.next];
+    var where = r.div.node === w.start.id ? 'Right at the start'
+      : dn.mark ? 'At the ' + MARK_NAMES[dn.mark] : 'At the ringed junction';
+    return (r.owl ? 'The fog won tonight. ' : '') + where + ', the best way went ' + dirWord(dn.x, dn.y, nx.x, nx.y) + '. See the green arrow.';
+  }
+  if (r.brambleShare > 0.25) return 'The brambles slowed you right down. Trails are quicker, even when they bend.';
+  return 'Right trails, but a little wobbly. Keep to the middle of the trail to be quicker.';
+}
+function legend(x, y, maxW) {
   ctx.save();
-  ctx.globalAlpha = pulse(0.62, 1, 3.4);
-  var goWord = MOBILE ? 'Tap' : 'SPACE';
-  text(G.night < NIGHTS ? goWord + '  \u2014  night ' + (G.night + 1) : goWord + '  \u2014  see how you did',
-    VW / 2, y + 278, '800 22px "Baloo 2", system-ui, sans-serif', '#a2601f');
+  ctx.font = fontOf(700, 13, 'n');
+  var a = 'your trail', b = 'the best way';
+  var wa = ctx.measureText(a).width, wb = ctx.measureText(b).width;
+  var total = 26 + wa + 26 + 26 + wb;
+  var k = Math.min(1, maxW / total);
+  ctx.translate(x, y); ctx.scale(k, k);
+  var x0 = -total / 2;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = 'rgba(214,110,48,.95)'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x0, 0); ctx.lineTo(x0 + 20, 0); ctx.stroke();
+  text(a, x0 + 26, 0, fontOf(700, 13, 'n'), '#5a452c', 'left');
+  var x1 = x0 + 26 + wa + 26;
+  ctx.strokeStyle = 'rgba(30,118,72,.95)'; ctx.lineWidth = 5;
+  ctx.setLineDash([0.1, 7]);
+  ctx.beginPath(); ctx.moveTo(x1, 0); ctx.lineTo(x1 + 20, 0); ctx.stroke();
+  ctx.setLineDash([]);
+  text(b, x1 + 26, 0, fontOf(700, 13, 'n'), '#5a452c', 'left');
   ctx.restore();
+}
+function arriveTitle(r) {
+  return r.owl ? 'Home with the owl\u2019s help' : r.perfect ? 'A perfect night!' : r.bestWay ? 'The best way home!' : 'Home safe!';
+}
+function screenArrive() {
+  var r = G.results[G.results.length - 1];
+  var pct = Math.round(r.eff * 100);
+  var title = arriveTitle(r);
+  var effLine = 'Your route: ' + pct + '% as quick as the best way';
+  var gloveLine = 'Foxgloves: ' + r.gloves + ' of ' + r.total + '   \u00b7   ' + r.time.toFixed(0) + ' seconds';
+  var cue = G.night < NIGHTS ? GO() + '  \u2014  night ' + (G.night + 1) : GO() + '  \u2014  see how you did';
+  var mapOpts = { showFox: 0, trail: true, meter: false, scaffold: false, route: r.route, div: r.div };
+  var tip = nightTip(r);
+
+  if (isWide()) {
+    /* held sideways: the map on the left, the words on the right, and the
+       bottom corners left clear for the two buttons */
+    var x = 12, y = 8, w = VW - 24, h = VH - (MOBILE ? 82 : 16);
+    paperCard(x, y, w, h);
+    var p = fitPaper(G.map, w * 0.5, h - 40);
+    drawMapPaper(x + 22, y + (h - p.h) / 2, p.w, p.h, mapOpts);
+    var left = x + 22 + p.w + 22, tx = (left + x + w - 16) / 2, tw = x + w - 16 - left;
+    var ty = y + 30;
+    textFit(title, tx, ty, 800, 28, 'b', '#3b2d1e', tw);
+    drawStars(tx, ty + 42, r.stars, 15);
+    textFit(effLine, tx, ty + 80, 800, 16, 'b', '#6d5433', tw);
+    textFit(gloveLine, tx, ty + 104, 700, 14, 'n', '#5a452c', tw);
+    legend(tx, ty + 130, tw);
+    textWrap(tip, tx, ty + 158, 700, 14, 'n', 'rgba(120,95,55,.95)', tw, 3);
+    cueText(cue, tx, y + h - 26, 20, '#a2601f', tw);
+    return;
+  }
+  var cw = Math.min(VW - 24, 540);
+  var tw2 = cw - 36;
+  var pp = fitPaper(G.map, tw2, Math.max(140, VH - 420));
+  var ch = 300 + pp.h;
+  var cx = VW / 2 - cw / 2, cy = Math.max(10, VH / 2 - ch / 2);
+  paperCard(cx, cy, cw, ch);
+  var yy = cy + 38;
+  textFit(title, VW / 2, yy, 800, 31, 'b', '#3b2d1e', tw2);
+  drawStars(VW / 2, yy + 44, r.stars, 17);
+  textFit(effLine, VW / 2, yy + 84, 800, 17, 'b', '#6d5433', tw2);
+  textFit(gloveLine, VW / 2, yy + 110, 700, 14.5, 'n', '#5a452c', tw2);
+  var my = yy + 132;
+  drawMapPaper(VW / 2 - pp.w / 2, my, pp.w, pp.h, mapOpts);
+  legend(VW / 2, my + pp.h + 22, tw2);
+  textWrap(tip, VW / 2, my + pp.h + 50, 700, 14.5, 'n', 'rgba(120,95,55,.95)', tw2, 2);
+  cueText(cue, VW / 2, cy + ch - 26, 22, '#a2601f', tw2);
 }
 
 function screenResult() {
-  scrim(0.86);
-  var stars = 0, gl = 0, tot = 0, eff = 0;
+  var stars = 0, gl = 0, tot = 0, eff = 0, perfect = 0;
   for (var i = 0; i < G.results.length; i++) {
-    stars += G.results[i].stars; gl += G.results[i].gloves; tot += G.results[i].total; eff += G.results[i].eff;
+    var ri = G.results[i];
+    stars += ri.stars; gl += ri.gloves; tot += ri.total; eff += ri.eff; if (ri.perfect) perfect++;
   }
   eff = G.results.length ? eff / G.results.length : 0;
-  var w = Math.min(VW * 0.86, 560), h = 366;
+  var u = clamp((VH - 24) / 440, 0.7, 1);
+  var nb = G.newBest && (G.newBest.stars || G.newBest.gloves);
+  var w = Math.min(VW - 24, 560), h = (nb ? 440 : 416) * u;
   var x = VW / 2 - w / 2, y = VH / 2 - h / 2;
+  var tw = w - 36;
   paperCard(x, y, w, h);
-  text('Three nights, home every time', VW / 2, y + 50, '800 29px "Baloo 2", system-ui, sans-serif', '#3b2d1e');
-  text('\u2605 ' + stars + ' of 9   \u00b7   ' + gl + ' of ' + tot + ' foxgloves', VW / 2, y + 92, '800 21px "Baloo 2", system-ui, sans-serif', '#8a6a3f');
+  var yy = y + 40 * u;
+  textFit('Three nights, home every time', VW / 2, yy, 800, 29, 'b', '#3b2d1e', tw);
+  yy += 40 * u;
+  textFit('\u2605 ' + stars + ' of 9   \u00b7   ' + gl + ' of ' + tot + ' foxgloves', VW / 2, yy, 800, 21, 'b', '#8a6a3f', tw);
+  if (nb) {
+    yy += 24 * u;
+    textFit(G.newBest.stars ? 'Your best round yet!' : 'Your most foxgloves yet!', VW / 2, yy, 800, 15, 'n', '#b2582a', tw);
+  }
+
+  /* one column per night, so a child can see which night went best */
+  yy += 40 * u;
+  var colW = tw / 3;
+  for (var n = 0; n < 3; n++) {
+    var rn = G.results[n];
+    if (!rn) continue;
+    var ccx = x + 18 + colW * (n + 0.5);
+    textFit('Night ' + (n + 1), ccx, yy, 800, 13, 'n', 'rgba(120,95,55,.9)', colW - 6);
+    drawStars(ccx, yy + 24 * u, rn.stars, Math.min(9, colW / 8.6));
+    textFit(rn.gloves + ' of ' + rn.total + ' foxgloves', ccx, yy + 46 * u, 700, 12.5, 'n', '#5a452c', colW - 6);
+  }
 
   /* skill bar */
-  var bw = w - 120, bx = VW / 2 - bw / 2, by = y + 140;
-  text('Trail reading', VW / 2, by - 20, '800 13px Nunito, system-ui, sans-serif', 'rgba(120,95,55,.9)');
+  yy += 108 * u;
+  var bw = tw - 60, bx = VW / 2 - bw / 2;
+  textFit('Trail reading', VW / 2, yy - 20, 800, 13, 'n', 'rgba(120,95,55,.9)', tw);
   ctx.fillStyle = 'rgba(120,95,55,.16)';
-  rr(ctx, bx, by, bw, 14, 7); ctx.fill();
+  rr(ctx, bx, yy, bw, 14, 7); ctx.fill();
   var gg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
   gg.addColorStop(0, '#7fb08a'); gg.addColorStop(1, '#e8a33e');
   ctx.fillStyle = gg;
-  rr(ctx, bx, by, Math.max(14, bw * prefs.skill), 14, 7); ctx.fill();
-  text(Math.round(prefs.skill * 100) + '%', VW / 2, by + 38, '800 16px "Baloo 2", system-ui, sans-serif', '#6d5433');
+  rr(ctx, bx, yy, Math.max(14, bw * prefs.skill), 14, 7); ctx.fill();
+  text(Math.round(prefs.skill * 100) + '%', VW / 2, yy + 32, fontOf(800, 15, 'b'), '#6d5433');
 
-  var note = prefs.skill > 0.72
-    ? 'The wood will have more paths crossing next time.'
-    : prefs.skill > 0.45
-      ? 'Nicely done \u2014 next time the trails branch a little more.'
-      : 'The wood will keep its helpers out for you.';
-  text(note, VW / 2, y + 232, '700 15px Nunito, system-ui, sans-serif', '#5a452c');
-  text('Average straightness ' + Math.round(eff * 100) + '%', VW / 2, y + 258, '700 14px Nunito, system-ui, sans-serif', 'rgba(120,95,55,.85)');
+  var note = perfect === 3
+    ? 'Three perfect nights. The wood will grow trickier next time.'
+    : prefs.skill > 0.72
+      ? 'The wood will have more paths crossing next time.'
+      : prefs.skill > 0.45
+        ? 'Nicely done \u2014 next time the trails branch a little more.'
+        : 'The wood will keep its helpers out for you.';
+  textWrap(note, VW / 2, yy + 62 * u, 700, 15, 'n', '#5a452c', tw, 2);
 
-  ctx.save();
-  ctx.globalAlpha = pulse(0.62, 1, 3.4);
-  text((MOBILE ? 'Tap' : 'SPACE') + '  \u2014  a new wood', VW / 2, y + 316, '800 22px "Baloo 2", system-ui, sans-serif', '#a2601f');
-  ctx.restore();
+  cueText(GO() + '  \u2014  a new wood', VW / 2, y + h - 30 * u, 22, '#a2601f', tw);
 }
 
 /* ---------------------------------------------------------------- frame */
+/* Four layers, so a 3x phone repaints as little as it can:
+   - the wood (`w`): ground, trees, fog and glows, at most 2x — soft painted
+     textures and gradients, redrawn every frame of play;
+   - the fox (`f`): a small canvas at the screen's full density, held at her
+     spot on the glass, so the one thing the child steers is crisp;
+   - the map (`m`): the paper, at full density, repainted only a few times a
+     second (more while a sniff or a landmark ring is animating);
+   - the top (`c`): titles, cards and the toasts, at full density. In play it
+     is only touched while a toast is up.
+   Behind a title or a card the wood is painted once and simply left. */
+var layers = { foxS: 0, foxPos: '', mapKey: '', mapAt: 0, topDirty: true, playing: null };
+function withLayer(g, scale, offX, offY, fn) {
+  var topCtx = ctx, vw = VW, vh = VH, d = DPR;
+  ctx = g; VW = vw / scale; VH = vh / scale; DPR = d * scale;
+  ctx.setTransform(DPR, 0, 0, DPR, -offX * DPR, -offY * DPR);
+  try { fn(); } finally { ctx = topCtx; VW = vw; VH = vh; DPR = d; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
+}
+function withUI(fn) { withLayer(ctx, UI, 0, 0, fn); }
+function withUIQuiet(fn) {
+  var vw = VW, vh = VH;
+  VW = vw / UI; VH = vh / UI;
+  try { fn(); } finally { VW = vw; VH = vh; }
+}
+
 function render() {
+  if (!G.world) return;
+  var play = G.state === 'play';
+  if (layers.playing !== play) {
+    layers.playing = play;
+    fcv.style.display = mcv.style.display = play ? 'block' : 'none';
+    layers.topDirty = true; layers.mapKey = '';
+  }
+  var key = play ? '' : G.state + '|' + G.night + '|' + G.world.seed + '|' + VW + 'x' + VH + '|' + DPR;
+  if (!key || bgSnap.key !== key) {
+    withLayer(wctx, WDPR / DPR, 0, 0, function () {
+      ctx.imageSmoothingQuality = 'low';
+      drawWorld(!!key);
+      drawFogLayer();
+      drawGlows();
+      if (key) withLayer(ctx, UI, 0, 0, function () { scrim(SCRIMS[G.state] || 0.88); });
+    });
+    bgSnap.key = key;
+  }
+
+  if (play) {
+    /* the fox */
+    var S = Math.ceil(260 * ZOOM);
+    if (layers.foxS !== S || fcv.width !== Math.round(S * DPR)) {
+      layers.foxS = S;
+      fcv.width = Math.round(S * DPR); fcv.height = Math.round(S * DPR);
+      fcv.style.width = S + 'px'; fcv.style.height = S + 'px';
+      layers.foxPos = '';
+    }
+    var pos = 'translate(' + Math.round(FOCUS_X - S / 2) + 'px,' + Math.round(FOCUS_Y - S / 2) + 'px)';
+    if (pos !== layers.foxPos) { layers.foxPos = pos; fcv.style.transform = pos; }
+    var ox = Math.round(FOCUS_X - S / 2), oy = Math.round(FOCUS_Y - S / 2);
+    fctx.setTransform(1, 0, 0, 1, 0, 0);
+    fctx.clearRect(0, 0, fcv.width, fcv.height);
+    withLayer(fctx, 1, ox, oy, function () {
+      var p = worldToScreen(G.fox.x, G.fox.y);
+      ctx.translate(p.x, p.y); ctx.scale(ZOOM, ZOOM);
+      drawFoxBody();
+    });
+
+    /* the map */
+    var mp; withUIQuiet(function () { mp = mapPlacement(); });
+    var M = 44, mx = mp.x - M, my = mp.y - M, mw = mp.w + 2 * M, mh = mp.h + 2 * M;
+    var mkey = mx + ',' + my + ',' + mw + 'x' + mh + '@' + DPR + '/' + UI;
+    var now = performance.now();
+    var busy = G.sniffTime > 0;
+    for (var pi = 0; pi < G.world.marks.length && !busy; pi++) if (G.world.marks[pi].ping > 0) busy = true;
+    if (mkey !== layers.mapKey) {
+      layers.mapKey = mkey;
+      mcv.width = Math.round(mw * UI * DPR); mcv.height = Math.round(mh * UI * DPR);
+      mcv.style.width = (mw * UI) + 'px'; mcv.style.height = (mh * UI) + 'px';
+      mcv.style.transform = 'translate(' + (mx * UI) + 'px,' + (my * UI) + 'px)';
+      layers.mapAt = 0;
+    }
+    if (now - layers.mapAt > (busy ? 30 : 100)) {
+      layers.mapAt = now;
+      mctx.setTransform(1, 0, 0, 1, 0, 0);
+      mctx.clearRect(0, 0, mcv.width, mcv.height);
+      withLayer(mctx, UI, mx, my, function () {
+        drawMapPaper(mp.x, mp.y, mp.w, mp.h, {
+          showFox: clamp(G.sniffTime / 0.6, 0, 1) * (G.sniffTime > 0 ? 1 : 0),
+          trail: G.assist > 0.45,
+          meter: true,
+          scaffold: true
+        });
+      });
+    }
+
+    /* the top: only while a toast is up */
+    if (G.toast || layers.topDirty) {
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      ctx.clearRect(0, 0, VW, VH);
+      layers.topDirty = !!G.toast;
+      if (G.toast) withUI(drawToast);
+    }
+    return;
+  }
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingQuality = 'low';
   ctx.clearRect(0, 0, VW, VH);
-  if (!G.world) return;
-  drawWorld();
-  drawFogLayer();
-  drawGlows();
-
-  if (G.state === 'play') {
-    var mp = mapPlacement();
-    drawMapDisc(mp.x, mp.y, mp.r, {
-      showFox: clamp(G.sniffTime / 0.6, 0, 1) * (G.sniffTime > 0 ? 1 : 0),
-      trail: G.assist > 0.45,
-      meter: true,
-      scaffold: true
-    });
-    drawToast();
-  }
-  if (G.state === 'title') screenTitle();
-  else if (G.state === 'brief') screenBrief();
-  else if (G.state === 'arrive') screenArrive();
-  else if (G.state === 'result') screenResult();
+  withUI(function () {
+    if (G.state === 'title') screenTitle();
+    else if (G.state === 'brief') screenBrief();
+    else if (G.state === 'arrive') screenArrive();
+    else if (G.state === 'result') screenResult();
+  });
 }
+
+/* The paper, the cards and their type are laid out for a 1280x800 screen. On a
+   bigger one (a Full HD monitor, a tablet) the whole layer is drawn larger, at
+   full resolution, rather than leaving small type marooned in the middle. */
+var UI;   /* set by resize(), which runs before this line is reached */
+function uiScale() {
+  return MOBILE ? clamp(Math.min(VW / 700, VH / 900), 1, 1.4) : clamp(Math.min(VW / 1280, VH / 800), 1, 1.6);
+}
+
+/* Where the fox is held on the glass, and where the HUD sits, both follow
+   the map: on an upright phone the paper spans the top, so the HUD row goes
+   under it and the fox sits in the middle of what is left. */
+var SAFE_TOP = 0;
+function layoutPlay() {
+  var probe = document.getElementById('safeProbe');
+  SAFE_TOP = probe ? probe.offsetTop : 0;
+  var portrait = MOBILE && VH > VW;
+  document.body.classList.toggle('portrait', portrait);
+  FOCUS_X = VW / 2; FOCUS_Y = VH / 2;
+  if (!G.map) return;
+  var mp; withUIQuiet(function () { mp = mapPlacement(); });
+  if (portrait) {
+    var top = (mp.y + mp.h) * UI + 14;
+    document.documentElement.style.setProperty('--hudTop', top + 'px');
+    FOCUS_Y = Math.round((top + 40 + VH - 70) / 2);
+  } else if (MOBILE) {
+    FOCUS_X = Math.round(mp.x * UI / 2);
+  } else {
+    FOCUS_X = Math.round(clamp(mp.x * UI / 2 + 60 * UI, VW * 0.36, VW / 2));
+  }
+}
+
+var bgSnap = { key: '' };
+var SCRIMS = { title: 0.93, brief: 0.88, arrive: 0.84, result: 0.86 };
 
 var last = 0;
 function frame(now) {
@@ -2850,6 +3810,293 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 
+/* =====================================================================
+   ?test=1 — the balance claims, checked by playing.
+   Bots drive the real game (update(), the real collisions and brambles and
+   fog) through generated woods, never drawing a frame:
+     best      follows the best way home on the map;
+     greedy    never looks at the map: at every junction it takes the trail
+               that points most nearly at home, and only learns of a fallen
+               tree by walking up to it;
+     straight  holds a straight line at the den, through the brambles;
+     random    wanders, drifting homeward, to prove the fox never sticks;
+     all       fetches every foxglove along the best route through them;
+     allbut    on the last night, every foxglove but the one best left.
+   ===================================================================== */
+function runFoxTests() {
+  var out = [], pass = 0, fail = 0, t0 = performance.now();
+  function ok(name, cond, detail) {
+    if (cond) pass++; else fail++;
+    out.push({ name: name, ok: !!cond, detail: detail == null ? '' : String(detail) });
+  }
+  savePrefs = function () { };
+  var SKILL = 0.5, WOODS = 10;
+  function mean(a) { var s = 0; for (var i = 0; i < a.length; i++) s += a[i]; return a.length ? s / a.length : 0; }
+  function pct(x) { return Math.round(x * 100) + '%'; }
+  function seedOf(i, n) { return (i * 7919 + n * 104729 + 17) | 0; }
+
+  function drive(kind, n, seed, maxT, skill) {
+    prepareNight(n, seed, skill == null ? SKILL : skill, false);
+    G.results = []; G.state = 'play'; G.paused = false; G.brambleTold = true;
+    keys = {};
+    var w = G.world, t = 0, route = null, wi = 0;
+    var all = w.gloves.map(function (g, i) { return i; });
+    if (kind === 'best') route = bestRoute(w, []).nodes;
+    if (kind === 'all') route = bestRoute(w, all).nodes;
+    if (kind === 'allbut' || kind === 'slowbut') {
+      var bestSub = null;
+      for (var d = 0; d < all.length; d++) {
+        var r = bestRoute(w, all.filter(function (q) { return q !== d; }));
+        if (!bestSub || r.len < bestSub.len) bestSub = r;
+      }
+      route = bestSub.nodes;
+    }
+    var blocked = {};
+    for (var e = 0; e < w.edges.length; e++) if (w.edges[e].blocked) blocked[Math.min(w.edges[e].a, w.edges[e].b) + ':' + Math.max(w.edges[e].a, w.edges[e].b)] = w.edges[e];
+    var cur = w.start.id, prev = -1, visits = {}, known = {}, rr = mulberry32(seed ^ 77), wa = rr() * TAU;
+    var lastWi = 0, rest = 2.5;   /* slowbut: studies the map before setting off */
+    while (G.state === 'play' && t < maxT) {
+      var tx = w.den.x, ty = w.den.y;
+      if (route) {
+        while (wi < route.length - 1 && dist(G.fox.x, G.fox.y, w.nodes[route[wi]].x, w.nodes[route[wi]].y) < 36) wi++;
+        tx = w.nodes[route[wi]].x; ty = w.nodes[route[wi]].y;
+        for (var gq = 0; gq < w.gloves.length; gq++) {
+          var gl = w.gloves[gq];
+          if (!gl.taken && gl.node === route[Math.max(0, wi - 1)] && route.indexOf(gl.node) >= 0 && dist(G.fox.x, G.fox.y, gl.x, gl.y) < 90) { tx = gl.x; ty = gl.y; }
+        }
+      } else if (kind === 'greedy') {
+        if (dist(G.fox.x, G.fox.y, w.nodes[cur].x, w.nodes[cur].y) < 36 && cur !== w.den.id) {
+          visits[cur] = (visits[cur] || 0) + 1;
+          var bn = -1, bs = Infinity, nb = w.full[cur];
+          for (var k = 0; k < nb.length; k++) {
+            var key = Math.min(cur, nb[k]) + ':' + Math.max(cur, nb[k]);
+            if (known[key]) continue;
+            var sc = dist(w.nodes[nb[k]].x, w.nodes[nb[k]].y, w.den.x, w.den.y) + (visits[nb[k]] || 0) * 900;
+            if (sc < bs) { bs = sc; bn = nb[k]; }
+          }
+          prev = cur; cur = bn;
+        }
+        if (prev >= 0) {
+          var bk = Math.min(prev, cur) + ':' + Math.max(prev, cur), be = blocked[bk];
+          if (be && !known[bk]) {
+            var na = w.nodes[be.a], nbb = w.nodes[be.b];
+            if (dist(G.fox.x, G.fox.y, (na.x + nbb.x) / 2, (na.y + nbb.y) / 2) < 130) { known[bk] = 1; var c2 = cur; cur = prev; prev = c2; }
+          }
+        }
+        tx = w.nodes[cur].x; ty = w.nodes[cur].y;
+      } else if (kind === 'random') {
+        if (rr() < 0.012) wa = rr() * TAU;
+        var toDen = Math.atan2(w.den.y - G.fox.y, w.den.x - G.fox.x);
+        var a = rr() < 0.3 ? toDen : wa;
+        if (t < 150) { tx = G.fox.x + Math.cos(a) * 100; ty = G.fox.y + Math.sin(a) * 100; }
+      }
+      var dx = tx - G.fox.x, dy = ty - G.fox.y, m = Math.hypot(dx, dy) || 1;
+      if (kind === 'slowbut') {
+        /* a child doing the right plan, sloppily: stops at every junction to
+           check the map, and steers with a wobble */
+        if (wi !== lastWi) { lastWi = wi; rest = 1.6; }
+        var wob = Math.sin(t * 2.3) * 0.45, cw2 = Math.cos(wob), sw2 = Math.sin(wob);
+        var ndx = dx * cw2 - dy * sw2, ndy = dx * sw2 + dy * cw2; dx = ndx; dy = ndy;
+      }
+      if (rest > 0 && kind === 'slowbut') { rest -= 1 / 60; TOUCH.hold = false; TOUCH.dx = TOUCH.dy = 0; }
+      else { TOUCH.hold = true; TOUCH.dx = dx / m; TOUCH.dy = dy / m; }
+      update(1 / 60); t += 1 / 60;
+    }
+    TOUCH.hold = false; TOUCH.dx = TOUCH.dy = 0;
+    var res = G.results[0] || { eff: 0, stars: 0, gloves: 0, total: 0, owl: true, stuck: true };
+    res.t = t; res.done = G.state !== 'play'; res.world = w;
+    G.state = 'title';
+    return res;
+  }
+
+  /* ---- 1. the woods themselves ---- */
+  var connected = true, logs2 = 0, logs3 = 0, briefOk = true, trapped = 0, trapN = 0, effs = [];
+  for (var i = 0; i < 30; i++) {
+    for (var n = 1; n <= 3; n++) {
+      prepareNight(n, seedOf(i, n), SKILL, false);
+      var w = G.world;
+      for (var q = 0; q < w.nodes.length; q++) if (!isFinite(w.denDj.d[q])) connected = false;
+      if (n === 2 && w.logs.length >= 1) logs2++;
+      if (n === 3 && w.logs.length >= 2) logs3++;
+      var bl = briefLine(n, w);
+      if (n === 2 && (bl.indexOf('\u2715') >= 0) !== (w.logs.length > 0)) briefOk = false;
+      if (n >= 2) { trapN++; if (w.greedyEff < 0.8) trapped++; }
+      effs.push(w.greedyEff);
+    }
+  }
+  ok('Every wood is in one piece: the den can be reached from every clearing', connected);
+  ok('Night 2 has a fallen tree across the way home', logs2 >= 29, logs2 + ' of 30 woods');
+  ok('Night 3 has two fallen trees', logs3 >= 27, logs3 + ' of 30 woods');
+  ok('The night-2 brief only promises a fallen tree when there is one', briefOk);
+  ok('On nights 2 and 3, heading for whichever trail points home is a trap (greedy efficiency under 80%) in at least half the woods',
+    trapped >= trapN * 0.5, trapped + ' of ' + trapN + ' woods; mean greedy efficiency on the map ' + pct(mean(effs)));
+
+  /* the harder woods a rising skill estimate brings must not be easier for a
+     player who ignores the map */
+  var lowG = [], highG = [];
+  for (var hs = 0; hs < 16; hs++) {
+    for (var hn = 2; hn <= 3; hn++) {
+      prepareNight(hn, seedOf(hs + 60, hn), 0.15, false); lowG.push(G.world.greedyEff);
+      prepareNight(hn, seedOf(hs + 60, hn), 0.9, false); highG.push(G.world.greedyEff);
+    }
+  }
+  ok('A higher skill estimate never makes the wood kinder to map-ignoring play', mean(highG) <= mean(lowG) + 0.03,
+    'greedy efficiency on the map ' + pct(mean(lowG)) + ' at skill 0.15, ' + pct(mean(highG)) + ' at 0.9');
+
+  /* ---- 2. the bots ---- */
+  var B = { best: [], greedy: [], straight: [], all: [] };
+  for (var wi2 = 0; wi2 < WOODS; wi2++) {
+    for (var n2 = 1; n2 <= 3; n2++) {
+      for (var kind in B) B[kind].push(drive(kind, n2, seedOf(wi2, n2), 240));
+    }
+  }
+  function sum(a, f) { var s = 0; for (var i = 0; i < a.length; i++) s += f(a[i]); return s; }
+  function stats(a) {
+    return {
+      eff: mean(a.map(function (r) { return r.eff; })),
+      stars: sum(a, function (r) { return r.stars; }), max: a.length * 3,
+      owl: sum(a, function (r) { return r.owl ? 1 : 0; }),
+      done: sum(a, function (r) { return r.done ? 1 : 0; }),
+      t: mean(a.map(function (r) { return r.t; }))
+    };
+  }
+  var sb = stats(B.best), sg = stats(B.greedy), ss = stats(B.straight);
+  function line(s) { return 'efficiency ' + pct(s.eff) + ', ' + s.stars + '/' + s.max + ' stars, fog closed ' + s.owl + 'x, ' + s.t.toFixed(0) + ' s a night'; }
+  ok('Reading the map pays: the best way earns three stars nearly every night', sb.stars >= sb.max * 0.95 && sb.owl === 0, line(sb));
+  ok('Heading for home at every junction scores clearly below the best way', sg.eff <= sb.eff - 0.15 && sg.stars <= sb.stars * 0.85, 'greedy ' + line(sg));
+  ok('Cutting straight through the brambles scores clearly below even that', ss.eff <= sg.eff - 0.1, 'straight ' + line(ss));
+  ok('Every bot gets home every night', sg.done === sg.max / 3 && ss.done === ss.max / 3 && sb.done === sb.max / 3);
+  var greedyNamed = 0, greedyDiv = 0;
+  for (var gi = 0; gi < B.greedy.length; gi++) {
+    var gr = B.greedy[gi];
+    if (gr.bestWay || gr.owl) continue;
+    G.world = gr.world;
+    var tip = nightTip(gr);
+    greedyDiv++;
+    if (/^(At the |Right at the start)/.test(tip)) greedyNamed++;
+  }
+  ok('After a wrong turn, the card names the junction where the trail left the best way', greedyNamed >= greedyDiv * 0.8,
+    greedyNamed + ' of ' + greedyDiv + ' greedy nights');
+
+  /* ---- 3. foxgloves and the fog ---- */
+  var all12 = B.all.filter(function (r) { return r.night < 3; }), all3 = B.all.filter(function (r) { return r.night === 3; });
+  var but3 = [];
+  for (var w3 = 0; w3 < WOODS; w3++) but3.push(drive('allbut', 3, seedOf(w3, 3), 240));
+  var a12 = stats(all12);
+  ok('A well-routed detour for every foxglove costs no stars (nights 1 and 2)', a12.eff >= 0.9 && a12.stars >= a12.max * 0.9, line(a12));
+  ok('...and the fog allows it on nights 1 and 2', a12.owl <= all12.length * 0.25 &&
+    mean(all12.map(function (r) { return r.world ? G.timeLeft : 0; })) >= 0, a12.owl + ' of ' + all12.length + ' nights caught by the fog');
+  var a3 = stats(all3), b3 = stats(but3);
+  ok('On the last night the fog will not wait for every foxglove', a3.owl >= all3.length * 0.7, a3.owl + ' of ' + all3.length + ' all-foxglove runs caught by the fog');
+  ok('...but leaving the right one gets home in time, with three stars', b3.owl <= but3.length * 0.2 && b3.stars >= b3.max * 0.85, line(b3));
+  /* the fog holds while the fox stands still, so a child who stops at every
+     junction to read the map, and steers a little loosely, still makes it */
+  var slowLo = 0, slowHi = 0, slowN = 12;
+  for (var sw = 0; sw < slowN; sw++) {
+    if (drive('slowbut', 3, seedOf(sw + 20, 3), 260, 0.2).owl) slowLo++;
+    if (drive('slowbut', 3, seedOf(sw + 20, 3), 260, 0.85).owl) slowHi++;
+  }
+  ok('Stopping at every junction to read the map, on the right plan, does not lose the last night to the fog',
+    slowLo <= 1 && slowHi <= 1, 'fog caught ' + slowLo + ' of ' + slowN + ' at skill 0.2, ' + slowHi + ' of ' + slowN + ' at 0.85');
+  prepareNight(1, seedOf(5, 1), SKILL, false); G.state = 'play';
+  var tl0 = G.timeLeft; TOUCH.hold = false; G.fox.vx = G.fox.vy = 0;
+  for (var hold = 0; hold < 300; hold++) update(1 / 60);
+  ok('The fog clock stands still while the fox does', Math.abs(G.timeLeft - tl0) < 1e-6, (tl0 - G.timeLeft).toFixed(2) + ' s used in 5 s standing');
+  G.state = 'title';
+
+  /* ---- 4. it can never stick ---- */
+  var maxT = 0, stuck = 0;
+  for (var rw = 0; rw < 4; rw++) {
+    for (var rn = 1; rn <= 3; rn++) {
+      var rres = drive('random', rn, seedOf(rw + 40, rn), 260);
+      maxT = Math.max(maxT, rres.t); if (!rres.done) stuck++;
+    }
+  }
+  ok('A wandering fox always gets home (the owl leads her in)', stuck === 0, 'slowest ' + maxT.toFixed(0) + ' s');
+  var stMax = 0;
+  for (var si = 0; si < B.straight.length; si++) stMax = Math.max(stMax, B.straight[si].t);
+  ok('Pushing straight into trees and fallen trunks never wedges her', stMax < 120, 'slowest straight-line night ' + stMax.toFixed(0) + ' s');
+
+  /* ---- 5. shape of the run ---- */
+  var nt = [1, 2, 3].map(function (nn) { return mean(B.all.filter(function (r) { return r.night === nn; }).map(function (r) { return r.t; })); });
+  var bt = [1, 2, 3].map(function (nn) { return mean(B.best.filter(function (r) { return r.night === nn; }).map(function (r) { return r.t; })); });
+  ok('Nights grow: each is longer than the last', bt[0] < bt[1] && bt[1] < bt[2],
+    'best way ' + bt.map(function (x) { return x.toFixed(0); }).join(' / ') + ' s; with foxgloves ' + nt.map(function (x) { return x.toFixed(0); }).join(' / ') + ' s');
+  ok('A good night with foxgloves lasts at least 20 s, and the last at least 28 s', nt[0] >= 20 && nt[2] >= 28);
+
+  /* ---- 6. grading and praise ---- */
+  prepareNight(1, seedOf(3, 1), SKILL, false);
+  var wq = G.world, par = bestRoute(wq, []).len - 60;
+  var g83 = gradeNight(wq, [], par / 0.83, false), g96 = gradeNight(wq, [], par / 0.96, false), gOwl = gradeNight(wq, [], par, true);
+  ok('83% of the best way is two stars, and is not called the best way', g83.stars === 2 && !g83.bestWay);
+  ok('96% is three stars and the best way', g96.stars === 3 && g96.bestWay);
+  ok('When the fog wins, a night tops out at two stars', gOwl.stars === 2 && !gOwl.bestWay);
+  ok('"A perfect night!" needs the best way and every foxglove',
+    arriveTitle({ eff: 0.83, stars: 2, perfect: false, bestWay: false }) !== 'A perfect night!' &&
+    arriveTitle({ eff: 0.97, stars: 3, perfect: true, bestWay: true }) === 'A perfect night!');
+  /* when the fog wins, the card blames what cost the time */
+  prepareNight(1, seedOf(4, 1), SKILL, false);
+  var wt = G.world, rte = bestRoute(wt, []).nodes, jn = rte[1] === undefined ? rte[0] : rte[1];
+  var tipWrong = nightTip({ owl: true, gloves: 1, total: 2, night: 1, eff: 0.6, div: { node: jn, next: rte[2] || rte[1] }, brambleShare: 0 });
+  var tipGl12 = nightTip({ owl: true, gloves: 2, total: 2, night: 1, eff: 0.7, div: null, brambleShare: 0 });
+  var tipGl3 = nightTip({ owl: true, gloves: 3, total: 3, night: 3, eff: 0.9, div: null, brambleShare: 0 });
+  ok('When the fog wins after a wrong turn, the card names the junction, not the foxgloves',
+    /(At the |Right at the start)/.test(tipWrong) && tipWrong.indexOf('foxglove') < 0, tipWrong);
+  ok('Foxgloves are only blamed for the fog when every one was taken on the last night',
+    tipGl12.indexOf('foxglove') < 0 && tipGl3.indexOf('foxglove') >= 0, tipGl12 + ' / ' + tipGl3);
+  var rt = [1, 2, 3, 4];
+  ok('The junction where a walk left the best way is found exactly',
+    divergence([1, 2, 3, 4], rt) === null && divergence([1, 2, 7, 2, 3, 4], rt).node === 2 && divergence([1, 2, 7, 2, 3, 4], rt).next === 3);
+
+  /* ---- 7. the map can be read ---- */
+  var clear = 0, total = 0, apart = 0;
+  for (var mw = 0; mw < 12; mw++) {
+    prepareNight(3, seedOf(mw, 3), 0.8, false);
+    var mm = bakeMap(G.world), ps = fitPaper(mm, 367, 290), pl = placeGlyphs(mm, ps.w, ps.h);
+    var k2 = pl.k, ww = G.world;
+    function P(x, y) { return [ps.w / 2 + (x - mm.ox) * k2, ps.h / 2 + (y - mm.oy) * k2]; }
+    var pts = pl.marks.concat(pl.gloves);
+    for (var pi = 0; pi < pts.length; pi++) {
+      total++;
+      var md = Infinity;
+      for (var ei = 0; ei < ww.edges.length; ei++) {
+        var a1 = P(ww.nodes[ww.edges[ei].a].x, ww.nodes[ww.edges[ei].a].y), b1 = P(ww.nodes[ww.edges[ei].b].x, ww.nodes[ww.edges[ei].b].y);
+        md = Math.min(md, segDist(pts[pi][0], pts[pi][1], a1[0], a1[1], b1[0], b1[1]));
+      }
+      if (md >= 7) clear++;
+      var near = Infinity;
+      for (var pj = 0; pj < pts.length; pj++) if (pj !== pi) near = Math.min(near, dist(pts[pi][0], pts[pi][1], pts[pj][0], pts[pj][1]));
+      if (near >= 13) apart++;
+    }
+  }
+  ok('On a phone-sized map, landmark and foxglove symbols sit beside the trails, not on them', clear >= total * 0.95, clear + ' of ' + total + ' symbols clear of every trail line');
+  ok('...and do not sit on top of each other', apart >= total * 0.95, apart + ' of ' + total);
+
+  return { out: out, pass: pass, fail: fail, ms: Math.round(performance.now() - t0) };
+}
+
+function showFoxTests() {
+  var box = document.createElement('div');
+  box.id = 'testout';
+  box.style.cssText = 'position:fixed;inset:0;z-index:60;overflow:auto;background:#0d2228;color:#dff3ee;font:13px/1.55 ui-monospace,Consolas,monospace;padding:18px;';
+  box.innerHTML = '<h1 style="font:800 19px Baloo 2,sans-serif;margin:0 0 10px">Foxglove Trail \u2014 balance self-tests</h1><div>Running: bots are playing a few hundred nights\u2026</div>';
+  document.body.appendChild(box);
+  document.title = 'Running tests\u2026';
+  setTimeout(function () {
+    var r = runFoxTests();
+    var html = '<h1 style="font:800 19px Baloo 2,sans-serif;margin:0 0 10px">Foxglove Trail \u2014 balance self-tests</h1>';
+    for (var i = 0; i < r.out.length; i++) {
+      var t = r.out[i];
+      html += '<div><b style="color:' + (t.ok ? '#7fe0b0' : '#ff9d8a') + '">' + (t.ok ? 'PASS' : 'FAIL') + '</b> ' +
+        t.name.replace(/[<>&]/g, '') + (t.detail ? ' <span style="color:#8fb2b8">[' + t.detail.replace(/[<>&]/g, '') + ']</span>' : '') + '</div>';
+    }
+    html += '<div style="margin-top:14px">' + r.pass + ' passed, ' + r.fail + ' failed, ' + r.ms + ' ms</div>' +
+      '<div style="margin-top:10px"><a href="index.html" style="color:#8fd9c0">&larr; back to the game</a></div>';
+    box.innerHTML = html;
+    document.title = r.fail ? ('FAIL ' + r.fail + '/' + (r.pass + r.fail)) : ('PASS ' + r.pass + '/' + r.pass);
+  }, 60);
+}
+
 /* ---------------------------------------------------------------- boot */
 function paintLoading() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -2859,8 +4106,10 @@ function paintLoading() {
   text('Foxglove Trail', VW / 2, VH / 2 - 14, '800 ' + Math.round(clamp(VW * 0.055, 34, 58)) + 'px "Baloo 2", system-ui, sans-serif', '#f7ecd6');
   text('drawing the map\u2026', VW / 2, VH / 2 + 32, '700 17px Nunito, system-ui, sans-serif', 'rgba(190,212,204,.72)');
 }
+var TEST_MODE = /[?&]test=1/.test(location.search);
 paintLoading();
 setTimeout(function () {
+  if (TEST_MODE) { bakeNoiseTile(); showFoxTests(); return; }
   bakeArt();
   startNight(1);
   G.state = 'title';
@@ -2872,7 +4121,7 @@ setTimeout(function () {
 /* H — close the game and go back to the four-game picker. */
 window.addEventListener('keydown', function (e) {
   if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.key === 'h' || e.key === 'H') { e.preventDefault(); window.location.href = '../index.html'; }
+  if (e.key === 'h' || e.key === 'H') { e.preventDefault(); askLeave(true); }
 }, true);
 </script>
 </body>

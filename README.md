@@ -96,10 +96,21 @@ the only thing a child chooses is where she points.
 ### The decision the whole game rests on
 
 **Take the near duckling now, or keep open water ahead for the line you are already towing.** Her own line is the one thing on
-the pond she cannot swim through — brush it and a few ducklings pop out and have to be gathered again. A long line makes her
-slower and her turning circle tighter, so the same gap that was easy at three ducklings is a real problem at twelve. A child
-who chases whatever is closest spends the run repairing a scattered line; a child who sweeps wide and works the outside of the
-pond first ends up with a line worth bragging about.
+the pond she cannot swim through — brush it and a few ducklings pop out, and they paddle off to the reeds unless she gathers
+them again quickly. A long line makes her slower while her turning circle stays tight, so from about **seven ducklings** a hard
+turn loops her straight into her own tail, and the same turn that was safe at four is a scatter at ten. Once the line is five
+long, some new ducklings turn up **just across it, behind her**: the quick way there cuts through the line, the good way keeps
+going until the tail has swum past or swings round the end of it. A child who chases whatever is closest spends the run
+repairing a scattered line; a child who plans the swim ends up with a line worth bragging about.
+
+When her course (if the child keeps steering the same way) would touch the line in the next two-thirds of a second, the
+ducklings there look up with a "!" and peep, and a dotted coral path shows where she is heading — the danger is always visible
+a beat before it matters. Coming that close and then pulling clear with the line still whole earns a little "phew!" — counted
+on the way *out*, so it can never announce an escape a moment before the line scatters.
+
+Two or three times a round, at times that differ every run, a **row of three** turns up together, joined by a faint ribbon.
+Sweep it end-on and all three join in one pass ("all three!"); arrive side-on and she has to turn back for the rest — which
+end to come in from is one more route to plan.
 
 Nothing in the game says any of this. The first fifteen seconds are the tutorial.
 
@@ -112,22 +123,23 @@ Nothing in the game says any of this. The first fifteen seconds are the tutorial
 ### How the difficulty works — no adaptation, on purpose
 
 Unlike Comet Catch and Foxglove Trail, this game keeps **no skill estimate and adapts to nobody**. It does not need to: the
-line *is* the difficulty curve. Each duckling costs her 3% of her speed to a floor of 62%, and her turn rate eases from 250°/s
-down to 195°/s, so a long line steers like a barge and the pond fills with an obstacle the child built themselves. The only
+line *is* the difficulty curve. Each duckling costs her 3% of her speed to a floor of 62%, and her turn rate eases from 270°/s
+down to 205°/s, so a long line steers like a barge and the pond fills with an obstacle the child built themselves. The only
 scripted curve is the spawn pacing, which follows the shape of the round:
 
 | Time | What the pond does |
 | --- | --- |
-| 0–20s | Calm. Three ducklings at a time, a slow spawn. She discovers that they follow her. |
+| 0–20s | A little flock of four is waiting, and they keep coming. The line passes seven — long enough to loop into — within about ten seconds. |
 | 20–55s | Escalation. More ducklings, a drifting current, lines long enough to be awkward. |
 | 55–65s | **The lily-pad lull.** Spawns thin out and the water quietens. This is deliberate: a run that only escalates flattens into noise, and a child needs a few seconds to consolidate a long line and feel proud of it. |
 | 65–90s | The sunset gathering. Double spawns, the light going amber, a visible crescendo. |
 
 ### No failure state
 
-No "Game Over", no lives, no buzzer, no death. Brushing her own line **scatters at most four ducklings** and the rest of the
-line closes ranks — the score already earned is never taken away, and there is a 1.4-second grace afterwards so one mistake
-cannot chain into three. The reeds at the pond edge turn her gently back inward rather than stopping her. A scatter gets one
+No "Game Over", no lives, no buzzer, no death. Brushing her own line **scatters a few ducklings** — three, plus one for every
+five in the line, never more than seven — and the rest of the line closes ranks. The scattered ones tumble about a hundred units
+and wait 3.5 seconds before paddling off, so a scatter really costs the line rather than a moment's tidying up. The score
+already earned is never taken away, and there is a 1.4-second grace afterwards so one mistake cannot chain into three. The reeds at the pond edge turn her gently back inward rather than stopping her. A scatter gets one
 worried quack and a ring of ripple; it never gets a screen shake, because shaking the screen at a child who has just lost their
 ducklings is punishment, which this game does not do. The screen only shakes — by at most two pixels — when they reach a new
 longest line.
@@ -141,15 +153,20 @@ Every constant lives in one `K` object at the top of the file.
 | `ROUND` | 90 s | Length of a round |
 | `SPEED` | 196 u/s | Her speed with nobody following |
 | `SPEED_FALL` / `SPEED_FLOOR` | 3% per duckling, floor 62% | How much a long line slows her |
-| `TURN_MAX` / `TURN_MIN` | 250°/s → 195°/s at ten ducklings | How much a long line costs her agility |
-| `SPACING` / `SPACING_MIN` | 34 units, bunching to 78% | Gap along the line; they bunch when she slows |
+| `TURN_MAX` / `TURN_MIN` | 270°/s → 205°/s at ten ducklings | How much a long line costs her agility |
+| `SPACING` / `SPACING_MIN` | 42 units, bunching to 78% | Gap along the line; they bunch when she slows. With the turn rates above, a full circle reaches her own tail from 7 ducklings |
 | `LAG` | 5 units | The last one trails, then hurries to catch up |
 | `GATHER_R` | 36 units | **Forgiveness:** bigger than the duckling, so a near-enough sweep always collects |
-| `SELF_R` | 14 units | **Forgiveness:** smaller than the line, so a visible near-miss never scatters || `SELF_SKIP` | 3 | The three ducklings closest to her never startle — that is where accidental brushes happen |
-| `SCATTER_MAX` | 4 | The most a single mistake can ever cost |
+| `SELF_R` | 17 units | **Forgiveness:** smaller than the line, so a visible near-miss never scatters |
+| `SELF_SKIP` | 3 | The three ducklings closest to her never startle — that is where accidental brushes happen |
+| `SCATTER_MIN` / `SCATTER_PER` / `SCATTER_MAX` | 3 / 5 / 7 | A brush knocks loose 3, plus 1 per 5 in the line, never more than 7 |
+| `SCATTER_PUSH` / `SCATTER_LIFE` | 300 u/s / 3.5 s | They tumble about 100 units, then paddle off if not gathered again |
+| `ACROSS` / `ACROSS_FROM` | 70% / 5 | Chance a new duckling lands just across her line, behind her, once the line is this long |
+| `CLOSE` | 2.6 × `SELF_R` | A pass this close to the line counts as a close shave once she pulls back out past 1.8× that distance unbroken |
+| `TRIO_GAP` | 50 units | Spacing within a row of three |
 | `GRACE` | 1.4 s | No second scatter for this long |
 | `MAX_FREE` | 5 | Free-swimming ducklings on the pond at once |
-| `LIFE` / `WARN` | 8.5 s / 2.4 s | How long a duckling waits, and how long it peeps and bobs before paddling off |
+| `LIFE` / `WARN` | 7 s / 2.4 s | How long a duckling waits, and how long it peeps and bobs before paddling off |
 | `SPAWN_APART` / `SPAWN_FLOOR` | 168 / 100 units | Blue-noise spacing target, and its hard floor |
 | `LINE_CLEAR` / `DUCK_CLEAR` | 40 / 150 units | Never spawn inside the line or on top of her |
 | `POND_AREA` | 820² units | Pond area, reshaped to the viewport |
@@ -157,14 +174,38 @@ Every constant lives in one `K` object at the top of the file.
 Scoring is `10 × (place in the line)`, so the first duckling is worth 10 and the twelfth is worth 120 — but each duckling only
 ever pays for the **best place it has reached this round**, and ten for anything less. That one rule is what stops a child being
 paid for wrecking their own line and collecting the same ducklings twice. A bot that farms scatters deliberately scores about
-1,000 against roughly 6,000 for honest play.
+1,200 against roughly 6,100 for grab-the-nearest play.
 
 ### Reading the pond on a phone
 
-The pond is larger than a phone screen, so free ducklings are often off it. Up to **three arrows** sit on the edge of the
-screen, one per off-screen duckling, nearest first — a ring with the duckling drawn upright inside it and a point on the
+The pond is larger than a phone screen, so free ducklings are often off it. **Every** off-screen duckling gets an arrow on the
+edge of the screen — and so does one hiding under the score or the buttons, but not one that is more than half in view —
+nearest first, with markers that would overlap (a row of three) merged into the nearest one's — a ring with the duckling drawn upright inside it and a point on the
 outside saying which way to go. The nearer the duckling, the bigger and brighter its arrow, so the arrows rank the choice
-rather than just listing it. They keep clear of the HUD, the two chrome buttons and the hint line.
+rather than just listing it. They slide clear of the HUD, the two chrome buttons and the hint line, and one about to paddle off breathes. The score sits on a
+soft pool of shade so it reads over bright water.
+
+The canvas renders at the device's full pixel ratio, up to **3×**, and the duck sprites are baked at that resolution, so a
+high-density phone is as crisp as the art allows. The game measures its own work per frame and steps down to 2× only if that
+stays heavy; measured in headless Chromium at 393×852 @3×, it was about 1–3 ms a frame. From 1200×760 up (Full HD desktop) the
+HUD, buttons and end card scale up with the pond.
+
+### The end card
+
+The big number is the longest line. Under it, the whole round is drawn back as a **little map**: her route from pale (early) to
+gold (sunset), a dot where each duckling joined, a pale diamond for each one that was waiting across her line, and a coral ring
+wherever the line broke. The sentence under that is written from the run's own data and never praises what the run did not
+earn — "not one scatter" is only said of a line long enough to cross itself (a random-steering bot is never told it planned), and
+"you planned every turn" only of a long one: a run that stays safe by looping round the reeds is told "Safe all round — now
+try the ducklings inside your loop" instead.
+When the line broke, every break is classified as it happens — at the **edge** (the reeds were turning her), **turning right
+round** (more than 120° in the last second), **cutting across** (swimming straight for the duckling she was being steered
+at — the one nearest the finger or mouse, or dead ahead on keys — on the far side of the line), or crossing an older part of
+the **tail** — and the sentence names the commonest with this run's numbers ("3 of your 5
+breaks came turning right round on yourself. Swing out wide before you turn back."). The tally under it shows last round's
+break count beside this one's, and how many rows of three were taken whole. "Play again" appears after 1.4 seconds, so a tap that was
+already on its way at sunset cannot skip the results. The same press that starts a round also steers it, from the title and
+from the end card, by touch, mouse or arrow keys.
 
 Full screen is asked for on the first touch and again on the first `touchend`, since Chrome ignores the earlier request; it
 keeps retrying until it is granted, then stops. The canvas is sized from `visualViewport` rather than `window.innerHeight`, so
@@ -181,15 +222,14 @@ stretched to some in-between width just looks compressed, which is worse than ei
 | Heading | What you see |
 | --- | --- |
 | Left, right, or anywhere diagonal | The full profile at its true width, mirrored to whichever way she is going |
-| Within ~10° of straight **down** the screen | Her front: both eyes, both wings, beak foreshortened towards you |
-| Within ~10° of straight **up** the screen | Her back: tail cocked up, both wings, no face — she is swimming away |
+| Within ~13° of straight **down** the screen | Her front: both eyes, both wings, beak foreshortened towards you |
+| Within ~13° of straight **up** the screen | Her back: tail cocked up, both wings, no face — she is swimming away |
 
-Between them is a band about eight degrees wide, crossed in a couple of frames, where the profile narrows sharply and the two
-blend. That is a transition, not a pose. The profile is drawn first and opaque with the narrow view over the top, because the
-narrow sprite is the smaller of the two and so always lands inside the profile's silhouette — a plain cross-fade between two
-half-transparent sprites lets the pond show through the middle of the duck, which looks far worse than the flattening it
-replaced. The left/right mirror is latched with hysteresis so it can only flip while she is near vertical, which is exactly
-when the narrow view is covering her and the swap cannot be seen.
+There is **no blend** between them: at a phone's full 3× resolution any cross-fade shows as a double exposure, a ghost head
+over a ghost body. Each bird latches its pose with hysteresis — the narrow view below about 13° off vertical, the profile again
+past about 17° — so it cannot flicker, and the newly chosen view opens out from 70% width over a tenth of a second, like a bird
+turning its body. Only one sprite is ever drawn, always opaque. The left/right mirror is latched too, so it can only flip while
+the narrow view is showing and the swap cannot be seen.
 
 The line itself is a **path buffer**: each duckling rides a fixed arc-length behind her, so it follows exactly where she went.
 An earlier build added a per-index "stretch" scaled by how hard she was turning, which slid every duckling backwards along
@@ -218,13 +258,21 @@ deterministic and testable.
 There is no test runner in this repo and no build step to hang one on, so the game ships its own:
 
 **[`ducks-in-a-row/index.html?test=1`](ducks-in-a-row/index.html?test=1)** boots a self-test harness instead of the game, drives
-the pure layer headlessly and prints a PASS/FAIL list, with the verdict in `document.title`. Forty checks, no dependencies,
+the pure layer headlessly and prints a PASS/FAIL list, with the verdict in `document.title`. Fifty-seven checks, no dependencies,
 works offline and from `file://`. Among them: a fixed-seed run scores an exact expected total; scatter detaches exactly the right
 ducklings and never more than four; banked score survives; the round ends exactly on time and a simulated 30-second tab-out cannot
 fast-forward it; 30, 60 and 144 Hz swim the same path; the line holds its spacing straight and through a hard turn; spawns never
 land inside the line; a greedy pursuit bot can always reach something before it drifts off; collisions are honest in both
-directions; farming scatters loses; and **planning a route beats grabbing the nearest duckling**, which is the check that says the
-loop holds a real decision rather than being a toy.
+directions; farming scatters loses; a hard circle at seven ducklings scatters; grab-the-nearest meets its own line in the first
+half; random steering is never praised for planning; "phew!" never comes in the 0.8 s before a scatter; a hard circle on the spot is
+read back as turning right round and a straight swim through the line as cutting across; the end sentence quotes each run's
+real break counts; and **planning a route clearly beats grabbing the nearest duckling** — by at
+least a quarter, in score and in longest line — which is the check that says the loop holds a real decision rather than being a
+toy. The planner bot imagines each swim at her real speed and turning circle and refuses any that would cross its own line;
+over thirty seeds it scores about 8,000 to grab-the-nearest's 6,100 (+31%) with a longest line of 38 to 25, while random
+steering manages about 300. An earlier build had the two within a few percent.
+
+`index.html?round=20` shortens a round to twenty seconds (5–90), for checking the end card.
 
 ### Known deviations from the brief
 
@@ -236,9 +284,10 @@ Expected to be non-empty, and it is.
    passes `2πr`. At the brief's numbers that needed about eighteen ducklings — a greedy bot took 27 in a row across ten seeds
    and **never scattered once**, so the rule the entire game rests on was inert. Taking her speed rather than her agility
    tightens the circle as the line grows, which is what "a long line is dangerous" actually requires. Crossing is now possible
-   from eight ducklings.
-2. **Scattering is capped at four ducklings** rather than everything behind the crossing point. Losing a line of twenty in one
-   brush ends the session for a six-year-old; losing four teaches the same lesson and she keeps her line.
+   from seven ducklings.
+2. **Scattering is capped at seven ducklings** (three, plus one per five in the line) rather than everything behind the crossing
+   point. Losing a line of twenty in one brush ends the session for a six-year-old; losing a handful teaches the same lesson and
+   she keeps her line.
 3. **Scoring is not `10 × the number already following`.** As written that pays nothing at all for the first duckling of every
    line. It is `10 × place`, with the personal-best rule above bolted on to kill the scatter-farming exploit, which measurably
    paid before it was added.
@@ -307,61 +356,114 @@ Gradients are baked into sprite caches and particles render in two batched passe
 
 ## Owlet Grove
 
-A 60-second flight for roughly ages 4–9. Open `owlet-grove/index.html` — no runtime dependencies, works offline, and it is the
+A 60-second flight for roughly ages 5–10. Open `owlet-grove/index.html` — no runtime dependencies, works offline, and it is the
 one game here built for a phone first.
 
-**Play:** `Space` fly (and start / play again) · `Q` grown-ups menu. On a touch screen, **tap anywhere** to fly. A **home**
-button and a **Menu** button sit in the top-right corner on every device; on a narrow phone they collapse to two round icons.
+**Play:** `Space`, `Enter`, `↑` or a **mouse click** flap (and start / play again) · `Q` or `Esc` grown-ups menu · `H` all games.
+On a touch screen, **tap anywhere** to flap. A **home** button and a **Menu** button sit in the top-right corner on every device;
+on a narrow phone they collapse to two 44px round icons.
 
-Pip the owl drifts right through a forest. Gravity pulls down, a flap lifts, and the round is a pure score attack: **green leaves
-are 1 point, red berries are 2, glowing fireflies are 5**. One round is exactly 60 seconds.
+Pip the owl drifts right through a forest. Gravity pulls down, a flap lifts, and the forest is a line of **glowing hoops** — the
+gap between a hanging bough and a mossy stump. Clearing a hoop fills the chain dots; three dots raise the **multiplier** (×1 to
+×4), and everything caught is multiplied. Through the middle of the hoop is a **Perfect**: 3 points × multiplier instead of 1,
+and two dots instead of one. Leaves are 1, berries 2, fireflies 5. One round is exactly 60 seconds.
 
 ### No failure state, by construction
 
-There are no obstacles at all — nothing to hit, no damage, no lives and no "Game Over". The ceiling and the grass are soft
-bounces with a little puff of sparks, so a child who cannot yet hold a rhythm still flies for the full minute and still scores.
-The only resource is the clock, and leaving the tab or opening the menu pauses it rather than draining it.
+Nothing ends the round and nothing scored is ever taken away. Touching a bough or stump is a soft knock: Pip gets a little dizzy,
+the branch sways, a "Too high" or "Too low" label says which way the timing was off, the multiplier drops back to ×1 — and Pip
+carries straight on through. The ceiling and the grass are soft bounces. Leaving the tab or opening the menu pauses the clock.
 
-### The skill it builds
+### The skill it practises
 
-**Interception under a constant force.** The owl is always falling, so a flap has to be aimed at where Pip *will be* — reading a
-curved path forward in time is the same coincidence–anticipation timing used to catch a ball. On top of that sits a **risk/reward
-choice**: the spawner deliberately offers a firefly (5) off the easy line with three leaves (3) on it, and items arrive faster
-than they can be deliberated over, so the decision has to be quick and then lived with.
+**Timing a flap against a constant fall.** Pip is always falling, so a flap has to land at the right moment, judged against
+where Pip *will be*: too soon bumps the branch above, too late the stump below. The best players learn to flap so the top of
+the hop sits in the middle of the hoop, which is what a Perfect rewards. The end card reports hoops cleared, Perfects, the
+longest run and the top multiplier, plus one honest line of coaching ("Most bumps were low: flap a moment sooner"). On top sits
+a **risk/reward choice**: fireflies sit far off the line or hugging the edge of a hoop, so a grab risks the chain.
 
-### The spawner is the game design
+### Difficulty generates itself
 
-Items are not scattered randomly. A scheduler emits one *cluster* at a time from a small set of hand-authored shapes — a leaf arc
-that follows a natural flapping line, a berry pair, a firefly alone, a two-leaf ramp leading up to a firefly, a stacked
-berry-and-firefly, and an explicit fork with leaves low and a firefly high. The screen takes about 4.5 seconds to cross, clusters
-are separated by 1.4–2.3 seconds of scroll time, on-screen items are capped, and the next cluster starts near where the last one
-ended, so the screen holds about **five or six items at a time** and every one of them is visible long enough to be seen, valued
-and aimed for. A firefly is guaranteed at least every 7.5 seconds. Difficulty ramps only gently: the world speeds up about 12%
-across the minute and the weighting shifts toward fireflies and forks.
+Every clean hoop raises a skill value and every bump lowers it more; a small push from the clock is added on top. That one number
+sets the hoop's clearance (36% → 14% of the playfield height), the spacing (2.6 s → 1.65 s), how far the next hoop may sit from the
+last, and the forest's speed (4.6 s → 3.5 s per screen). A child who bumps a lot stays in wide, slow hoops. One who keeps clearing
+them is pushed until they bump. A hoop's top lip never sits under the HUD or the Home / Menu chips.
 
-Collection is forgiving on purpose — a generous radius plus a light magnet once the child is nearly there.
+**New hoops unlock with skill.** As the skill value passes 0.35, 0.48 and 0.60, three new kinds of hoop join the round, each named
+once on screen the first time it appears: an **updraft** (a soft shaft of warm light with dandelion seeds and chevrons drifting up, where gravity eases, so each flap
+carries higher), a **bobbing hoop** (it drifts up and down; arrows show its travel), and a **double hoop** (two hoops 0.6 s apart, so one
+flap has to set up both). After that, about one hoop in three is a special one, never the same kind twice running.
+
+**×4 is a state.** At the top multiplier the badge turns gold and breathes, Pip glows and leaves a golden trail, and a soft
+pentatonic line joins the music until the next bump.
+
+**Every round looks and ends differently.** Each round picks one of three skies (morning, golden hour, spring pink). The last 12
+seconds are **firefly dusk**: the sky deepens toward violet, the music quickens, and the finale is one of three, named in a banner:
+fireflies scattered off the path, a firefly **swarm** along the easy line from hoop to hoop, or a firefly **lantern** in the middle
+of every hoop.
+
+Between hoops a shuffled bag picks the pattern: leaves along the easy line, a berry off it, a firefly far off it, or a firefly at
+a hoop's lip. Collection is honest, with no magnet: the reach is no bigger than what visibly touches. Score labels pop up just ahead
+of Pip, never on its face, and never on top of each other: a new label takes the nearest free row. Vertical motion is measured against a "physics height" of `min(height, width × 1.3)`, so a tall phone
+asks for the same timing as landscape. The end card ignores presses for its first 1.6 s, until its "fly again" line has faded
+in, so a child tapping through the whistle still sees the score.
+
+### Tested by bots (`?test=1`)
+
+All play randomness is seeded (`?seed=N` replays a round exactly). Open `owlet-grove/index.html?test=1` (add `&n=40` for more
+rounds per bot) and bots fly real rounds through the game's own `update()`. Twenty-four checks cover determinism, the 60-second clock,
+points never dropping, every hoop being reachable (a perfect-timing bot clears ≥ 95%), the balance claims, and the variety: new
+hoops are met, all three dusk finales occur, ×4 is reachable, and the end-card tip names the right kind of hoop. Besides the
+aiming bots there are *reactive* bots that misjudge Pip's fall by 15% or 25% on every flap and plan later, which match real
+thumbs on a phone better. Typical numbers (40 rounds each, landscape):
+
+| Bot | Mean score | Best round | Hoops cleared |
+|---|---|---|---|
+| aims, 30 ms timing error | ~550 | ~840 | 87% |
+| aims, 70 ms timing error | ~385 | ~540 | 80% |
+| aims, 120 ms timing error | ~300 | ~430 | 75% |
+| holds the middle, ignores hoops | ~115 | ~220 | 63% |
+| random mashing | ~55 | ~80 | 28% |
+| best steady beat (tried 0.3–1.0 s; 0.8 s is best) | ~90 | ~150 | 52% |
+| reactive, misjudges the fall by 15% | ~325 | ~485 | 77% |
+| reactive, misjudges the fall by 25% | ~265 | ~400 | 76% |
+
+Aiming beats any steady beat or hold-the-middle by well over 2×, sharper timing earns more Perfects, and the difficulty follows
+skill. Always-chase and never-chase fireflies stay within 20% of each other at every skill.
+
+**Stars** have two paths each. **2★** is 250 points, or 200 with 11 Perfects. **3★** is 350 points, or 200 in a round of at least
+12 hoops with no bumps. The end card says what the next star needs. In the tests, no lazy round (holding the middle, mashing, or any
+steady beat) earns 2★: the best scores 221 and earns at most 10 Perfects. 2★ comes in nearly every child-level aiming round, and in
+about two-thirds of loose reactive rounds. 3★ comes in about three-quarters of child-level aiming rounds and about 40% of the
+15%-reactive rounds.
+
+**The tip** on the end card names the kind of hoop that went worst when one clearly did: at least two bumps, and a bump rate 15
+points above plain hoops. For example: "In updrafts, wait a moment longer" or "On double hoops, flap early for the second". Otherwise it says whether the
+bumps were mostly high or low.
 
 ### Built with
 
 Plain canvas 2D and the Web Audio API — nothing else, no CDN, no build step. Every pixel is generated at load: broadleaf and
-conifer canopies from gradient blob clusters, shrubs, a grass strip with blades and flowers, a hanging top canopy and foreground
-fern fronds, all baked into offscreen tiles and painted as repeating patterns across five parallax layers. Pip is drawn live each
-frame — each wing is a long crescent with an arched leading edge and four feather scallops, keyframed through a raise / snap-down
-/ settle stroke with the far wing a phase behind, plus velocity-driven head tilt, squash-and-stretch, blinking, and pupils that
-track the next collectible.
+conifer canopies from gradient blob clusters, shrubs, a grass strip with blades and flowers, a hanging top canopy, foreground
+fern fronds, and the hoops' boughs and stumps, all baked into offscreen canvases. Pip is drawn live each frame — each wing is a
+long crescent with four feather scallops, keyframed through a raise / snap-down / settle stroke with the far wing a phase behind,
+plus velocity-driven tilt, squash-and-stretch, blinking, and pupils that track the next hoop or pickup.
 
-Layout is resolution-independent: the world is re-derived from the viewport aspect on every resize, band sizes are referenced to
-`min(height, width × 1.15)` so a tall phone does not get a wall of over-zoomed trees, and the HUD scales up in portrait.
+Art is baked at the real device-pixels-per-unit (a 3× phone gets a 3× backing store; a 1920-wide desktop gets ~1.7×), and every
+static layer is blitted unscaled at whole-pixel positions: the sky, sun, rays, haze and vignette are one image, and each parallax
+band is copied tile by tile. That holds a 16.7 ms frame at 3× in headless Chrome phone emulation. If a device still cannot keep
+up, a watchdog steps the resolution down (3× → 2× → 1.5× → 1×) after a sustained slump during play, ignoring
+the first two seconds of a round, and steps back up when frames recover; the end card is always drawn at full resolution.
 
-Audio is a major-pentatonic collect scale whose pitch climbs with a streak, an FM bell for the firefly, filtered-noise wingbeats,
-a convolution reverb built from generated noise and a very quiet pad-and-pluck bed. Nothing is sharp or loud, and the grown-ups
-menu has a sound toggle.
+Audio is a major-pentatonic scale whose pitch climbs with the run of clean hoops, a ×4 melody layer, an FM bell for the firefly, a soft wooden knock
+for a bump, filtered-noise wingbeats, a convolution reverb built from generated noise and a very quiet pad-and-pluck bed. Nothing
+is sharp or loud, and the grown-ups menu has a sound toggle. `prefers-reduced-motion` calms the sway, pulses and particles.
 
-The round clock runs on real elapsed time so "60 seconds" means 60 seconds on any machine, while physics runs on a clamped
+The round clock runs on real elapsed time, so "60 seconds" means 60 seconds on any machine, while physics runs on a clamped
 timestep. The frame is wrapped so a draw exception unwinds the canvas state and keeps running — a child should never reach a
 frozen screen.
 
-`window.__OWL` exposes the game state for debugging.
+`window.__OWL` exposes the game state and `window.__OWL_SIM` the bots, for debugging.
 
 ---
 
@@ -434,33 +536,50 @@ The render loop wraps update and draw so a stray exception unwinds the canvas st
 
 A map-reading game for roughly ages 7–10. Open `foxglove-trail/index.html` — no runtime dependencies, works offline.
 
-**Play:** `←` `↑` `↓` `→` run · `Space` sniff (and start/continue) · `Q` grown-ups menu · `H` back to all games. Those are the only keys — no mouse.
+**Play:** `←` `↑` `↓` `→` run · `Space` sniff (and start/continue; `Enter` also continues) · `Q` grown-ups menu (`Esc` closes it) · `H` back to all games (twice during a night) · `M` sound on/off. **Mouse:** hold the button and the fox runs towards the pointer, click the fox to sniff, click to carry on; the *Grown-ups* and *All games* buttons are shown on every device (*All games* asks for a second tap during a night, so a stray thumb never ends one). The grown-ups menu has a sound switch, remembered in this browser. **Touch:** hold anywhere to run, tap the fox to sniff.
 
-A fox has to get home to the den before the evening fog closes in. You can only see a few paces of wood — but a paper map in the corner shows the **whole** forest, with the den marked by a dotted ring. **The map never rotates** — up on the paper is up the screen — so the work is reading the trail system, not un-turning the page. A round is three short nights and takes under two minutes.
+A fox has to get home to the den before the evening fog closes in. You can only see a few paces of wood — but a paper map shows the **whole** forest, with the den marked by a dotted ring and a gold star. **The map never rotates** — up on the paper is up the screen — so the work is reading the trail system, not un-turning the page. A round is three short nights and takes about two minutes.
 
-### The map is never covered
+### Trails, brambles and fallen trees
 
-Reaching a landmark raises a message — "The standing stone", *find it on your map*. That message used to be pinned to the top
-centre of the screen, which is fine on a desktop and wrong on a phone, where the paper disc is drawn much larger in proportion
-and lives in that same top strip: the note landed squarely on the map it was telling the child to look at.
+The trails are the quick way home: between them the fox wades through brambles at **22%** of her trail speed (slower still in the tangle round a fallen tree), with a rustle, thorns round her legs and a one-time note — *Brambles slow you down*. So cutting straight through the wood does not pay; reading the map does. A fox wedged between trees is steered sideways, then switches side, next squeezes between the trees (never over a fallen tree), and if eight seconds of pushing still gets her nowhere she scrambles over whatever is in the way, so she can never get stuck. Pushing into a fallen tree leads her round its nearer end.
 
-The message now knows where the paper is. Both read the same `mapPlacement()`, and the note is tested against the disc as a
-circle rather than a box, so it is not pushed aside at the corners for nothing. Three positions are tried in order — centred at
-the top as designed, then under the disc, then beside it — because on a short screen in landscape the disc is tall enough to
-rule the first two out. A long landmark name is scaled down to fit a narrow screen rather than run off the edge.
+Each night adds one thing to read, and the run builds to a peak. Night one is just the trails. On **night two** a storm has felled a tree across the best way home, inked on the map as a log with a red ✕. **Night three** is the biggest wood, with two fallen trees and thick fog (below). A good route takes about 16 / 20 / 22 s, and 22 / 34 / 45 s with every foxglove the fog allows.
+
+**Woods are chosen to make the map matter.** For every pairing of a den on the rim with a start the right distance away, fallen trees are laid across the best way home (each the one that hurts most), and a player who never looks at the map — at every junction take the trail that points most nearly at home, learn of a fallen tree only by walking up to it — is walked through it. The wood kept is the one where that costs most (a dead end that points at the den, a fallen tree on the obvious line), within limits: the trail route stays no more than ~1.65× the straight-line distance, and the trap is never so cruel that following it is hopeless. As the skill estimate rises the traps get sharper, never kinder: that player's efficiency on the map falls from about 65% at skill 0.15 to 48% at 0.9.
+
+### Foxgloves: a choice, not a penalty
+
+A night's stars measure how quick the route was against **the best way home through the foxgloves actually picked** (every visiting order is tried), with bramble paces weighted by how slow they are and standing still costing nothing — the fog clock also holds while the fox stands still (nothing pressed, and she has stopped), so stopping to read the map is free. So a well-routed detour for a foxglove costs no stars. **3★ ≥ 88 %, 2★ ≥ 68 %**, and ≥ 95 % is called *the best way home*. A *perfect night* is the best way and every foxglove.
+
+The fog is the trade-off. On nights one and two it allows every foxglove only along a well-read route (`allPar / (0.86 × speed) + 3 s`); on **night three** it allows **all but one** (`best route through all-but-one / (0.85 × speed)`), and a wood is grown again (up to ten tries) unless a perfect route through every foxglove misses it by at least 4.5 s — so on the last night, choosing which foxglove to leave is part of the plan. At 30 % left a toast warns *The fog is closing in!*, and on night three the circle of sight closes in further. If the fog closes in, the owl leads the fox home and that night tops out at two stars. The card then blames what cost the time: a wrong turn first (by junction name), then brambles, and the foxgloves only when every one was taken on the last night.
+
+### After each night
+
+The card shows the map again with the fox's own trail (orange) and the best way (green dots). The clearings the fox passed through are recorded during the night and laid against the best way: the junction where they first parted is ringed in red, a green arrow points down the trail the best way took, and the sentence names it — *"At the Berry Bush, the best way went up. See the green arrow."* Otherwise the sentence says what happened (the best way, the brambles, the fog). The end card has a column per night and remembers the best round in this browser.
+
+### Checked by bots (`?test=1`)
+
+Open `foxglove-trail/index.html?test=1` to run the self-tests: bots drive the real `update()` (collisions, brambles, fog) through generated woods without drawing, and 30 assertions print as PASS/FAIL (the page title carries the verdict). At skill 0.5 over 30 nights: the **best way** scores 90/90 stars; **heading for home at every junction** about 56/90 (efficiency ~76%); **straight at the den** about 33/90 (~52%), and the fog catches it ~18 times. A route through **every foxglove** keeps 3★ on nights one and two, but on night three the fog catches it in 9 of 10 woods, while **leaving the right one** gets home every time with 3★ — even for a sloppy bot that stops 1.6 s at every junction and steers with a wobble (0 of 12 caught at skill 0.2 and at 0.85). A wandering bot and the straight-line bot always get home. The tests also check grading (83% is 2★, not "the best way"), that the junction finder is exact, that the night-2 brief only promises a fallen tree when there is one, that map symbols sit clear of every trail at phone size, and that a higher skill estimate never makes the wood kinder to map-ignoring play.
+
+### The map
+
+The map is a sheet of paper cut to the shape of the wood, so the trails fill it edge to edge. On an upright phone it spans the top of the screen (about 367 px wide on a 393 px phone), with the HUD row just under it and the fox centred in the rest; held sideways it runs down the right; on a desktop it sits top right. Landmark and foxglove symbols are placed **beside** their clearing — around each one, the spot with most room from every inked trail and every other symbol wins, leaning to the side the landmark is really on — so nothing sits on a trail line. The den is a burrow in a dotted ring with a **gold star**; a fallen tree is a log with a **red ✕**. The compass rose takes the emptiest corner. The paper is baked at the exact size and density it is shown at.
+
+Reaching a landmark raises a message — "Standing Stone", *find it on your map*. It reads the same `mapPlacement()` and is never drawn over the paper: centred near the top, else under the paper, else beside it.
 
 ### The skill it builds
 
 The mechanic *is* the exercise: **allocentric → egocentric translation**, the real skill behind map reading and orienteering. You hold a bird's-eye model of the wood in mind while moving through it at ground level, and turn "the den is up-left on the paper" into "so I run up-left from here".
 
 - **Route choice under branching** — difficulty is carried entirely by the trail system: a wider wood, more loop edges, more real junctions and a longer target path. Getting better makes the forest more tangled, never harder to orient.
-- **Landmark-based wayfinding** — a fallen log, standing stone, berry bush, mushroom ring and pond are drawn *both* in the wood and on the map, each with a distinct silhouette. Every junction carries one, and walking near a landmark rings it on the paper so the two pictures link up.
+- **Landmark-based wayfinding** — a mossy log, standing stone, berry bush, mushroom ring and pond are drawn *both* in the wood and on the map, each with a distinct silhouette. Every junction carries one, and walking near a landmark rings it on the paper so the two pictures link up.
 - **Route planning and self-location** — sniffing pulses your position onto the map but recharges slowly, so a child learns to keep a running sense of where they are instead of checking constantly.
 - **Spatial working memory** — the map is studied on the briefing screen and stays small during play.
 
 ### How it adapts
 
-The game scores how *directly* each night was walked (shortest path ÷ distance actually covered) and keeps a rolling skill estimate in `localStorage`. Every scaffold is tied to it and is removed one at a time:
+The game scores how *quickly* each night was routed (best route through the picked foxgloves ÷ the effort actually walked, brambles weighted) and keeps a rolling skill estimate in `localStorage`. Every scaffold is tied to it and is removed one at a time:
 
 | Scaffold | Beginner | Confident |
 | --- | --- | --- |
@@ -468,23 +587,26 @@ The game scores how *directly* each night was walked (shortest path ÷ distance 
 | Sniff recharge | 3.8 s | 7.2 s |
 | Breadcrumb trail on the paper | on | off |
 | "Screen-up" marker on the map rim | on | faded out |
-| Wood size | 5×3 grid | up to 7×4 grid |
+| Wood size | 5×4 → 6×4 → 7×5 by night | one column wider |
 | Loop edges (extra junctions) | ×0.77 | ×1.96 |
+| How hard the chosen woods trap map-ignoring play | gentler | sharper |
 | Foxgloves to collect | 2–3 | 3–4 |
 
 The grown-ups menu shows the live readout of all of it.
 
 ### No failure state
 
-If the fog closes in completely, an owl starts calling from the den — **stereo-panned, so you can hear which side it is on** — a warm glow appears at the screen edge pointing home, and the moon slowly comes out so the circle of sight *widens* the longer a child takes. The night always finishes. The results card says how straight the trail was read, never how badly.
+If the fog closes in completely, an owl starts calling from the den — **stereo-panned, so you can hear which side it is on** — a warm glow appears at the screen edge pointing home, and the moon slowly comes out so the circle of sight *widens* the longer a child takes. The night always finishes, with at most two stars. The results card says how quick the route was and shows the better way on the map, never how badly.
 
 ### Built with
 
-Plain canvas 2D and the Web Audio API. Every tree, fern, landmark, foxglove and the den are procedurally drawn once into offscreen canvases at load, then trimmed to their alpha bounds and blitted. Woods are generated with a jittered grid, a Kruskal minimum spanning tree plus extra loop edges, and Dijkstra to choose a start node at the target path length — so the wood is always connected and the den is always reachable. The map is a separate ink-on-aged-paper rendering scaled to the trail's bounding box.
+Plain canvas 2D and the Web Audio API. Every tree, fern, landmark, foxglove and the den are procedurally drawn once into offscreen canvases at load, then trimmed to their alpha bounds and blitted. Woods are generated with a jittered grid, a Kruskal minimum spanning tree plus extra loop edges, and Dijkstra to choose a start node at the target path length — so the wood is always connected and the den is always reachable. The map is a separate ink-on-aged-paper rendering cut to the trail's bounding box.
 
 Audio is a brown-noise wind bed, FM-free sine voices through a generated-impulse convolution reverb, a pentatonic pad whose density tracks the fog, and a vibrato owl hoot panned toward the den.
 
-The renderer only draws what the circle of sight can reach: the ground blit, sprite culling and the fog itself are all clipped to a quantised box around the fox, and the fog disc is cached until its radius changes. That took the frame from 216 ms to 27 ms in software-rendered headless Chromium. The fox is always drawn last and anything that would cover her fades out, so she can never be lost behind a canopy.
+The renderer only draws what the circle of sight can reach: the ground blit, sprite culling and the fog itself are all clipped to a quantised box around the fox, and the fog disc is cached until its radius changes. That took the frame from 216 ms to 27 ms in software-rendered headless Chromium.
+
+Sharpness and speed on high-density phones use four stacked canvases. The wood, fog and glows are capped at 2× (a soft painted texture and a gradient) and redrawn each frame of play. The fox has her own small canvas at full density (up to 3×), held at her spot on the glass. The map has its own full-density canvas, repainted about ten times a second, or every frame while a sniff or landmark ring is animating. The top canvas (titles, cards, toasts) is full density and during play is only touched while a toast is up. Sprites are baked at the density they are shown at. Behind titles and cards the wood is painted once and left. Measured in headless Chromium (render + flush, median / p90): 393×852 @3× ≈ 15 / 18 ms, 430×932 @3× ≈ 10 / 15 ms, 852×393 @3× ≈ 9 / 11 ms, 1920×1080 ≈ 13 / 15 ms, 1280×800 ≈ 6 / 7 ms; requestAnimationFrame median 16.7 ms on all of them. On a big screen the canvas chrome and the HTML HUD scale up together (×1.35 at 1920×1080). The fox is always drawn last and anything that would cover her fades out, so she can never be lost behind a canopy.
 
 `window.__FG` exposes the game state for debugging.
 

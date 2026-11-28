@@ -98,18 +98,26 @@
   #scoreGauge span{color:rgba(255,246,228,.6);}
   body.lowtime #timeGauge b{color:#ffd873;}
   body.hasline #lineGauge b{color:#ffe08a;}
+  /* A soft pool of shade under the numbers, so they read over bright water
+     and a duckling passing beneath does not fight them. */
+  #hud::before{
+    content:"";position:absolute;z-index:-1;left:-40px;top:-40px;right:-34px;bottom:-26px;
+    background:radial-gradient(closest-side,rgba(8,38,44,.42),rgba(8,38,44,0));
+    border-radius:50%;
+  }
 
-  /* ---------- the one always-visible hint ---------- */
+  /* ---------- the opening hint: says it once, then gets out of the way ---------- */
   #hint{
     position:fixed;z-index:5;pointer-events:none;
     left:50%;transform:translateX(-50%);
     bottom:calc(env(safe-area-inset-bottom,0px) + 14px);
     font-family:var(--caps);font-weight:900;font-size:11px;letter-spacing:.13em;
     text-transform:uppercase;color:rgba(255,246,228,.78);
-    text-shadow:0 2px 0 rgba(8,38,44,.4);
-    opacity:0;transition:opacity .5s ease;
+    text-shadow:0 2px 0 rgba(8,38,44,.4);white-space:nowrap;
+    opacity:0;transition:opacity .8s ease;
   }
   body.playing #hint{opacity:1;}
+  body.playing.hintgone #hint{opacity:0;}
 
   /* ---------- title and end cards ---------- */
   .card{
@@ -168,6 +176,23 @@
     margin-top:9px;font-family:var(--caps);font-weight:900;font-size:11px;
     letter-spacing:.13em;text-transform:uppercase;color:rgba(255,246,228,.66);
   }
+  /* Her whole round, drawn back as a little map: where she swam, where each
+     duckling joined, and where the line broke. The lesson is in the picture. */
+  #endMap{
+    display:block;margin:14px auto 0;height:clamp(104px,19vh,190px);width:auto;
+    border-radius:14px;box-shadow:0 0 0 2px rgba(255,246,228,.5),0 10px 26px rgba(4,22,28,.38);
+  }
+  #end .mapkey{
+    margin-top:7px;font-family:var(--caps);font-weight:900;font-size:10.5px;letter-spacing:.12em;
+    text-transform:uppercase;color:rgba(255,246,228,.8);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;justify-content:center;
+  }
+  #end .mapkey i{display:inline-block;width:.95em;height:.95em;border-radius:50%;margin:0 6px 0 0;vertical-align:-1px;}
+  #end .mapkey .kg{background:#ffd45c;box-shadow:0 0 0 1.5px rgba(8,38,44,.5);}
+  #end .mapkey .ks{border:2.5px solid #ff7a6b;width:1.1em;height:1.1em;}
+  #end .mapkey .ka{background:#bff3ff;border-radius:2px;transform:rotate(45deg) scale(.86);box-shadow:0 0 0 1.5px rgba(8,38,44,.5);}
+  #end .mapkey span{white-space:nowrap;}
+  #end .cue{transition:opacity .35s ease;}
+  #end .cue.wait{opacity:0;}
   /* The cards sit high so the pond — and the duck already paddling in it —
      stays visible underneath. A title screen that covers the game is a poster,
      not an invitation. */
@@ -177,7 +202,7 @@
   }
   #end{
     justify-content:flex-start;padding-top:clamp(26px,6vh,80px);
-    background:linear-gradient(180deg,rgba(9,42,50,.68) 0%,rgba(9,42,50,.62) 46%,rgba(9,42,50,.22) 78%,rgba(9,42,50,.06) 100%);
+    background:linear-gradient(180deg,rgba(9,42,50,.78) 0%,rgba(9,42,50,.74) 62%,rgba(9,42,50,.36) 86%,rgba(9,42,50,.10) 100%);
   }
   @media (orientation:landscape) and (max-height:520px){
     #title{justify-content:center;padding-top:26px;}
@@ -185,6 +210,8 @@
     #end .huge{font-size:clamp(52px,13vh,92px);}
     #endLine{height:32px;}
     .card h1{font-size:clamp(30px,7vh,52px);}
+    #mapBox{position:absolute;left:calc(env(safe-area-inset-left,0px) + 22px);top:50%;transform:translateY(-50%);}
+    #endMap{height:min(58vh,230px);margin:0;}
   }
 
   @media (prefers-reduced-motion:reduce){ .card .cue{animation:none;} }
@@ -238,6 +265,28 @@
   .btn:focus-visible{outline:3px solid #ffbe3d;outline-offset:2px;}
   .tiny{font-size:12.5px;color:#5d7c84;margin-top:12px;line-height:1.45;}
 
+  /* Full HD and up: the pond grows, so the type and buttons grow with it. */
+  @media (min-width:1200px) and (min-height:760px){
+    #hud{gap:22px;top:calc(env(safe-area-inset-top,0px) + 20px);left:calc(env(safe-area-inset-left,0px) + 26px);}
+    .gauge b{font-size:34px;}
+    .gauge span{font-size:13px;}
+    #lineGauge b{font-size:68px;}
+    #scoreGauge b{font-size:30px;}
+    #hint{font-size:15px;bottom:22px;}
+    #chrome{top:18px;right:18px;gap:12px;}
+    .chip{font-size:18px;padding:12px 18px 12px 15px;min-height:54px;}
+    .chip svg{width:22px;height:22px;}
+    .card h1{font-size:112px;}
+    .card .lede{font-size:30px;}
+    .card .cue{font-size:19px;padding:19px 34px;margin-top:34px;}
+    .card .best{font-size:16px;}
+    #endLine{height:66px;}
+    #end .huge{font-size:184px;}
+    #end .label,#end .tally,#end .mapkey{font-size:17px;}
+    #end .teach{font-size:29px;}
+    #endMap{height:clamp(170px,27vh,300px);}
+  }
+
   /* ---------- the ?test=1 harness ---------- */
   #testout{
     position:fixed;inset:0;z-index:60;overflow:auto;background:#0d2b33;color:#dff3ee;
@@ -282,7 +331,7 @@
 
 <div class="card" id="title">
   <h1>Ducks in a Row</h1>
-  <p class="lede">Steer the mother duck. The ducklings follow her.</p>
+  <p class="lede">Steer the mother duck. Gather a long line &mdash; but never swim through it.</p>
   <div class="cue" id="titleCue">Hold anywhere to start</div>
   <p class="best" id="titleBest"></p>
 </div>
@@ -291,6 +340,10 @@
   <svg id="endLine" viewBox="0 0 240 44" aria-hidden="true"></svg>
   <div class="huge" id="endBig">0</div>
   <div class="label" id="endLabel">Longest line</div>
+  <div id="mapBox">
+    <canvas id="endMap" width="10" height="10" aria-hidden="true"></canvas>
+    <p class="mapkey" id="endKey"><i class="kg"></i>gathered <i class="ks"></i>line broke</p>
+  </div>
   <p class="teach" id="endTeach"></p>
   <p class="tally" id="endTally"></p>
   <div class="cue" id="endCue">Hold anywhere to play again</div>
@@ -316,9 +369,12 @@
 
     <p>A mother duck paddles across a pond at the end of the day, gathering her ducklings into a line
     behind her. Every duckling she collects is worth more than the last. The catch is that a long line
-    is heavy: she swims a little slower and turns a lot wider, and her own line is the one thing on the
-    pond she cannot swim through. Brush it and the ducklings behind that point scatter &mdash; they are
-    not lost, they are back on the water, waiting to be gathered again.</p>
+    is heavy: she swims slower, and her own line is the one thing on the pond she cannot swim through.
+    By about seven ducklings the line is long enough for a tight turn to bring her round into it.
+    Brush it and a few ducklings behind that point scatter &mdash; more from a long line than a short
+    one &mdash; and they paddle off to the reeds unless she gathers them again quickly. When she is
+    about to swim into her line, the ducklings there look up and flap, so the child always sees it
+    coming.</p>
 
     <div class="cols">
       <div>
@@ -328,7 +384,7 @@
             She never stops swimming, so there is nothing to press to go.</li>
           <li><span class="kbd">&#9664;</span><span class="kbd">&#9654;</span> or
             <span class="kbd">A</span><span class="kbd">D</span> held down turn her, on a keyboard.</li>
-          <li><span class="kbd">Space</span> start, and play again</li>
+          <li><span class="kbd">Space</span> start, and play again &mdash; or just start steering</li>
           <li><span class="kbd">Q</span> open and close this menu</li>
           <li><span class="kbd">H</span> back to all games</li>
         </ul>
@@ -341,11 +397,16 @@
         <h2>What your child is practising</h2>
         <ul>
           <li><b>Planning a route.</b> The best duckling is usually not the nearest one &mdash; it is the
-            one that leaves her pointing at open water afterwards.</li>
+            one she can reach without cutting across her own line. Some turn up just across the line on
+            purpose: the quick way there scatters it, the good way waits for the tail to pass.</li>
           <li><b>Resisting the nearest reward.</b> Grabbing whatever is closest scatters the line sooner
             or later, and a child works that out by doing it, not by being told.</li>
-          <li><b>Judging space and turning circles.</b> How wide she swings depends on how many are
-            following, so the same gap is easy early in a line and impossible late.</li>
+          <li><b>Judging space and turning circles.</b> Her turning circle stays about the same while the
+            line behind her grows, so a turn that was safe with four ducklings loops into the line at ten.</li>
+          <li><b>Looking back at their own route.</b> The end card draws the whole round as a little map,
+            with a ring wherever the line broke and a diamond for each duckling that was waiting across the
+            line, and says in one sentence how most of the breaks happened &mdash; turning right round,
+            cutting across, or at the edge &mdash; with last round's count beside this one's.</li>
         </ul>
         <p class="tiny">This is a game, not educational software. It does not test your child, it does not
         adapt to them, and it tracks nothing. The one thing it remembers is the longest line made on this
@@ -355,8 +416,8 @@
 
     <h2>No way to lose</h2>
     <p>There is no game over, no lives and no failure sound. Scattering the line costs the multiplier and
-    the time it takes to gather them again, and nothing else &mdash; the score already earned stays put.
-    The reeds at the pond edge turn her gently back in rather than stopping her.</p>
+    the ducklings that paddle off before she gathers them again, and nothing else &mdash; the score already
+    earned stays put. The reeds at the pond edge turn her gently back in rather than stopping her.</p>
 
     <div class="rule"></div>
     <div class="footrow">
@@ -415,27 +476,38 @@ const K = {
      never scattered once, so the rule the whole game rests on was inert.
      Taking her speed rather than her agility tightens the circle as the line
      grows, which is what "a long line is dangerous" actually requires, and
-     reads as heavier besides. Crossing now becomes possible at nine. Both
-     deviations are recorded in the README. */
-  TURN_MAX:     250 * Math.PI / 180,   // radians/s at zero ducklings
-  TURN_MIN:     195 * Math.PI / 180,   // radians/s at ten or more
+     reads as heavier besides. A later pass found crossing only became
+     possible at eight or nine, so the first twenty seconds held no decision
+     at all: she is now nimbler and the line a little longer per duckling, so
+     a full circle catches her own tail from about seven. Both deviations are
+     recorded in the README. */
+  TURN_MAX:     270 * Math.PI / 180,   // radians/s at zero ducklings
+  TURN_MIN:     205 * Math.PI / 180,   // radians/s at ten or more
   TURN_FULL_AT: 10,
-  SPACING:      34,           // arc-length between ducklings at full speed
+  SPACING:      42,           // arc-length between ducklings at full speed
   SPACING_MIN:  0.78,         // they bunch to this fraction when she is slowest
   LAG:          5,            // the last one trails, then hurries to catch up
   GATHER_R:     36,           // FORGIVENESS: larger than the duckling
-  SELF_R:       14,           // FORGIVENESS: smaller than the line
+  SELF_R:       17,           // FORGIVENESS: smaller than the line
   SELF_SKIP:    3,            // the three nearest ducklings never startle
+  CLOSE:        2.6,          // within this many SELF_Rs of the line is a close shave
   GRACE:        1.4,          // no scatter for this long after a scatter
-  SCATTER:      0.6,          // how long they tumble outwards, uncollectable
-  SCATTER_MAX:  4,            // at most this many pop out; the rest close ranks
-  SCATTER_PUSH: 54,           // how hard they tumble
+  SCATTER:      0.9,          // how long they tumble outwards, uncollectable
+  SCATTER_MIN:  3,            // a brush always knocks at least this many loose...
+  SCATTER_PER:  5,            // ...one more for every five in the line...
+  SCATTER_MAX:  7,            // ...and never more than this; the rest close ranks
+  SCATTER_PUSH: 300,          // how hard they tumble (about 100 units, with the drag)
+  SCATTER_DRAG: 3.2,          // per second: they flap off fast, then settle
+  SCATTER_LIFE: 3.5,          // startled ducklings wait this long before paddling off
+  ACROSS:       0.7,          // chance a new duckling lands just across her own line
+  ACROSS_FROM:  5,            // ...once the line is at least this long
+  TRIO_GAP:     50,           // spacing within a row of three
   MAX_FREE:     5,            // free-swimming ducklings on the pond at once
   SPAWN_APART:  168,          // blue-noise target spacing between free ducklings
   SPAWN_FLOOR:  100,          // ...and the hard floor if the pond is crowded
   LINE_CLEAR:   40,           // never spawn this close to the line
   DUCK_CLEAR:   150,          // never spawn this close to her
-  LIFE:         8.5,          // a free duckling paddles off to the reeds after this
+  LIFE:         7,            // a free duckling paddles off to the reeds after this
   WARN:         2.4,          // ...and peeps and bobs this long beforehand
   EDGE:         120,          // reeds start easing her round this far in
   EDGE_TURN:    1.5,
@@ -504,16 +576,28 @@ function nearestLineIndex(S, x, y, fromIndex){
 function speedFactor(n){ return Math.max(K.SPEED_FLOOR, 1 - K.SPEED_FALL * n); }
 function duckSpeed(n){ return K.SPEED * speedFactor(n); }
 function duckTurn(n){ return lerp(K.TURN_MAX, K.TURN_MIN, Math.min(1, n / K.TURN_FULL_AT)); }
+/* The shortest line that a full circle can bring round into its own tail —
+   the moment the line becomes something to plan around. */
+let crossMemo = 0;
+function crossFrom(){
+  if (crossMemo) return crossMemo;
+  for (let n = 1; n <= 60; n++){
+    const u = (speedFactor(n) - K.SPEED_FLOOR) / (1 - K.SPEED_FLOOR);
+    const sp = K.SPACING * (K.SPACING_MIN + (1 - K.SPACING_MIN) * u);
+    if (n * sp >= TAU * duckSpeed(n) / duckTurn(n)){ crossMemo = n; break; }
+  }
+  return crossMemo || 60;
+}
 
 /* ---- run shape: calm, escalation, the lily-pad lull, the sunset gathering ---- */
 function targetFree(t){
-  if (t < 20) return 3;
-  if (t < 55) return 3 + 1.6 * ((t - 20) / 35);
+  if (t < 20) return 4;
+  if (t < 55) return 4 + 1 * ((t - 20) / 35);
   if (t < 65) return 2;                       // the lull is meant to feel empty
   return 5;
 }
 function spawnGap(t){
-  if (t < 20) return 2.4;
+  if (t < 20) return 1.8;
   if (t < 55) return lerp(2.0, 1.2, (t - 20) / 35);
   if (t < 65) return 3.6;
   return 0.9;
@@ -601,13 +685,28 @@ function createSim(seed, opts){
     graceUntil: -1, turnSmooth: 0, turnNow: 0,
     nextId: 1, events: [],
     bag: [], spawnCd: 1.0, reachCd: 0.5,
-    currentA: rnd() * TAU, spawns: 0, forced: 0,
-    edgeTime: 0, nearMissTest: 0
+    currentA: rnd() * TAU, spawns: 0, forced: 0, across: 0,
+    edgeTime: 0, nearMissTest: 0,
+    /* What the end card reads back to the child: her route, where each
+       duckling joined and where the line broke, and how often she came
+       close to her own line and held it together. */
+    marks: [], route: [], routeCd: 0,
+    closeCalls: 0, nearArmed: true, approach: -1,
+    spin: 0, headCd: 0, headI: 0, headHist: new Float64Array(16),
+    trioAt: [], trios: 0, trioDone: 0, trioGot: {}
   };
   pathPush(S.path, S.duck.x, S.duck.y);
-  // a couple of ducklings are already on the water when she arrives
-  for (let i = 0; i < 3; i++) trySpawn(S);
-  S.spawnCd = 1.4;
+  // a little flock is already on the water when she arrives, so the line
+  // is long enough to matter within the first few seconds
+  for (let i = 0; i < 4; i++) trySpawn(S);
+  S.spawnCd = 1.0;
+  /* Two or three times a round — when, and which, differs every run — a
+     little row of three turns up together. Sweep the row end-on and all
+     three join in one pass; arrive side-on and she has to turn back for the
+     rest. Which end to come in from is a route to plan. */
+  const slots = [14 + rnd() * 12, 32 + rnd() * 16, 67 + rnd() * 12];
+  const skip = rnd() < 0.5 ? Math.floor(rnd() * 3) : -1;
+  for (let i = 0; i < slots.length; i++) if (i !== skip) S.trioAt.push(slots[i]);
   return S;
 }
 
@@ -703,6 +802,7 @@ function pushDuckling(S, x, y, fromScatter, bestPos){
 }
 function trySpawn(S){
   if (S.free.length >= K.MAX_FREE) return false;
+  if (S.line.length >= K.ACROSS_FROM && S.rnd() < K.ACROSS && spawnAcross(S)) return true;
   const r = nextRegion(S);
   const cx = r % 3, cy = (r / 3) | 0;
   let best = null, bestQ = -1;
@@ -719,6 +819,118 @@ function trySpawn(S){
   if (!best || bestQ < K.SPAWN_FLOOR) return false;
   pushDuckling(S, best.x, best.y);
   return true;
+}
+
+function segsCross(ax, ay, bx, by, cx, cy, dx, dy){
+  const d1 = (dx - cx) * (ay - cy) - (dy - cy) * (ax - cx);
+  const d2 = (dx - cx) * (by - cy) - (dy - cy) * (bx - cx);
+  const d3 = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+  const d4 = (bx - ax) * (dy - ay) - (by - ay) * (dx - ax);
+  return ((d1 > 0) !== (d2 > 0)) && ((d3 > 0) !== (d4 > 0));
+}
+/* Does the straight swim from her to (x, y) cut through the part of her line
+   that can startle? */
+function straightCrossesLine(S, x, y){
+  for (let i = K.SELF_SKIP; i < S.line.length; i++){
+    const a = S.linePos[i - 1], b = S.linePos[i];
+    if (a && b && segsCross(S.duck.x, S.duck.y, x, y, a.x, a.y, b.x, b.y)) return true;
+  }
+  return false;
+}
+/* The route-planning question, asked on purpose. Once the line is long
+   enough to get in its own way, some ducklings turn up just across it,
+   behind her. The quick way there is straight through her own line; the
+   good way is to keep going until the tail has swum past, or to swing round
+   the end of it. Nothing says so. A child who cuts across learns it from the
+   scatter; a child who waits gets the duckling and keeps the line. */
+/* A row of three, TRIO_GAP apart: clear of her, of the line and of every
+   other duckling, and reachable — but deliberately closer to each other
+   than the blue-noise spacing, because the row is the point. */
+function spawnTrio(S){
+  for (let k = 0; k < 24; k++){
+    const cx = 140 + S.rnd() * (S.w - 280), cy = 140 + S.rnd() * (S.h - 280);
+    const a = S.rnd() * TAU, ux = Math.cos(a) * K.TRIO_GAP, uy = Math.sin(a) * K.TRIO_GAP;
+    let ok = true;
+    for (let j = -1; j <= 1 && ok; j++){
+      const x = cx + ux * j, y = cy + uy * j;
+      if (!hardClear(S, x, y) || softClear(S, x, y) < K.SPAWN_FLOOR) ok = false;
+    }
+    if (!ok) continue;
+    const id = ++S.trios;
+    for (let j = -1; j <= 1; j++){
+      const f = pushDuckling(S, cx + ux * j, cy + uy * j);
+      f.trio = id; f.orbit = 2; f.phase = a; f.spin = 0.4;
+    }
+    return true;
+  }
+  return false;
+}
+
+/* Why did the line break? Read back from where she was and what she was
+   doing, so the end card can say something true about this run rather than
+   the same sentence every time. In order of what the child can act on:
+     edge   — the reeds were turning her;
+     back   — she had turned right round, more than 120 degrees, in a second;
+     across — not turning hard, but swimming straight for a duckling on the
+              far side of her own line;
+     tail   — she cut through an older part of the line on a gentler curve. */
+function breakCause(S){
+  const d = S.duck;
+  const m = K.EDGE * 0.85;
+  if (d.x < m || d.y < m || d.x > S.w - m || d.y > S.h - m) return 'edge';
+  const n = S.headHist.length, back = S.headHist[(S.headI - 11 + n * 2) % n];
+  if (Math.abs(S.spin - back) > 2.1) return 'back';
+  /* Only the duckling the child was actually going for counts: the one
+     nearest the finger or mouse while steering by pointer, or the nearest
+     one dead ahead while steering by keys. A duckling that merely happened
+     to be ahead of her while she was turning away says nothing about why
+     the line broke. */
+  let f = null, best = Infinity;
+  for (let i = 0; i < S.free.length; i++){
+    const g = S.free[i];
+    if (g.scatter > 0) continue;
+    let s;
+    if (S.input.mode === 'point'){
+      s = Math.hypot(g.x - S.input.x, g.y - S.input.y);
+      if (s > 90) continue;
+    } else {
+      const dist = Math.hypot(g.x - d.x, g.y - d.y);
+      const off = Math.abs(angDiff(Math.atan2(g.y - d.y, g.x - d.x), d.a));
+      if (dist > 260 || off > 0.45) continue;
+      s = dist;
+    }
+    if (s < best){ best = s; f = g; }
+  }
+  if (!f || Math.hypot(f.x - d.x, f.y - d.y) > 260 ||
+      Math.abs(angDiff(Math.atan2(f.y - d.y, f.x - d.x), d.a)) > 0.9) return 'tail';
+  /* where she was a moment ago, before she reached the line */
+  const was = pathAt(S.path, duckSpeed(S.line.length) * 0.45, { x: 0, y: 0, a: 0 });
+  for (let j = K.SELF_SKIP; j < S.line.length; j++){
+    const a = S.linePos[j - 1], b = S.linePos[j];
+    if (a && b && segsCross(was.x, was.y, f.x, f.y, a.x, a.y, b.x, b.y)) return 'across';
+  }
+  return 'tail';
+}
+
+function spawnAcross(S){
+  const n = S.line.length;
+  for (let k = 0; k < 14; k++){
+    const i = K.SELF_SKIP + Math.floor(S.rnd() * (n - K.SELF_SKIP));
+    const p = S.linePos[i];
+    if (!p) continue;
+    const nx = -Math.sin(p.a), ny = Math.cos(p.a);
+    const side = nx * (S.duck.x - p.x) + ny * (S.duck.y - p.y) >= 0 ? 1 : -1;
+    const dist = K.LINE_CLEAR + 18 + S.rnd() * 46;
+    const x = p.x - nx * side * dist, y = p.y - ny * side * dist;
+    if (!hardClear(S, x, y) || softClear(S, x, y) < K.SPAWN_FLOOR) continue;
+    const behind = Math.abs(angDiff(Math.atan2(y - S.duck.y, x - S.duck.x), S.duck.a));
+    if (behind < 1.3 || !straightCrossesLine(S, x, y)) continue;
+    const f = pushDuckling(S, x, y);
+    f.across = true;
+    S.across++;
+    return true;
+  }
+  return false;
 }
 
 /* ---- reachability, by forward simulation rather than geometry ----
@@ -784,11 +996,20 @@ function spawnReachable(S){
 }
 
 /* ---- gather and scatter ---- */
+/* How many a brush knocks loose. A few, always — losing a line of twenty in
+   one brush is the sort of thing that ends the session for a six-year-old —
+   but more from a long line than a short one, because a long line is the
+   thing the child chose to risk, and a scatter that costs the same at thirty
+   as at six teaches nothing about when to be careful. */
+function scatterCount(n, tail){
+  return Math.min(tail, K.SCATTER_MAX, K.SCATTER_MIN + Math.floor(n / K.SCATTER_PER));
+}
 function scatterFrom(S, i){
   /* Only a few pop out and the rest close ranks. Losing a line of twenty in
      one brush is the sort of thing that ends the session for a six-year-old;
-     losing four teaches exactly the same lesson and she keeps her line. */
-  const count = Math.min(K.SCATTER_MAX, S.line.length - i);
+     losing a handful teaches exactly the same lesson and she keeps her line. */
+  const count = scatterCount(S.line.length, S.line.length - i);
+  const cause = breakCause(S);
   const keep = [];
   for (let k = i; k < i + count; k++)
     keep.push({ x: S.linePos[k].x, y: S.linePos[k].y, best: S.line[k].best || 0 });
@@ -807,9 +1028,11 @@ function scatterFrom(S, i){
     f.vx = Math.cos(a) * push;
     f.vy = Math.sin(a) * push;
     f.scatter = K.SCATTER;
+    f.life = K.LIFE - K.SCATTER_LIFE;
   }
   S.scatters++;
   S.graceUntil = S.t + K.GRACE;
+  S.marks.push({ k: 's', x: S.duck.x, y: S.duck.y, t: S.t, n: count, cause: cause });
   emit(S, 'scatter', count, i);
 }
 
@@ -853,7 +1076,8 @@ function stepSim(S){
     if (f.scatter > 0){
       f.scatter -= DT;
       f.x += f.vx * DT; f.y += f.vy * DT;
-      f.vx *= 0.955; f.vy *= 0.955;
+      const drag = Math.exp(-K.SCATTER_DRAG * DT);
+      f.vx *= drag; f.vy *= drag;
     } else {
       f.phase += DT * f.spin;
       f.x += (Math.cos(f.phase) * f.orbit + cur.x) * DT;
@@ -883,6 +1107,12 @@ function stepSim(S){
       S.free.splice(i, 1);
       S.line.push({ id: f.id, phase: f.phase, pop: 1, best: Math.max(f.bestPos, place) });
       S.gathers++;
+      S.marks.push({ k: 'g', x: f.x, y: f.y, t: S.t, n: place, across: !!f.across });
+      if (f.trio){
+        S.trioGot = S.trioGot || {};
+        S.trioGot[f.trio] = (S.trioGot[f.trio] || 0) + 1;
+        if (S.trioGot[f.trio] === 3){ S.trioDone++; emit(S, 'trio', f.trio, 0); }
+      }
       updateLinePos(S);
       if (S.line.length > S.longest){ S.longest = S.line.length; emit(S, 'best', S.longest); }
       emit(S, 'gather', place, gain);
@@ -890,17 +1120,51 @@ function stepSim(S){
   }
 
   /* --- her own line is the only thing she cannot swim through --- */
-  if (S.t > S.graceUntil && S.line.length > K.SELF_SKIP){
+  if (S.line.length > K.SELF_SKIP){
     const hit = nearestLineIndex(S, S.duck.x, S.duck.y, K.SELF_SKIP);
-    if (hit.i >= 0 && hit.d <= K.SELF_R) scatterFrom(S, hit.i);
-  }
+    if (S.t > S.graceUntil && hit.i >= 0 && hit.d <= K.SELF_R){
+      scatterFrom(S, hit.i);
+      S.nearArmed = false; S.approach = -1;
+    } else if (hit.i >= 0){
+      /* A close shave: she came near enough to the line that the child saw
+         it coming, and then pulled clear with it still in one piece. It is
+         only counted on the way out — passing the close-shave distance on
+         the way in to a scatter is not a shave, it is the scatter arriving.
+         Once per approach, so skimming along the line is one, not a hundred. */
+      const far = K.SELF_R * K.CLOSE * 1.8;
+      if (S.approach >= 0){
+        if (hit.d < S.approach) S.approach = hit.d;
+        if (hit.d > far){
+          S.closeCalls++;
+          emit(S, 'close', S.approach, 0);
+          S.approach = -1; S.nearArmed = true;
+        }
+      } else if (S.nearArmed && hit.d <= K.SELF_R * K.CLOSE && S.t > S.graceUntil){
+        S.nearArmed = false; S.approach = hit.d;
+      } else if (hit.d > far) S.nearArmed = true;
+    }
+  } else S.approach = -1;
+  /* her heading, unwrapped, sampled every tenth of a second — so a break
+     can be read back as "she was turning right round" or not */
+  S.spin += dA;
+  S.headCd -= DT;
+  if (S.headCd <= 0){ S.headCd = 0.1; S.headI = (S.headI + 1) % S.headHist.length; S.headHist[S.headI] = S.spin; }
+  S.routeCd -= DT;
+  if (S.routeCd <= 0){ S.routeCd = 0.2; S.route.push(S.duck.x, S.duck.y); }
 
-  /* --- spawning --- */
-  S.spawnCd -= DT;
-  if (S.spawnCd <= 0 && S.free.length < targetFree(S.t)){
-    const burst = spawnBurst(S.t);
-    for (let b = 0; b < burst; b++) trySpawn(S);
-    S.spawnCd = spawnGap(S.t);
+  /* --- spawning ---
+     A trio waiting to arrive holds the ordinary spawns back, so the pond
+     makes room for it rather than piling up past the cap. */
+  if (S.trioAt.length && S.t >= S.trioAt[0]){
+    if (S.free.length <= K.MAX_FREE - 3 && spawnTrio(S)) S.trioAt.shift();
+    else if (S.t > S.trioAt[0] + 10) S.trioAt.shift();
+  } else {
+    S.spawnCd -= DT;
+    if (S.spawnCd <= 0 && S.free.length < targetFree(S.t)){
+      const burst = spawnBurst(S.t);
+      for (let b = 0; b < burst; b++) trySpawn(S);
+      S.spawnCd = spawnGap(S.t);
+    }
   }
 
   /* --- the reachability invariant --- */
@@ -927,15 +1191,62 @@ function createClock(dt, maxAccum){
   };
 }
 
-/* One warm sentence from the run's own data. Never scolding. */
+/* What broke the line most often this run, read from the scatter marks. */
+const CAUSE_TIP = {
+  across: 'Swim on until the tail has passed, or go round the end.',
+  back:   'Swing out wide before you turn back.',
+  edge:   'Keep to the open middle, away from the reeds.',
+  tail:   'Look where your tail is before you cut through.'
+};
+const CAUSE_SAID = {
+  across: 'cutting across your line to reach a duckling on the other side',
+  back:   'turning right round on yourself',
+  edge:   'at the edge of the pond, where the reeds turn you',
+  tail:   'crossing an older part of your line'
+};
+function breakSummary(S){
+  const c = { across: 0, back: 0, edge: 0, tail: 0 };
+  let n = 0;
+  for (let i = 0; i < S.marks.length; i++){
+    const m = S.marks[i];
+    if (m.k === 's' && c[m.cause] != null){ c[m.cause]++; n++; }
+  }
+  let top = 'tail';
+  for (const k in c) if (c[k] > c[top]) top = k;
+  return { counts: c, n: n, top: top, k: c[top] };
+}
+/* One warm sentence from the run's own data. Never scolding, and never
+   praise the run did not earn: a child of this age can smell fake praise,
+   and "not one scatter" means nothing from a line too short to cross. When
+   the line did break, it says how — the commonest way this run, and the
+   one thing to do about it. */
 function teachLine(S){
+  const risky = crossFrom();
   if (S.gathers === 0) return 'Swim right over a duckling to pick it up.';
   if (S.longest <= 2)  return 'Try swimming a big slow circle and see who joins in.';
-  if (S.scatters === 0 && S.longest >= 6) return 'Not one scatter. You turned early every time.';
-  if (S.scatters >= 4) return 'They scatter when you cross your own line. Turn wider and they stay.';
-  if (S.scatters >= 1 && S.longest >= 7) return 'A long line turns like a barge. Start your turn sooner.';
-  if (S.edgeTime > 14) return 'The middle of the pond gives you more room to swing round.';
-  return 'Wide turns keep them together.';
+  if (S.longest < risky + 2)
+    return 'Your line stayed short, so it never got in your way. Gather faster — a long line is the real puzzle.';
+  if (S.scatters === 0){
+    if (S.longest < risky + 8)
+      return 'No scatters. Now let the line grow longer — that is when planning really counts.';
+    if (S.closeCalls >= 3 && S.longest >= risky + 14)
+      return 'Not one scatter, and ' + S.closeCalls + ' close shaves. You steered round your own line every time.';
+    /* No breaks is only "planning" if the line was worth something: a run
+       that hugged the reeds in big safe loops gathered slowly and never
+       came near its own line, so it is nudged inwards, not praised. A line
+       under about twenty-eight in ninety seconds is that kind of run. */
+    if (S.longest < risky + 21)
+      return 'Safe all round, with a line of ' + S.longest + '. Now try the ducklings inside your loop — that is where the planning is.';
+    return 'A line of ' + S.longest + ' and not one scatter. You planned every turn.';
+  }
+  const b = breakSummary(S);
+  if (S.scatters === 1 && S.longest >= risky + 21)
+    return 'Just one break, with a line of ' + S.longest + ' — it came ' + CAUSE_SAID[b.top] + '. You planned nearly every turn.';
+  if (S.scatters === 1)
+    return 'Your one break came ' + CAUSE_SAID[b.top] + '. ' + CAUSE_TIP[b.top];
+  if (b.k === b.n)
+    return (b.n === 2 ? 'Both of your breaks came ' : 'All ' + b.n + ' of your breaks came ') + CAUSE_SAID[b.top] + '. ' + CAUSE_TIP[b.top];
+  return b.k + ' of your ' + b.n + ' breaks came ' + CAUSE_SAID[b.top] + '. ' + CAUSE_TIP[b.top];
 }
 
 /* =========================================================================
@@ -983,12 +1294,12 @@ function oklchRgb(L, C, H){
    the teal-blue arc all the way up and only the last stops swing to gold, or
    the midtones land in pea green on the way past. */
 const RAMP = [
-  { p: 0.00, L: 0.31, C: 0.062, H: 232 },
-  { p: 0.30, L: 0.43, C: 0.076, H: 222 },
-  { p: 0.55, L: 0.55, C: 0.080, H: 212 },
-  { p: 0.76, L: 0.70, C: 0.084, H: 202 },
-  { p: 0.90, L: 0.85, C: 0.100, H: 150 },
-  { p: 1.00, L: 0.94, C: 0.132, H: 88 }
+  { p: 0.00, L: 0.32, C: 0.084, H: 238 },
+  { p: 0.30, L: 0.45, C: 0.104, H: 226 },
+  { p: 0.55, L: 0.58, C: 0.112, H: 213 },
+  { p: 0.76, L: 0.73, C: 0.104, H: 200 },
+  { p: 0.90, L: 0.87, C: 0.110, H: 150 },
+  { p: 1.00, L: 0.95, C: 0.140, H: 88 }
 ];
 function pond(t, alpha){
   t = clamp(t, 0, 1);
@@ -1376,6 +1687,32 @@ function drawLilyPad(g, s, r){
   g.restore();
 }
 
+/* A water lily in flower, to sit on some of the pads: the one splash of pink
+   on the pond besides the lily behind her ear. */
+function drawWaterLily(g, s, pink){
+  g.save(); g.scale(s, s);
+  const outer = pink ? ['#ff8fb8', '#ffb3cf'] : ['#fff1f4', '#ffffff'];
+  const inner = pink ? ['#ffa8c8', '#ffd0e0'] : ['#ffe7ee', '#fffafa'];
+  for (let ring = 0; ring < 2; ring++){
+    const cnt = ring ? 6 : 8, len = ring ? 6.2 : 9, wid = ring ? 2.6 : 3.2;
+    for (let i = 0; i < cnt; i++){
+      const a = (i / cnt) * TAU + ring * 0.4;
+      g.save(); g.rotate(a);
+      const gr = g.createLinearGradient(0, 0, 0, -len);
+      gr.addColorStop(0, (ring ? inner : outer)[0]); gr.addColorStop(1, (ring ? inner : outer)[1]);
+      g.fillStyle = gr;
+      g.beginPath(); g.ellipse(0, -len * 0.55, wid, len * 0.6, 0, 0, TAU); g.fill();
+      g.strokeStyle = pink ? 'rgba(190,60,110,.35)' : 'rgba(150,120,140,.3)'; g.lineWidth = 0.5; g.stroke();
+      g.restore();
+    }
+  }
+  g.fillStyle = '#ffd34d';
+  g.beginPath(); g.arc(0, 0, 2.6, 0, TAU); g.fill();
+  g.fillStyle = '#f4a92a';
+  for (let i = 0; i < 6; i++){ const a = i / 6 * TAU; g.beginPath(); g.arc(Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0.6, 0, TAU); g.fill(); }
+  g.restore();
+}
+
 function drawReed(g, s, h, seedR){
   g.save(); g.scale(s, s);
   const r = mulberry32(seedR >>> 0 || 3);
@@ -1589,6 +1926,47 @@ const Snd = {
       o.connect(g); g.connect(Snd.master); o.start(t + dt); o.stop(t + dt + 0.22);
     });
   },
+  /* A duckling that sees her coming at it: two quick worried peeps, high and
+     short — a warning, never a sting. */
+  eep: function(){
+    if (!this.voice()) return;
+    const ac = this.ac, t = ac.currentTime;
+    [0, 0.09].forEach(function(dt){
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(1318.51, t + dt);
+      o.frequency.exponentialRampToValueAtTime(1479.98, t + dt + 0.05);
+      g.gain.setValueAtTime(0.0001, t + dt);
+      g.gain.exponentialRampToValueAtTime(0.07, t + dt + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dt + 0.08);
+      o.connect(g); g.connect(Snd.master); o.start(t + dt); o.stop(t + dt + 0.1);
+    });
+  },
+  /* A close shave held together: a little rising "phew". */
+  phew: function(){
+    if (!this.voice()) return;
+    const ac = this.ac, t = ac.currentTime;
+    [587.33, 739.99, 880.00].forEach(function(f, i){
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.06, t + i * 0.06 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.06 + 0.2);
+      o.connect(g); g.connect(Snd.master); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.22);
+    });
+  },
+  trio: function(){
+    if (!this.voice()) return;
+    const ac = this.ac, t = ac.currentTime;
+    [880.00, 1174.66, 1479.98, 1760.00].forEach(function(f, i){
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t + i * 0.06);
+      g.gain.exponentialRampToValueAtTime(0.07, t + i * 0.06 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.06 + 0.18);
+      o.connect(g); g.connect(Snd.master); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.2);
+    });
+  },
   /* The little water-plip of a gather, under the peep. */
   plip: function(){
     if (!this.ready || !this.on) return;
@@ -1654,9 +2032,19 @@ const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion:
 const COARSE  = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 let TOUCH = COARSE || ('ontouchstart' in window &&
                        !(window.matchMedia && window.matchMedia('(pointer: fine)').matches));
-const STORE_BEST = 'ducksInARow.best', STORE_SND = 'ducksInARow.sound';
+const STORE_BEST = 'ducksInARow.best', STORE_SND = 'ducksInARow.sound', STORE_LAST = 'ducksInARow.last';
+/* ?round=N shortens a round to N seconds, for checking the end card. */
+const ROUND_ARG = (function(){
+  const m = /[?&]round=(\d+)/.exec(location.search);
+  return m ? clamp(+m[1], 5, K.ROUND) : null;
+})();
 
 let VW = 0, VH = 0, dpr = 1, scale = 1;
+/* Full device resolution, so a 3x phone is as crisp as the art allows. Only
+   if our own work per frame proves too heavy at that size does it step down
+   to 2x — measured, never assumed (see frame()). */
+let dprCap = 3, workAvg = 0, workN = 0;
+function uiScale(){ return clamp(Math.min(VW, VH) / 420, 1, 1.5); }
 let tex = { key: '', mother: null, motherFront: null, motherBack: null,
             duckling: null, ducklingFront: null, ducklingBack: null,
             pad: null, reed: null, s: 1,
@@ -1668,7 +2056,7 @@ let state = 'title';                 // title | play | end
 let sim = null, attract = null, clock = createClock(DT, 0.25);
 let cam = { x: 0, y: 0, s: 1, ts: 1, shake: 0, hitstop: 0, zoomPunch: 0 };
 let best = 0, soundOn = true, paused = false, lastFrame = 0;
-let wakeCd = 0, duckWakeCd = 0, birdCd = 6, glance = 0, endedAt = 0;
+let wakeCd = 0, duckWakeCd = 0, birdCd = 6, glance = 0, endedAt = 0, fishCd = 2;
 let sunsetPlayed = false, frameDt = 1 / 60;
 
 try { best = parseInt(localStorage.getItem(STORE_BEST), 10) || 0; } catch (e) {}
@@ -1694,7 +2082,7 @@ function resize(){
   const vv = window.visualViewport;
   const w = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
   const h = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
-  const d = Math.min(window.devicePixelRatio || 1, 2);
+  const d = Math.min(window.devicePixelRatio || 1, dprCap);
   // visualViewport scroll fires this constantly; reallocating the canvas then
   // would clear it and rebuild every texture for nothing
   if (w === VW && h === VH && d === dpr && vignette) return;
@@ -1708,6 +2096,7 @@ function resize(){
   scale = clamp(Math.min(VW, VH) / 330, 0.95, 1.95);
   buildTextures();
   buildVignette();
+  if (state === 'end' && sim) drawRouteMap(sim);
 }
 /* The vignette depends only on the viewport, so it is painted once here at
    full device resolution and laid over each frame with a single drawImage. */
@@ -1748,7 +2137,7 @@ function buildTextures(){
     tex.shadowMother = bakeShadow(20, ss);
     tex.shadowDuckling = bakeShadow(10.5, ss);
   }
-  const s = Math.min(2.4, dpr * scale * 1.15);
+  const s = Math.min(4.5, dpr * scale * 1.15);
   const key = s.toFixed(2);
   if (tex.key === key) return;
   tex.key = key; tex.s = s;
@@ -1784,17 +2173,36 @@ function buildTextures(){
   tex.reed = offscreen(60 * s, 96 * s);
   g = tex.reed.getContext('2d');
   g.translate(30 * s, 94 * s); drawReed(g, s, 74, 91);
+
+  tex.lilyPink = offscreen(26 * s, 26 * s);
+  g = tex.lilyPink.getContext('2d');
+  g.translate(13 * s, 13 * s); drawWaterLily(g, s, true);
+  tex.lilyWhite = offscreen(26 * s, 26 * s);
+  g = tex.lilyWhite.getContext('2d');
+  g.translate(13 * s, 13 * s); drawWaterLily(g, s, false);
 }
 
 /* ---------- decorative furniture, seeded per pond ---------- */
-let pads = [], reeds = [], hills = [];
+let pads = [], reeds = [], hills = [], glints = [], flies = [];
+const decoRnd = mulberry32(90210);
 function dressPond(S){
   const r = mulberry32(S.seed ^ 0x9e37);
-  pads = []; reeds = []; hills = [];
-  const padCount = 7 + Math.floor(r() * 6);
+  pads = []; reeds = []; hills = []; glints = []; flies = [];
+  const padCount = 9 + Math.floor(r() * 6);
   for (let i = 0; i < padCount; i++){
     pads.push({ x: 70 + r() * (S.w - 140), y: 70 + r() * (S.h - 140),
-                r: 0.45 + r() * 0.5, a: r() * TAU, drift: r() * TAU });
+                r: 0.45 + r() * 0.5, a: r() * TAU, drift: r() * TAU,
+                flower: r() < 0.45 ? (r() < 0.6 ? 1 : 2) : 0 });
+  }
+  /* Sun glitter: points that catch the light and wink, thicker towards the
+     low sun at the far bank. */
+  for (let i = 0; i < 90; i++){
+    const y = Math.pow(r(), 1.5) * S.h;
+    glints.push({ x: r() * S.w, y: y, ph: r() * TAU, sp: 0.6 + r() * 1.4, s: 0.7 + r() * 0.8 });
+  }
+  for (let i = 0; i < 2; i++){
+    const x = 120 + r() * (S.w - 240), y = 120 + r() * (S.h - 240);
+    flies.push({ x: x, y: y, tx: x, ty: y, hover: r() * 2, ph: r() * TAU, hue: i ? 200 : 168 });
   }
   const reedCount = 26 + Math.floor(r() * 14);
   for (let i = 0; i < reedCount; i++){
@@ -1927,8 +2335,14 @@ function drawBank(S){
     ctx.quadraticCurveTo(cx, horizon + 6 - h, cx + w, horizon + 6);
     ctx.closePath(); ctx.fill();
   }
-  ctx.fillStyle = oklch(0.30, 0.05, 148);
-  ctx.fillRect(-VW, horizon, VW * 3, 16 * cam.s + 4);
+  const bh = 16 * cam.s + 4;
+  const bank = ctx.createLinearGradient(0, horizon, 0, horizon + bh);
+  bank.addColorStop(0, oklch(0.52, 0.11, 140)); bank.addColorStop(0.6, oklch(0.42, 0.09, 145));
+  bank.addColorStop(1, oklch(0.36, 0.07, 160));
+  ctx.fillStyle = bank;
+  ctx.fillRect(-VW, horizon, VW * 3, bh);
+  ctx.fillStyle = oklch(0.90, 0.09, 110, 0.45);
+  ctx.fillRect(-VW, horizon + bh - 2, VW * 3, 2);
   ctx.restore();
 }
 
@@ -1947,24 +2361,28 @@ function blit(img, x, y, ang, sc, alpha, ax, ay){
    compressed, which is worse than either honest pose.
      - swimming left or right, and anywhere diagonal: the full profile,
        at its true width, mirrored to whichever way she is going;
-     - within about ten degrees of straight up or straight down: her narrow
+     - within about thirteen degrees of straight up or straight down: her narrow
        view — her front when she is coming towards the child, her back, tail up
        and no face, when she is heading away.
-   In between is a band about eight degrees wide, crossed in a couple of frames,
-   where the two blend and the profile narrows sharply. That is a transition,
-   not a pose. `sign` is latched with a little hysteresis so the mirror can only
-   flip while she is near vertical — exactly when the narrow view is covering
-   her and the swap cannot be seen. Render-only, so the pure layer stays pure. */
+   There is no blend between the two: at a phone's full resolution any
+   cross-fade shows as a double exposure, a ghost head over a ghost body. So
+   each bird latches its pose with hysteresis — narrow below about 13 degrees
+   off vertical, profile again past about 17 — and the newly chosen view
+   arrives with a quick squash from 70% width, like a bird turning its body,
+   always opaque and only ever one sprite. `sign` is latched too, so the
+   mirror can only flip while the narrow view is showing and the swap cannot
+   be seen. Render-only, so the pure layer stays pure. */
 const TILT = 0.26;                   // ~15 degrees of lean, at its steepest
-const VERT_AT = 0.174;               // |cos(heading)| here is 10 degrees off vertical
-const SIDE_AT = 0.31;                // ...and here is 18 degrees off: full profile again
-const FLAT_MIN = 0.42;               // how far the profile narrows through the transition
-let faces = {}, motherFace = 1;
+const NARROW_IN = 0.22;              // |cos(heading)| below this: front or back view
+const NARROW_OUT = 0.30;             // ...and above this: the profile again
+const TURN_SQUASH = 0.11;            // seconds the new view takes to open out
+let faces = {}, motherFace = null, renderNow = 0;
 function faceStep(cur, ang){
-  const c = Math.cos(ang);
-  if (cur == null) return c >= 0 ? 1 : -1;
-  if (c > 0.06) return 1;
-  if (c < -0.06) return -1;
+  const c = Math.cos(ang), side = Math.abs(c);
+  if (cur == null) return { s: c >= 0 ? 1 : -1, n: side < NARROW_IN, at: -1 };
+  if (c > 0.06) cur.s = 1; else if (c < -0.06) cur.s = -1;
+  const n = cur.n ? side < NARROW_OUT : side < NARROW_IN;
+  if (n !== cur.n){ cur.n = n; cur.at = renderNow; }
   return cur;
 }
 function faceFor(id, ang){
@@ -1990,53 +2408,23 @@ function drawFloater(x, y, ang, isMother, bobT, popT, lift, face){
   if (lift) ctx.translate(0, -lift);
   const sc = 1 + (popT > 0 ? popT * 0.4 : 0);
   /* Head up, always. The only rotation is a small tilt from how steeply she
-     is swimming up or down the screen; left and right are a mirror.
-     Coming round from one side to the other, the profile would have to pass
-     through zero width — a duck as thin as paper — so the front view fades in
-     across that band instead, and the profile never narrows past FLAT_MIN. */
-  const sign = face == null ? 1 : (face >= 0 ? 1 : -1);
-  /* How side-on she is: 1 swimming east or west, 0 swimming straight up or
-     down the screen. Only the narrow band between the two thresholds blends. */
+     is swimming up or down the screen; left and right are a mirror. */
+  const pose = face || faceStep(null, ang);
+  const sign = pose.s;
   const side = Math.abs(Math.cos(ang));
-  const t = clamp((SIDE_AT - side) / (SIDE_AT - VERT_AT), 0, 1);
-  const narrow = t * t * (3 - 2 * t);
-  const w = 1 - (1 - FLAT_MIN) * narrow;
   const toward = Math.sin(ang) >= 0;               // canvas y grows downwards
-  const baseA = ctx.globalAlpha;
+  let k = REDUCED || pose.at < 0 ? 1 : clamp((renderNow - pose.at) / TURN_SQUASH, 0, 1);
+  k = 1 - (1 - k) * (1 - k);
+  const w = 0.7 + 0.3 * k;
   ctx.rotate(TILT * Math.sin(ang) * side);
-  /* The profile goes down first and opaque, the narrow view over the top of
-     it. The narrow sprite is the smaller of the two, so it always lands inside
-     the profile's silhouette and the pond can never show through the middle of
-     a duck — which is what a plain cross-fade between two half-transparent
-     sprites does, and it looks far worse than the flattening it replaced. The
-     profile only starts fading at the very end of the transition, by which
-     point it is narrow enough that almost nothing of it is left showing. */
-  const sideImg = isMother ? tex.mother : tex.duckling;
-  const narrowImg = isMother ? (toward ? tex.motherFront : tex.motherBack)
-                             : (toward ? tex.ducklingFront : tex.ducklingBack);
-  const drawSide = function(alpha){
-    if (alpha <= 0.002) return;
-    ctx.save();
-    ctx.globalAlpha = baseA * alpha;
-    ctx.scale(sc * w * sign, sc);
-    ctx.drawImage(sideImg, isMother ? -34 : -15, isMother ? -40 : -20,
-                  sideImg.width / tex.s, sideImg.height / tex.s);
-    ctx.restore();
-  };
-  const drawNarrow = function(alpha){
-    if (alpha <= 0.002) return;
-    ctx.save();
-    ctx.globalAlpha = baseA * alpha;
-    ctx.scale(sc * sign, sc);
-    ctx.drawImage(narrowImg, isMother ? -28 : -15, isMother ? -40 : -20,
-                  narrowImg.width / tex.s, narrowImg.height / tex.s);
-    ctx.restore();
-  };
-  drawSide(Math.min(1, (1 - narrow) * 3));
-  drawNarrow(narrow);
+  const img = pose.n
+    ? (isMother ? (toward ? tex.motherFront : tex.motherBack) : (toward ? tex.ducklingFront : tex.ducklingBack))
+    : (isMother ? tex.mother : tex.duckling);
+  ctx.scale(sc * w * sign, sc);
+  ctx.drawImage(img, pose.n ? (isMother ? -28 : -15) : (isMother ? -34 : -15), isMother ? -40 : -20,
+                img.width / tex.s, img.height / tex.s);
   ctx.restore();
 }
-
 /* A proper V, read straight off the path buffer rather than built out of
    particles — this is the single effect that says "this is water and she is
    swimming in it", and a dotted trail of bubbles does not say it. */
@@ -2113,6 +2501,82 @@ function drawPads(S, time){
     ctx.scale(p.r, p.r * 0.72);
     ctx.drawImage(tex.pad, -27, -27, tex.pad.width / tex.s, tex.pad.height / tex.s);
     ctx.restore();
+    if (p.flower){
+      const img = p.flower === 1 ? tex.lilyPink : tex.lilyWhite;
+      const fs = 0.8 + p.r * 0.5;
+      ctx.save();
+      ctx.translate(p.x + dx - 4 * p.r, p.y + dy - 3 * p.r);
+      ctx.scale(fs, fs * 0.86);
+      ctx.drawImage(img, -13, -13, img.width / tex.s, img.height / tex.s);
+      ctx.restore();
+    }
+  }
+}
+
+/* Sun glitter and the flitting life of a pond at golden hour. Decoration
+   only: nothing here is something to steer for or around. */
+function drawGlints(S, time){
+  const x0 = cam.x - VW / (2 * cam.s) - 10, x1 = cam.x + VW / (2 * cam.s) + 10;
+  const y0 = cam.y - VH / (2 * cam.s) - 10, y1 = cam.y + VH / (2 * cam.s) + 10;
+  const warm = sunAmount(S);
+  ctx.fillStyle = pond(1, 1);
+  for (let i = 0; i < glints.length; i++){
+    const gl = glints[i];
+    if (gl.x < x0 || gl.x > x1 || gl.y < y0 || gl.y > y1) continue;
+    let tw = REDUCED ? 0.35 : Math.sin(time * gl.sp + gl.ph);
+    if (tw <= 0) continue;
+    tw = tw * tw * tw;
+    const near = 1 - gl.y / S.h;
+    const a = tw * (0.35 + 0.55 * near) * (0.7 + 0.3 * warm);
+    const s = (2.2 + 3.4 * tw) * gl.s;
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.moveTo(gl.x - s, gl.y); ctx.quadraticCurveTo(gl.x, gl.y, gl.x, gl.y - s * 0.7);
+    ctx.quadraticCurveTo(gl.x, gl.y, gl.x + s, gl.y); ctx.quadraticCurveTo(gl.x, gl.y, gl.x, gl.y + s * 0.7);
+    ctx.quadraticCurveTo(gl.x, gl.y, gl.x - s, gl.y);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+function stepFlies(S, dt, time){
+  for (let i = 0; i < flies.length; i++){
+    const f = flies[i];
+    if (REDUCED) continue;
+    f.hover -= dt;
+    if (f.hover <= 0){
+      // dart somewhere new: never far, and never off the pond
+      const ang = decoRnd() * TAU, dist = 90 + decoRnd() * 170;
+      f.tx = clamp(f.x + Math.cos(ang) * dist, 60, S.w - 60);
+      f.ty = clamp(f.y + Math.sin(ang) * dist, 60, S.h - 60);
+      f.hover = 0.8 + decoRnd() * 2.2;
+    }
+    const k = 1 - Math.pow(0.004, dt);
+    f.x += (f.tx - f.x) * k; f.y += (f.ty - f.y) * k;
+  }
+}
+function drawFlies(time){
+  for (let i = 0; i < flies.length; i++){
+    const f = flies[i];
+    const hov = REDUCED ? 0 : Math.sin(time * 3 + f.ph) * 2;
+    const dir = Math.atan2(f.ty - f.y, f.tx - f.x);
+    // shadow on the water, down and to the left like every other shadow
+    ctx.fillStyle = 'rgba(6,32,38,.22)';
+    ctx.beginPath(); ctx.ellipse(f.x - 7, f.y + 16, 8, 2.6, dir, 0, TAU); ctx.fill();
+    ctx.save();
+    ctx.translate(f.x, f.y - 12 + hov);
+    ctx.rotate(dir);
+    const flap = REDUCED ? 0.6 : 0.45 + 0.55 * Math.abs(Math.sin(time * 38 + f.ph));
+    ctx.fillStyle = 'rgba(236,250,255,' + (0.42 * flap + 0.12) + ')';
+    ctx.strokeStyle = 'rgba(160,210,230,.5)'; ctx.lineWidth = 0.5;
+    for (let w = -1; w <= 1; w += 2){
+      ctx.beginPath(); ctx.ellipse(1.6, w * 5.6, 1.8, 5.4 * flap + 1.2, w * 0.25, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(-1.8, w * 5, 1.6, 4.6 * flap + 1, -w * 0.3, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+    ctx.strokeStyle = oklch(0.62, 0.14, f.hue); ctx.lineWidth = 2.1; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(-11, 0); ctx.stroke();
+    ctx.fillStyle = oklch(0.70, 0.15, f.hue);
+    ctx.beginPath(); ctx.arc(3.4, 0, 2.3, 0, TAU); ctx.fill();
+    ctx.restore();
   }
 }
 
@@ -2140,6 +2604,20 @@ function drawReeds(S, time, near, duck){
   ctx.globalAlpha = 1;
 }
 
+function drawAlarm(x, y, t){
+  const s = 1 + (REDUCED ? 0 : 0.08 * Math.sin(t * 12));
+  ctx.save();
+  ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = '#fff6e4';
+  ctx.strokeStyle = 'rgba(8,38,44,.55)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(0, 0, 8.5, 0, TAU); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-3, 7); ctx.lineTo(0, 12); ctx.lineTo(3, 7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e8503f';
+  ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-1.6, -5.6, 3.2, 7.2, 1.6) : ctx.rect(-1.6, -5.6, 3.2, 7.2); ctx.fill();
+  ctx.beginPath(); ctx.arc(0, 4, 1.8, 0, TAU); ctx.fill();
+  ctx.restore();
+}
+
 function drawPops(){
   ctx.textAlign = 'center';
   for (let i = 0; i < pops.length; i++){
@@ -2157,33 +2635,70 @@ function drawPops(){
 
 /* Off-screen ducklings get an arrow on the edge of the screen. On a phone the
    pond is bigger than the view, and a child who cannot see a single duckling
-   has nothing to decide — which is the whole game. At most three, for the
-   three nearest, and the nearer one is bigger and brighter, so the arrows
-   rank the choice rather than just listing it. */
+   has nothing to decide — which is the whole game. Every hidden duckling
+   gets one — a choice the child cannot see is not a choice — but the nearer
+   ones are bigger and brighter, so the arrows rank the choice rather than
+   just listing it. A duckling tucked under the score or the buttons counts
+   as hidden too. */
 const arrowBuf = [];
+let occluders = [], occCd = 0;
+function measureOccluders(){
+  occluders = [];
+  ['hud', 'chrome', 'hint'].forEach(function(id){
+    if (id === 'hint' && body.classList.contains('hintgone')) return;
+    const r = el(id).getBoundingClientRect();
+    if (r.width > 0) occluders.push({ l: r.left - 8, t: r.top - 8, r: r.right + 8, b: r.bottom + 8, hides: id !== 'hint' });
+  });
+}
+function underChrome(sx, sy){
+  for (let i = 0; i < occluders.length; i++){
+    const o = occluders[i];
+    if (o.hides && sx > o.l && sx < o.r && sy > o.t && sy < o.b) return true;
+  }
+  return false;
+}
+function overLine(S, sx, sy, R){
+  const r2 = R * R;
+  let dx = (S.duck.x - cam.x) * cam.s + VW / 2 - sx, dy = (S.duck.y - cam.y) * cam.s + VH / 2 - sy;
+  if (dx * dx + dy * dy < r2 * 2.2) return true;
+  for (let i = 0; i < S.line.length; i++){
+    const p = S.linePos[i];
+    if (!p) continue;
+    dx = (p.x - cam.x) * cam.s + VW / 2 - sx; dy = (p.y - cam.y) * cam.s + VH / 2 - sy;
+    if (dx * dx + dy * dy < r2) return true;
+  }
+  return false;
+}
+const placed = [];
 function drawEdgeArrows(S){
   arrowBuf.length = 0;
+  if (--occCd <= 0){ occCd = 30; measureOccluders(); }
   /* Two different rectangles, deliberately. A duckling counts as off-screen
      only when it is genuinely off the glass (`vis`), but the marker for it is
      parked inside a roomier rectangle that keeps clear of the HUD, the chrome
      buttons and the hint — otherwise the arrows either crowd the corners or
      point at ducklings the child can already see. */
-  const vis = 8;
-  const mx = 30, top = 104, bottom = 84;
+  /* A duckling whose middle is still on the glass is more than half in view:
+     the child can see it, and an arrow would only sit on top of it. */
+  const vis = -4;
+  const mx = 36, top = 36, bottom = 36;
   const cx = (S.duck.x - cam.x) * cam.s + VW / 2;
   const cy = (S.duck.y - cam.y) * cam.s + VH / 2;
   for (let i = 0; i < S.free.length; i++){
     const f = S.free[i];
     const sx = (f.x - cam.x) * cam.s + VW / 2;
     const sy = (f.y - cam.y) * cam.s + VH / 2;
-    if (sx > vis && sx < VW - vis && sy > vis && sy < VH - vis) continue;
+    if (sx > vis && sx < VW - vis && sy > vis && sy < VH - vis && !underChrome(sx, sy)) continue;
     arrowBuf.push({ f: f, sx: sx, sy: sy, d: Math.hypot(f.x - S.duck.x, f.y - S.duck.y) });
   }
   if (!arrowBuf.length) return;
   arrowBuf.sort(function(a, b){ return a.d - b.d; });
 
-  const n = Math.min(3, arrowBuf.length);
-  for (let i = 0; i < n; i++){
+  /* Markers that would land on top of each other — a row of three, say —
+     merge into the nearest one's, which is already the loudest. */
+  placed.length = 0;
+  let drawn = 0;
+  for (let i = 0; i < arrowBuf.length && drawn < 7; i++){
     const it = arrowBuf[i];
     let dx = it.sx - cx, dy = it.sy - cy;
     const len = Math.hypot(dx, dy);
@@ -2196,15 +2711,43 @@ function drawEdgeArrows(S){
     if (dy > 1e-4) t = Math.min(t, (VH - bottom - cy) / dy);
     if (dy < -1e-4) t = Math.min(t, (top - cy) / dy);
     if (!isFinite(t) || t <= 0) continue;
-    const px = clamp(cx + dx * t, mx, VW - mx);
-    const py = clamp(cy + dy * t, top, VH - bottom);
+    let px = clamp(cx + dx * t, mx, VW - mx);
+    let py = clamp(cy + dy * t, top, VH - bottom);
+    /* Never under the score, the buttons or the hint: slide out past them,
+       towards the middle of the screen. */
+    for (let o = 0; o < occluders.length; o++){
+      const r = occluders[o], pad = 26;
+      if (px > r.l - pad && px < r.r + pad && py > r.t - pad && py < r.b + pad){
+        if (r.t < VH / 2) py = r.b + pad; else py = r.t - pad;
+      }
+    }
+    /* ...and never on top of her or her line: slide along the edge until
+       the marker sits on open water. */
+    const onV = px <= mx + 1 || px >= VW - mx - 1;
+    const R = 26 * uiScale();
+    let bx = px, by = py;
+    for (let step = 0; step <= 8; step++){
+      const off = (step % 2 ? 1 : -1) * Math.ceil(step / 2) * R;
+      const qx = onV ? px : clamp(px + off, mx, VW - mx);
+      const qy = onV ? clamp(py + off, top, VH - bottom) : py;
+      if (!overLine(S, qx, qy, R)){ bx = qx; by = qy; break; }
+    }
+    px = bx; py = by;
+    let merged = false;
+    for (let q = 0; q < placed.length; q += 2)
+      if (Math.hypot(placed[q] - px, placed[q + 1] - py) < R * 1.9) merged = true;   // two markers' width
+    if (merged) continue;
+    placed.push(px, py);
+    const rk = drawn++;
 
     /* Strength by distance, then a small step by rank, so the nearest is
-       unmistakably the loudest of the three. */
+       unmistakably the loudest. One about to paddle off breathes, so the
+       child can see it is now or never. */
     const near = clamp(1 - (it.d - 240) / 900, 0.3, 1);
-    const rank = 1 - i * 0.18;
-    const a = (0.40 + 0.52 * near) * rank;
-    const s = (11 + 8 * near) * rank;
+    const rank = Math.max(0.64, 1 - rk * 0.12);
+    const pulse = it.f.leaving && !REDUCED ? 0.92 + 0.12 * Math.sin(it.f.bob * 6) : 1;
+    const a = Math.min(1, (0.46 + 0.5 * near) * rank * (it.f.leaving ? 1.1 : 1));
+    const s = (12 + 8 * near) * rank * uiScale() * pulse;
     const ang = Math.atan2(dy, dx);
 
     // one marker: a dark disc, a duckling sitting upright inside it, and a
@@ -2246,19 +2789,84 @@ function drawEdgeArrows(S){
   ctx.globalAlpha = 1;
 }
 
+/* Where she is about to go, if the child keeps doing what they are doing.
+   If that swim touches her own line in the next two-thirds of a second, the
+   ducklings there see her coming: they look up and flap. The danger is
+   visible a beat before it matters, so a scatter is always "I didn't turn
+   in time", never "where did that come from". Render-only. */
+const pred = { n: 0, x: new Float64Array(24), y: new Float64Array(24), hit: -1, at: -1, was: -1 };
+function threatScan(S){
+  pred.n = 0; pred.hit = -1; pred.at = -1;
+  const n = S.line.length;
+  if (state !== 'play' || n <= K.SELF_SKIP || S.t < S.graceUntil) return;
+  const sp = duckSpeed(n), tr = duckTurn(n), dt = 1 / 30;
+  const tail = S.backs[n - 1] || 0;
+  let x = S.duck.x, y = S.duck.y, a = S.duck.a;
+  for (let k = 0; k < 20; k++){
+    let desired = 0;
+    if (S.input.mode === 'point') desired = angDiff(Math.atan2(S.input.y - y, S.input.x - x), a) / dt;
+    else if (S.input.mode === 'turn') desired = S.input.dir * tr;
+    a += clamp(desired, -tr, tr) * dt;
+    x += Math.cos(a) * sp * dt; y += Math.sin(a) * sp * dt;
+    pred.x[k] = x; pred.y[k] = y; pred.n = k + 1;
+    const hit = nearestLineIndex(S, x, y, K.SELF_SKIP);
+    // the tail swims on while she does, so ignore rope that will be gone
+    if (hit.i >= 0 && hit.d <= K.SELF_R * 1.2 && S.backs[hit.i - 1] < tail - sp * dt * (k + 1)){
+      pred.hit = hit.i; pred.at = k; return;
+    }
+  }
+}
+
 function render(S, time){
+  renderNow = time;
   drawWater(S);
   drawBands(S, time);
   drawBank(S);
   applyView(S);
   drawReeds(S, time, false, null);
   drawPads(S, time);
+  drawGlints(S, time);
   drawWake(S);
   drawPool();
+  threatScan(S);
+  if (pred.hit >= 0 && pred.was < 0) Snd.eep();
+  pred.was = pred.hit;
+
+  /* The line as one thing: a faint ribbon of disturbed water joining her to
+     the last duckling, so the child reads a wall rather than a row of dots. */
+  if (S.line.length > 1){
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = pond(0.97, 0.13);
+    ctx.lineWidth = 9;
+    ctx.beginPath(); ctx.moveTo(S.duck.x, S.duck.y + 4);
+    for (let i = 0; i < S.line.length; i++){ const p = S.linePos[i]; if (p) ctx.lineTo(p.x, p.y + 4); }
+    ctx.stroke();
+  }
+  // her path straight into her own line, drawn as a warning
+  if (pred.hit >= 0){
+    const pulse = REDUCED ? 0.8 : 0.6 + 0.4 * Math.sin(time * 14);
+    ctx.fillStyle = 'rgba(255,122,107,' + (0.75 * pulse) + ')';
+    for (let k = 1; k <= pred.at; k += 2){
+      ctx.beginPath(); ctx.arc(pred.x[k], pred.y[k], 2.6 + k * 0.08, 0, TAU); ctx.fill();
+    }
+  }
 
   // free ducklings, faded in on arrival. One about to paddle off bobs and
   // wears a ring — never fades out, because a child cannot plan against
-  // something they can barely see.
+  // something they can barely see. A row of three is joined by a faint
+  // ribbon so it reads as one thing to sweep.
+  ctx.lineCap = 'round';
+  for (let i = 0; i < S.free.length; i++){
+    const f = S.free[i];
+    if (!f.trio || f.scatter > 0) continue;
+    for (let j = i + 1; j < S.free.length; j++){
+      const g = S.free[j];
+      if (g.trio !== f.trio || Math.abs(g.id - f.id) !== 1) continue;
+      ctx.strokeStyle = oklch(0.93, 0.11, 88, 0.30 * Math.min(1, f.life / 0.4));
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(f.x, f.y + 4); ctx.lineTo(g.x, g.y + 4); ctx.stroke();
+    }
+  }
   for (let i = 0; i < S.free.length; i++){
     const f = S.free[i];
     const a = Math.min(1, f.life / 0.22);
@@ -2280,7 +2888,10 @@ function render(S, time){
     const p = S.linePos[i], d = S.line[i];
     if (!p) continue;
     d.pop = Math.max(0, d.pop - 0.06);
-    drawFloater(p.x, p.y, p.a, false, time * 2.4 + d.phase, d.pop, 0, faceFor('l' + d.id, p.a));
+    const alarmed = pred.hit >= 0 && Math.abs(i - pred.hit) <= 1;
+    const hop = alarmed && !REDUCED ? Math.abs(Math.sin(time * 16 + i)) * 4 : 0;
+    drawFloater(p.x, p.y, p.a, false, time * 2.4 + d.phase, d.pop, hop, faceFor('l' + d.id, p.a));
+    if (alarmed) drawAlarm(p.x, p.y - 30 - hop, time + i);
   }
   // her. She swims with her head higher when the line is long, and glances back.
   const proud = Math.min(1, S.line.length / 10);
@@ -2289,6 +2900,7 @@ function render(S, time){
   drawFloater(S.duck.x, S.duck.y, mAng, true, time * 2.1, 0, proud * 1.6, motherFace);
 
   drawReeds(S, time, true, S.duck);
+  drawFlies(time);
   drawPops();
 
   // the low sun's warmth over everything, deepening into the last third
@@ -2345,6 +2957,17 @@ function drainEvents(S){
       cam.shake = 0;
     } else if (e.type === 'warn'){
       Snd.fret();
+    } else if (e.type === 'close'){
+      Snd.phew();
+      pops.push({ x: S.duck.x, y: S.duck.y - 34, text: 'phew!', life: 0.8, max: 0.8, size: 16, gold: false });
+    } else if (e.type === 'trio'){
+      /* All three of a row in one line: a short rising run of peeps. */
+      Snd.trio();
+      pops.push({ x: S.duck.x, y: S.duck.y - 40, text: 'all three!', life: 1.0, max: 1.0, size: 18, gold: true });
+      for (let d = 0; d < 6; d++){
+        const a = (d / 6) * TAU;
+        spawnParticle(pool, 2, S.duck.x, S.duck.y, Math.cos(a) * 70, Math.sin(a) * 70, 0.5, 2.6, 1, 0);
+      }
     } else if (e.type === 'spawn'){
       spawnParticle(pool, 1, e.a.x, e.a.y, 0, 0, 0.6, 4, 1, 0);
     }
@@ -2355,6 +2978,7 @@ function drainEvents(S){
 /* ---------- the loop ---------- */
 function frame(now){
   requestAnimationFrame(frame);
+  const now0 = performance.now();
   const wall = lastFrame ? Math.min(0.5, (now - lastFrame) / 1000) : 0;
   lastFrame = now;
   frameDt = Math.max(1 / 240, Math.min(0.1, wall || 1 / 60));
@@ -2363,7 +2987,7 @@ function frame(now){
   const S = state === 'play' ? sim : attract;
   if (!S) return;
 
-  if (!paused){
+  if (!paused && !(window.__ducksDbg && window.__ducksDbg.freeze)){
     if (cam.hitstop > 0){ cam.hitstop -= wall; }
     else {
       const steps = clock.advance(wall);
@@ -2384,6 +3008,16 @@ function frame(now){
       if (pops[i].life <= 0) pops.splice(i, 1);
     }
     wakeFor(S, wall);
+    stepFlies(S, wall, time);
+    fishCd -= wall;
+    if (fishCd <= 0){
+      // a fish rising somewhere in view: two soft rings, nothing more
+      fishCd = 1.2 + decoRnd() * 2.2;
+      const fx = clamp(cam.x + (decoRnd() - 0.5) * VW / cam.s * 0.9, 50, S.w - 50);
+      const fy = clamp(cam.y + (decoRnd() - 0.5) * VH / cam.s * 0.9, 50, S.h - 50);
+      spawnParticle(pool, 1, fx, fy, 0, 0, 1.3, 3, 1, 0);
+      spawnParticle(pool, 1, fx, fy, 0, 0, 0.9, 1, 1, 0);
+    }
     glance = Math.sin(time * 0.7) > 0.93 && S.line.length > 2 ? -0.34 : glance * 0.9;
     birdCd -= wall;
     if (birdCd <= 0){ birdCd = 9 + S.rnd() * 14; if (state === 'play') Snd.bird(S.rnd); }
@@ -2400,7 +3034,22 @@ function frame(now){
   updateCamera(S, Math.max(0.001, wall));
   render(S, time);
   if (state === 'play') updateHud(S);
+  /* Our own cost per frame, not wall-clock frame rate, so a 30 Hz display or
+     a throttled tab never downgrades the art. Sustained heavy frames at 3x
+     step the canvas down to 2x once, and stay there. */
+  const work = performance.now() - now0;
+  workAvg += (work - workAvg) * 0.05; workN++;
+  if (state === 'play' && workN > 180 && workAvg > 11 && dpr > 2 && dprCap > 2){
+    dprCap = 2; resize();
+  }
+  const pd = window.__ducks || (window.__ducks = {});
+  pd.workAvg = workAvg; pd.dpr = dpr; pd.dprCap = dprCap; pd.state = state;
+  pd.line = sim ? sim.line.length : 0; pd.scatters = sim ? sim.scatters : 0; pd.t = sim ? sim.t : 0;
+  pd.a = sim ? sim.duck.a : 0; pd.mode = sim ? sim.input.mode : '';
 }
+/* Read-only window onto the round for automated play-testing. */
+window.__ducksDbg = { sim: function(){ return sim; }, cam: cam, pred: pred,
+  toScreen: function(x, y){ return { x: (x - cam.x) * cam.s + VW / 2, y: (y - cam.y) * cam.s + VH / 2 }; } };
 
 /* Only touches the DOM when something shown has changed: writing it every
    frame forced a style and layout pass on every one of them. */
@@ -2413,6 +3062,7 @@ function updateHud(S, force){
   if (left !== hudLast.left){
     hudLast.left = left;
     hudTime.textContent = left;
+    body.classList.toggle('hintgone', S.t > 6);
     body.classList.toggle('lowtime', left <= 10);
   }
   if (n !== hudLast.line){
@@ -2440,19 +3090,19 @@ function startAttract(){
 }
 function titleBestText(){
   el('titleBest').textContent = best > 0 ? 'Longest line so far: ' + best : '';
-  el('titleCue').textContent = COARSE ? 'Hold anywhere to start' : 'Hold ← → to steer · press space';
-  el('hint').textContent = COARSE ? 'Hold anywhere to steer' : 'Hold ← → to steer';
+  el('titleCue').textContent = COARSE ? 'Hold anywhere to start' : 'Steer with the mouse or ← → · space to start';
+  el('hint').textContent = COARSE ? 'Hold anywhere to steer' : 'Hold the mouse or ← → to steer';
 }
 function startRun(){
   if (state === 'play') return;
   const seed = (Date.now() ^ (performance.now() * 1000)) >>> 0;
   const p = pondFor(seed);
-  sim = createSim(seed, { w: p.w, h: p.h });
+  sim = createSim(seed, { w: p.w, h: p.h, round: ROUND_ARG });
   dressPond(sim);
   clock = createClock(DT, 0.25);
   cam.x = sim.duck.x; cam.y = sim.duck.y; cam.s = scale; cam.shake = 0; cam.hitstop = 0;
   pops.length = 0; endedAt = 0; sunsetPlayed = false;
-  faces = {}; motherFace = Math.cos(sim.duck.a) >= 0 ? 1 : -1;
+  faces = {}; motherFace = null;
   for (let i = 0; i < pool.items.length; i++) pool.items[i].on = false;
   state = 'play';
   body.classList.add('playing');
@@ -2469,16 +3119,99 @@ function finish(){
   el('endBig').classList.toggle('beat', beat);
   el('endLabel').textContent = beat && sim.longest > 0 ? 'Longest line — a new best!' : 'Longest line';
   el('endTeach').textContent = teachLine(sim);
-  el('endTally').textContent = 'Score ' + sim.score + ' · ' + sim.gathers + ' gathered' +
-    (sim.scatters ? ' · scattered ' + sim.scatters + (sim.scatters === 1 ? ' time' : ' times') : '');
+  /* The round before this one, so a child can see themselves improve. Only
+     ever the one previous round on this device: a comparison, not a streak. */
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem(STORE_LAST) || 'null'); } catch (e) {}
+  try { localStorage.setItem(STORE_LAST, JSON.stringify({ b: sim.scatters, l: sim.longest })); } catch (e) {}
+  const breaks = sim.scatters === 1 ? '1 break' : sim.scatters + ' breaks';
+  el('endTally').textContent = 'Score ' + sim.score + ' · ' + sim.gathers + ' gathered · ' + breaks +
+    (last && last.l >= crossFrom() && sim.longest >= crossFrom() ? ' (last round ' + last.b + ')' : '') +
+    (sim.trioDone ? ' · ' + sim.trioDone + (sim.trioDone === 1 ? ' row' : ' rows') + ' of three' : '');
   el('endCue').textContent = COARSE ? 'Hold anywhere to play again' : 'Press space to play again';
+  endedWall = performance.now();
+  el('endCue').classList.add('wait');
+  setTimeout(function(){ el('endCue').classList.remove('wait'); }, END_HOLD);
   drawEndLine(sim.longest);
   show(cardEnd);
+  drawRouteMap(sim);
   Snd.quack(false);
   attract = sim;                       // leave her swimming behind the card
   attract.round = 1e9; attract.over = false;
 }
 /* The end screen leads with a picture, because the audience cannot all read. */
+/* The round, read back as a map. Her route runs from pale (early) to gold
+   (sunset); a dot where each duckling joined; a coral ring wherever the line
+   broke. A child who scattered six times can see the six loops. */
+function drawRouteMap(S){
+  const c = el('endMap');
+  c.style.height = ''; c.style.width = '';
+  let cssH = c.getBoundingClientRect().height || 150;
+  let cssW = cssH * S.w / S.h;
+  /* A short landscape screen puts the map beside the words rather than
+     between them, so it gets the left of the screen and the words move
+     over to make room. */
+  const side = window.matchMedia && window.matchMedia('(orientation:landscape) and (max-height:520px)').matches;
+  if (side){
+    const room = Math.max(120, VW * 0.42 - 40);
+    if (cssW > room){ cssW = room; cssH = cssW * S.h / S.w; }
+    cardEnd.style.paddingLeft = (cssW + 48) + 'px';
+  } else cardEnd.style.paddingLeft = '';
+  c.style.height = cssH + 'px';
+  const d = Math.min(window.devicePixelRatio || 1, 3);
+  c.width = Math.round(cssW * d); c.height = Math.round(cssH * d);
+  c.style.width = cssW + 'px';
+  const g = c.getContext('2d');
+  const k = cssW / S.w;
+  g.setTransform(d * k, 0, 0, d * k, 0, 0);
+  const bg = g.createLinearGradient(0, 0, 0, S.h);
+  bg.addColorStop(0, pond(0.70)); bg.addColorStop(1, pond(0.36));
+  g.fillStyle = bg; g.fillRect(0, 0, S.w, S.h);
+  g.fillStyle = 'rgba(40,96,62,.55)';
+  g.fillRect(0, 0, S.w, 22); g.fillRect(0, S.h - 22, S.w, 22);
+  g.fillRect(0, 0, 22, S.h); g.fillRect(S.w - 22, 0, 22, S.h);
+  const r = S.route, n = r.length / 2;
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  g.lineWidth = 2.2 / k;
+  for (let i = 1; i < n; i++){
+    const f = i / n;
+    g.strokeStyle = oklch(0.80 + 0.14 * f, 0.03 + 0.12 * f, 220 - 135 * f, 0.55 + 0.4 * f);
+    g.beginPath(); g.moveTo(r[2 * i - 2], r[2 * i - 1]); g.lineTo(r[2 * i], r[2 * i + 1]); g.stroke();
+  }
+  for (let i = 0; i < S.marks.length; i++){
+    const m = S.marks[i];
+    if (m.k !== 'g') continue;
+    g.strokeStyle = 'rgba(8,38,44,.6)'; g.lineWidth = 1.2 / k;
+    if (m.across){
+      // one that was waiting across her line: a pale diamond, so the child
+      // can find the places they had to plan round
+      const q = 5.2 / k;
+      g.fillStyle = '#bff3ff';
+      g.beginPath(); g.moveTo(m.x, m.y - q); g.lineTo(m.x + q, m.y); g.lineTo(m.x, m.y + q); g.lineTo(m.x - q, m.y);
+      g.closePath(); g.fill(); g.stroke();
+    } else {
+      g.fillStyle = '#ffd45c';
+      g.beginPath(); g.arc(m.x, m.y, 3.4 / k, 0, TAU); g.fill(); g.stroke();
+    }
+  }
+  for (let i = 0; i < S.marks.length; i++){
+    const m = S.marks[i];
+    if (m.k !== 's') continue;
+    g.strokeStyle = 'rgba(8,38,44,.6)'; g.lineWidth = 4.4 / k;
+    g.beginPath(); g.arc(m.x, m.y, 7 / k, 0, TAU); g.stroke();
+    g.strokeStyle = '#ff7a6b'; g.lineWidth = 2.6 / k;
+    g.beginPath(); g.arc(m.x, m.y, 7 / k, 0, TAU); g.stroke();
+  }
+  if (n > 0){
+    g.fillStyle = '#fff6e4'; g.strokeStyle = 'rgba(8,38,44,.7)'; g.lineWidth = 1.6 / k;
+    g.beginPath(); g.arc(r[2 * n - 2], r[2 * n - 1], 5 / k, 0, TAU); g.fill(); g.stroke();
+  }
+  let across = 0;
+  for (let i = 0; i < S.marks.length; i++) if (S.marks[i].across) across++;
+  el('endKey').innerHTML = '<span><i class="kg"></i>gathered</span>' +
+    (across ? '<span><i class="ka"></i>was across your line</span>' : '') +
+    (S.scatters ? '<span><i class="ks"></i>line broke</span>' : '<span>&middot; no breaks</span>');
+}
 function drawEndLine(n){
   const svg = el('endLine');
   const show = Math.min(n, 11);
@@ -2510,11 +3243,21 @@ function toWorld(clientX, clientY, S){
   };
 }
 let pointerDown = false;
+/* The results deserve a moment. A tap that was already on its way when the
+   sunset came would otherwise skip straight past them. */
+const END_HOLD = 1400;
+let endedWall = 0;
+function canRestart(){ return state !== 'end' || performance.now() - endedWall >= END_HOLD; }
 function press(e){
   Snd.init(); Snd.resume();
   if (TOUCH) goFullscreen();
   if (veil.classList.contains('open')) return;
-  if (state !== 'play'){ startRun(); return; }
+  if (state !== 'play'){
+    if (!canRestart()) return;
+    startRun();
+  }
+  /* The same press that starts the round steers it: a child who holds and
+     drags from the title is already swimming. */
   pointerDown = true;
   const w = toWorld(e.clientX, e.clientY, sim);
   sim.input.mode = 'point'; sim.input.x = w.x; sim.input.y = w.y;
@@ -2553,9 +3296,12 @@ window.addEventListener('keydown', function(e){
   }
   if (k === ' ' || k === 'Enter'){
     e.preventDefault(); Snd.init(); Snd.resume();
-    if (state !== 'play') startRun();
+    if (state !== 'play' && canRestart()){ startRun(); applyKeys(); }
     return;
   }
+  const turnKey = k === 'ArrowLeft' || k === 'a' || k === 'A' || k === 'ArrowRight' || k === 'd' || k === 'D';
+  /* A fresh press of a steering key starts the round too, and steers it. */
+  if (turnKey && state !== 'play' && !e.repeat && canRestart()){ Snd.init(); Snd.resume(); startRun(); }
   if (k === 'ArrowLeft' || k === 'a' || k === 'A'){ e.preventDefault(); keys.left = true; applyKeys(); }
   if (k === 'ArrowRight' || k === 'd' || k === 'D'){ e.preventDefault(); keys.right = true; applyKeys(); }
 });
@@ -2707,26 +3453,89 @@ function botFarm(S, mem){
   if (S.line.length >= 8){ mem.turning = true; return; }
   botGreedy(S);
 }
-/* Picks the duckling that leaves her pointing at open water afterwards, which
-   is what the game claims the decision is. If this does not beat the greedy
-   bot, there is no decision and the design is wrong, not the code. */
-function botPlanner(S){
-  let best = null, bs = -Infinity;
+/* Plans the way a child who has understood the game plays: before turning
+   for a duckling, it imagines the swim there — at her real speed and turning
+   circle, with her line following behind — and passes up any duckling whose
+   quickest route would take her through her own line or into the reeds.
+   Then it takes the one it can reach soonest. If nothing is safe it swings
+   towards the most open water and waits for the tail to swim past. If this
+   does not clearly beat the greedy bot, there is no decision and the design
+   is wrong, not the code. */
+function planSwim(S, tx, ty, maxT, margin){
+  const n = S.line.length, sp = duckSpeed(n), tr = duckTurn(n);
+  const rope = [];
+  let L = 0, px = S.duck.x, py = S.duck.y;
+  for (let i = 0; i < n; i++){
+    const p = S.linePos[i];
+    L += Math.hypot(p.x - px, p.y - py); px = p.x; py = p.y;
+    rope.push({ x: p.x, y: p.y, a: L });
+  }
+  const skip = n > K.SELF_SKIP ? rope[K.SELF_SKIP - 1].a : Infinity;
+  const reach = K.SELF_R + margin, dt = 1 / 20;
+  const trail = [{ x: S.duck.x, y: S.duck.y, d: 0 }];
+  let x = S.duck.x, y = S.duck.y, a = S.duck.a, D = 0, reached = -1;
+  for (let t = 0; t < maxT + 0.8; t += dt){
+    const want = reached < 0 ? Math.atan2(ty - y, tx - x) : a;
+    a = wrapAngle(a + clamp(angDiff(want, a), -tr * dt, tr * dt));
+    x += Math.cos(a) * sp * dt; y += Math.sin(a) * sp * dt; D += sp * dt;
+    if (x < 20 || y < 20 || x > S.w - 20 || y > S.h - 20) return -1;
+    trail.push({ x: x, y: y, d: D });
+    if (n > K.SELF_SKIP){
+      let qx = S.duck.x, qy = S.duck.y;
+      for (let k = 0; k < rope.length; k++){
+        const p = rope[k];
+        if (p.a + D > L + 1) break;
+        if (p.a + D >= skip && Math.abs(x - p.x) < 80 && Math.abs(y - p.y) < 80 &&
+            distToSeg(x, y, qx, qy, p.x, p.y) < reach) return -1;
+        qx = p.x; qy = p.y;
+      }
+      for (let k = trail.length - 2; k > 0; k--){
+        const back = D - trail[k].d;
+        if (back < skip) continue;
+        if (back > L) break;
+        const q = trail[k];
+        if (Math.abs(x - q.x) < 40 && Math.abs(y - q.y) < 40 &&
+            distToSeg(x, y, q.x, q.y, trail[k - 1].x, trail[k - 1].y) < reach) return -1;
+      }
+    }
+    if (reached < 0){
+      if (Math.hypot(x - tx, y - ty) < K.GATHER_R) reached = t;
+      else if (t > maxT) return -1;
+    } else if (t > reached + 0.6) break;
+  }
+  return reached;
+}
+function botPlanner(S, mem){
+  mem = mem || {};
+  if (S.t < (mem.next || 0) && mem.target && S.free.indexOf(mem.target) >= 0){
+    S.input.mode = 'point'; S.input.x = mem.target.x; S.input.y = mem.target.y; return;
+  }
+  mem.next = S.t + 0.15;
+  let best = null, bt = Infinity;
   for (let i = 0; i < S.free.length; i++){
     const f = S.free[i];
     if (f.scatter > 0) continue;
-    const dx = f.x - S.duck.x, dy = f.y - S.duck.y;
-    const d = Math.hypot(dx, dy);
-    const want = Math.atan2(dy, dx);
-    const swing = Math.abs(angDiff(want, S.duck.a));
-    const ax = f.x + Math.cos(want) * 150, ay = f.y + Math.sin(want) * 150;
-    const rope = S.line.length > 1 ? Math.min(distToLine(S, ax, ay, 0), 220) : 220;
-    const edge = Math.min(ax, ay, S.w - ax, S.h - ay);
-    const s = -d * 0.9 - swing * 130 + rope * 1.4 + Math.min(edge, 220) * 0.55;
-    if (s > bs){ bs = s; best = f; }
+    const t = planSwim(S, f.x, f.y, Math.min(K.LIFE - f.life - 0.1, 5), 8);
+    if (t >= 0 && t < bt){ bt = t; best = f; }
   }
-  if (best){ S.input.mode = 'point'; S.input.x = best.x; S.input.y = best.y; }
-  else S.input.mode = 'none';
+  mem.target = best;
+  if (best){ S.input.mode = 'point'; S.input.x = best.x; S.input.y = best.y; return; }
+  let ba = S.duck.a;
+  for (let k = 0; k <= 12; k++){
+    const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35;
+    const ang = S.duck.a + off;
+    if (planSwim(S, S.duck.x + Math.cos(ang) * 220, S.duck.y + Math.sin(ang) * 220, 1.4, 8) >= 0 ||
+        k === 12){ ba = k === 12 ? S.duck.a : ang; break; }
+  }
+  S.input.mode = 'point';
+  S.input.x = S.duck.x + Math.cos(ba) * 200; S.input.y = S.duck.y + Math.sin(ba) * 200;
+}
+/* A child mashing the screen: turns this way and that at random. It must
+   never be told it planned well. */
+function botRandom(S, mem){
+  if (!mem.r){ mem.r = mulberry32(S.seed ^ 0xabc); mem.nt = 0; mem.dir = 0; }
+  if (S.t >= mem.nt){ mem.nt = S.t + 0.3 + mem.r() * 1.2; mem.dir = mem.r() * 2 - 1; }
+  S.input.mode = 'turn'; S.input.dir = mem.dir;
 }
 function playRun(seed, bot, seconds, opts){
   const S = createSim(seed, opts);
@@ -2817,9 +3626,23 @@ function runTests(){
     }
     const freeT = T.free.length, lineT = T.line.length;
     scatterFrom(T, 4);
-    ok('A brush never costs more than four ducklings, however long the line',
-       lineT === 12 && T.line.length === 12 - K.SCATTER_MAX && T.free.length === freeT + K.SCATTER_MAX,
-       'line ' + lineT + ' -> ' + T.line.length + ', ' + K.SCATTER_MAX + ' scattered');
+    const lost = scatterCount(12, 8);
+    ok('A brush knocks a few loose and the rest of the line closes ranks',
+       lineT === 12 && T.line.length === 12 - lost && T.free.length === freeT + lost && lost < 8,
+       'line ' + lineT + ' -> ' + T.line.length + ', ' + lost + ' scattered');
+    ok('A long line risks more than a short one, but never more than ' + K.SCATTER_MAX,
+       scatterCount(6, 6) < scatterCount(30, 30) && scatterCount(200, 200) === K.SCATTER_MAX &&
+       scatterCount(30, 2) === 2,
+       'at 6: ' + scatterCount(6, 6) + ', at 30: ' + scatterCount(30, 30) + ', cap ' + K.SCATTER_MAX);
+    /* Startled ducklings do not wait all day: left alone they paddle off, so
+       a scatter really costs the line rather than a moment's tidying up. */
+    const ids = T.free.slice(-lost).map(function(f){ return f.id; });
+    for (let i = 0; i < Math.round((K.SCATTER_LIFE + 0.2) / DT); i++){
+      T.input.mode = 'none'; stepSim(T); T.events.length = 0;
+    }
+    const still = T.free.filter(function(f){ return ids.indexOf(f.id) >= 0; }).length;
+    ok('Scattered ducklings left alone paddle off after ' + K.SCATTER_LIFE + ' s',
+       still === 0, still + ' of ' + lost + ' still waiting');
 
     // grace: park her on top of what is left and step through it
     const t0 = S.t, before = S.scatters;
@@ -2829,37 +3652,260 @@ function runTests(){
       }
       stepSim(S);
     }
-    ok('The 1.2 s grace stops one mistake chaining into three',
+    ok('The ' + K.GRACE + ' s grace stops one mistake chaining into three',
        S.scatters === before, 'scatters ' + before + ' -> ' + S.scatters + ' over ' + (S.t - t0).toFixed(2) + 's');
   })();
 
   /* ---- 5. the mechanic must hold a real decision, and farming must not pay ---- */
   (function(){
-    let honest = 0, farm = 0, plan = 0;
+    let honest = 0, farm = 0, plan = 0, pLong = 0, gLong = 0, gScat = 0, gFirst = 0;
     const seeds = 16;
     const hs = [];
     for (let s = 1; s <= seeds; s++){
-      const h = playRun(s * 7919, botGreedy).score;
-      const p = playRun(s * 7919, botPlanner).score;
-      honest += h; plan += p; hs.push(h);
+      const g = playRun(s * 7919, botGreedy), p = playRun(s * 7919, botPlanner);
+      const h = g.score;
+      honest += h; plan += p.score; hs.push(h);
+      gLong += g.longest; pLong += p.longest; gScat += g.scatters;
+      let first = K.ROUND;
+      for (let m = 0; m < g.marks.length; m++) if (g.marks[m].k === 's'){ first = g.marks[m].t; break; }
+      gFirst += first;
       farm += playRun(s * 7919, botFarm).score;
     }
     ok('Deliberately scattering and re-gathering does not out-score honest play',
        farm <= honest * 0.75,
        'farm ' + Math.round(farm / seeds) + ' vs honest ' + Math.round(honest / seeds) + ' per run');
-    /* The brief's kill criterion, as an assertion. Measured over thirty seeds
-       the routing bot is about 7% ahead of the grab-the-nearest bot, and the
-       gap widens the less patient the ducklings are — this asserts the floor,
-       not the size. Two bots that both pursue competently understate what the
-       difference is worth to a child who is still learning to steer. */
-    ok('Planning the route beats grabbing whatever is nearest',
-       plan > honest * 1.03,
+    /* The brief's kill criterion, as an assertion — and a wide one. An
+       earlier build had the two bots within a few percent of each other over
+       thirty seeds: chasing the nearest duckling cost nothing, so there was
+       nothing to learn. The planner here only refuses swims that would cross
+       its own line; that alone must be worth a quarter more. */
+    ok('Planning the route clearly beats grabbing whatever is nearest',
+       plan > honest * 1.25 && pLong > gLong * 1.25,
        'planner ' + Math.round(plan / seeds) + ' vs greedy ' + Math.round(honest / seeds) +
-       ' per run (+' + ((plan / honest - 1) * 100).toFixed(1) + '%)');
+       ' per run (+' + ((plan / honest - 1) * 100).toFixed(0) + '%), longest line ' +
+       (pLong / seeds).toFixed(1) + ' vs ' + (gLong / seeds).toFixed(1));
+    /* The decision has to bite while the child is still learning the game,
+       not in the last third: grabbing the nearest duckling should meet its
+       own line well inside the first half. */
+    ok('Chasing the nearest duckling runs into its own line early in the round',
+       gFirst / seeds < 40 && gScat / seeds >= 3,
+       'first scatter at ' + (gFirst / seeds).toFixed(1) + ' s on average, ' +
+       (gScat / seeds).toFixed(1) + ' scatters per run');
     let hi = 0, low = Infinity;
     for (let i = 0; i < hs.length; i++){ hi = Math.max(hi, hs[i]); low = Math.min(low, hs[i]); }
     ok('Runs differ enough that a child has something to beat',
        hi >= low * 1.25, 'best run ' + hi + ', worst ' + low);
+  })();
+
+  /* ---- 5b. praise is earned, and the across-the-line question is asked ---- */
+  (function(){
+    let falsePraise = 0, randomRuns = 0, earned = 0;
+    for (let s = 1; s <= 10; s++){
+      const r = playRun(s * 131, botRandom);
+      randomRuns++;
+      if (/not one scatter|planned|steered round/i.test(teachLine(r))) falsePraise++;
+      const p = playRun(s * 131, botPlanner);
+      if (/not one scatter|planned|close shaves/i.test(teachLine(p))) earned++;
+    }
+    ok('Random steering is never praised for planning',
+       falsePraise === 0, falsePraise + ' of ' + randomRuns + ' random runs were told they planned well');
+    /* ...nor is playing it safe. A bot that loops round the reeds and only
+       takes ducklings already in front of it never breaks its line, but it
+       never plans round it either, and must be nudged, not praised. */
+    function hugger(S, m){
+      const M = 150, pts = [[M, M], [S.w - M, M], [S.w - M, S.h - M], [M, S.h - M]];
+      if (m.k == null) m.k = 0;
+      let best = null, bd = 170;
+      for (let i = 0; i < S.free.length; i++){
+        const f = S.free[i];
+        if (f.scatter > 0) continue;
+        const d = Math.hypot(f.x - S.duck.x, f.y - S.duck.y);
+        if (d < bd && Math.abs(angDiff(Math.atan2(f.y - S.duck.y, f.x - S.duck.x), S.duck.a)) < 0.8){ bd = d; best = f; }
+      }
+      if (best){ S.input.mode = 'point'; S.input.x = best.x; S.input.y = best.y; return; }
+      if (Math.hypot(pts[m.k][0] - S.duck.x, pts[m.k][1] - S.duck.y) < 90) m.k = (m.k + 1) % 4;
+      S.input.mode = 'point'; S.input.x = pts[m.k][0]; S.input.y = pts[m.k][1];
+    }
+    let safePraised = 0, safeRuns = 0;
+    for (let s = 1; s <= 10; s++){
+      const r = playRun(s * 7919, hugger);
+      safeRuns++;
+      if (/planned|steered round/i.test(teachLine(r))) safePraised++;
+    }
+    ok('Hugging the reeds in big safe loops is nudged inwards, not praised for planning',
+       safePraised === 0, safePraised + ' of ' + safeRuns + ' safe-loop runs were told they planned well');
+    ok('...while a run that really did plan is told so',
+       earned >= 3, earned + ' of 10 planned runs earned the praise');
+
+    const S = createSim(2468, {});
+    let across = 0, honestAcross = 0;
+    for (let i = 0; i < Math.round(K.ROUND / DT) && !S.over; i++){
+      botGreedy(S); stepSim(S);
+      for (let e = 0; e < S.events.length; e++){
+        const ev = S.events[e];
+        if (ev.type === 'spawn' && ev.a.across){
+          across++;
+          if (straightCrossesLine(S, ev.a.x, ev.a.y)) honestAcross++;
+        }
+      }
+      S.events.length = 0;
+    }
+    ok('Some ducklings turn up just across her line, where the straight swim would cut through it',
+       across >= 4 && honestAcross === across, honestAcross + ' of ' + across + ' really were across the line');
+  })();
+
+  /* ---- 5c. "phew!" means a real escape, and the end card tells the truth ---- */
+  (function(){
+    /* A close shave is only counted once she has pulled clear. The bug this
+       guards against: the old check fired on the way IN, at 2.6 radii, so
+       nearly every scatter was announced as an escape a moment before it
+       happened. */
+    let scat = 0, phewFirst = 0, closes = 0, shallow = 0, planCloses = 0;
+    for (let s = 1; s <= 10; s++){
+      const S = createSim(s * 3571, {});
+      let lastClose = -9;
+      for (let i = 0; i < Math.round(K.ROUND / DT) && !S.over; i++){
+        botGreedy(S); stepSim(S);
+        for (let e = 0; e < S.events.length; e++){
+          const ev = S.events[e];
+          if (ev.type === 'close'){ closes++; lastClose = S.t; if (ev.a <= K.SELF_R) shallow++; }
+          if (ev.type === 'scatter'){ scat++; if (S.t - lastClose < 0.8) phewFirst++; }
+        }
+        S.events.length = 0;
+      }
+      planCloses += playRun(s * 3571, botPlanner).closeCalls;
+    }
+    ok('"phew!" never comes just before the line scatters',
+       scat > 20 && phewFirst <= scat * 0.03,
+       phewFirst + ' of ' + scat + ' scatters had a "phew!" in the 0.8 s before');
+    ok('...every "phew!" was a real miss, and careful play earns them',
+       shallow === 0 && closes > 0 && planCloses >= 10,
+       closes + ' greedy and ' + planCloses + ' planned close shaves, ' + shallow + ' inside the scatter radius');
+
+    /* Hauling a line round in a hard circle is read back as turning right
+       round, not as anything else. */
+    const T = createSim(11, { w: 1800, h: 1400 });
+    T.free.length = 0;
+    T.duck.x = 200; T.duck.y = 700; T.duck.a = 0;
+    for (let k = 0; k < 10; k++){
+      const f = pushDuckling(T, T.duck.x + Math.cos(T.duck.a) * 90, T.duck.y + Math.sin(T.duck.a) * 90);
+      T.input.mode = 'point';
+      for (let i = 0; i < 300 && T.line.length === k; i++){ T.input.x = f.x; T.input.y = f.y; stepSim(T); }
+    }
+    T.free.length = 0;
+    T.input.mode = 'turn'; T.input.dir = 1;
+    for (let i = 0; i < 600 && T.scatters === 0; i++){ stepSim(T); T.events.length = 0; }
+    const hard = T.marks.filter(function(m){ return m.k === 's'; })[0];
+    ok('A break from hauling the line round on the spot is read back as turning right round',
+       hard && hard.cause === 'back', hard ? hard.cause : 'no break');
+
+    /* ...and swimming straight at a duckling waiting across the line is read
+       back as cutting across. Build a line, swing round alongside it, then
+       aim through it at a duckling on the far side. */
+    function crossScenario(side){
+      const U = createSim(23, { w: 1600, h: 1400 });
+      U.free.length = 0;
+      U.duck.x = 200; U.duck.y = 900; U.duck.a = 0;
+      for (let k = 0; k < 20; k++){
+        const f = pushDuckling(U, U.duck.x + 90, U.duck.y);
+        U.input.mode = 'point';
+        for (let i = 0; i < 300 && U.line.length === k; i++){ U.input.x = f.x; U.input.y = f.y; stepSim(U); }
+      }
+      U.free.length = 0;
+      // a wide U-turn, so she swims back alongside her own line...
+      U.input.mode = 'turn'; U.input.dir = -0.6;
+      let turned = 0;
+      for (let i = 0; i < 2000 && turned < Math.PI; i++){ const a0 = U.duck.a; stepSim(U); turned += Math.abs(angDiff(U.duck.a, a0)); U.events.length = 0; }
+      U.input.mode = 'none';
+      for (let i = 0; i < 60; i++){ stepSim(U); U.events.length = 0; }
+      // ...then a duckling just beyond the line, a little way ahead of her
+      let mid = U.linePos[U.line.length - 1];
+      for (let j = K.SELF_SKIP; j < U.line.length; j++){
+        if (U.linePos[j].x < U.duck.x - 150){ mid = U.linePos[j]; break; }
+      }
+      const tx = mid.x, ty = mid.y + (mid.y - U.duck.y) * 0.5;
+      const g = pushDuckling(U, tx, ty); g.orbit = 0; g.spin = 0;
+      /* side 0: she is steered at the duckling. Otherwise the finger is on
+         open water beyond the line, well to one side of it — she still
+         crosses the line, with the duckling still roughly ahead, but she was
+         not going for it. */
+      const ux = tx - U.duck.x, uy = ty - U.duck.y, l = Math.hypot(ux, uy);
+      U.input.mode = 'point';
+      U.input.x = tx - uy / l * 140 * side; U.input.y = ty + ux / l * 140 * side;
+      for (let i = 0; i < 600 && U.scatters === 0; i++){ stepSim(U); U.events.length = 0; }
+      const cut = U.marks.filter(function(m){ return m.k === 's'; })[0];
+      return cut ? cut.cause : 'no break';
+    }
+    const aimed = crossScenario(0), past = crossScenario(1), past2 = crossScenario(-1);
+    ok('A break from swimming straight through the line at a duckling beyond is read back as cutting across',
+       aimed === 'across', aimed);
+    ok('...but crossing the line while steering somewhere else is not, even with a duckling ahead',
+       past !== 'across' && past !== 'no break' && past2 !== 'across' && past2 !== 'no break',
+       'finger off to one side: ' + past + ', to the other: ' + past2);
+
+    /* The sentence quotes the run's own numbers, and different runs get told
+       different things. */
+    let checked = 0, wrong = 0;
+    const said = {}, named = {};
+    for (let s = 1; s <= 16; s++){
+      const R = playRun(s * 7919, botGreedy);
+      const line = teachLine(R);
+      said[line] = 1;
+      if (R.scatters >= 2) named[breakSummary(R).top] = 1;
+      if (R.scatters < 2 || R.longest < crossFrom() + 2) continue;
+      const b = breakSummary(R);
+      const m = /^(?:All (\d+) of your breaks|(Both) of your breaks|(\d+) of your (\d+) breaks) came (.*?)\. /.exec(line);
+      checked++;
+      if (!m) { wrong++; continue; }
+      const all = !!(m[1] || m[2]);
+      const n = m[1] ? +m[1] : m[2] ? 2 : +m[4], k = all ? n : +m[3];
+      if (n !== R.scatters || k !== b.k || m[5] !== CAUSE_SAID[b.top] || all !== (b.k === R.scatters)) wrong++;
+    }
+    ok('The end card says how the line broke, with this run\'s real numbers',
+       checked >= 10 && wrong === 0, wrong + ' of ' + checked + ' runs misreported');
+    ok('...and the same play style is not told the same sentence every time',
+       Object.keys(said).length >= 10 && Object.keys(named).length >= 2,
+       Object.keys(said).length + ' different sentences over 16 runs, naming ' + Object.keys(named).join(' and '));
+
+    /* "Cutting across to reach a duckling" is only ever said when she was
+       going for one. A bot that gathers a line and then, every few seconds,
+       steers straight AWAY from the ducklings must never be told it. */
+    let away = 0, awayAcross = 0;
+    for (let s = 1; s <= 12; s++){
+      const D = createSim(s * 7919, {});
+      while (!D.over){
+        let fleeing = false;
+        if (D.line.length < 10 || (D.t % 6) < 3) botGreedy(D);
+        else {
+          let nf = null, nd = Infinity;
+          for (let i = 0; i < D.free.length; i++){
+            const g = D.free[i], dd = Math.hypot(g.x - D.duck.x, g.y - D.duck.y);
+            if (dd < nd){ nd = dd; nf = g; }
+          }
+          if (nf){
+            const ax = D.duck.x - nf.x, ay = D.duck.y - nf.y, l = Math.hypot(ax, ay) || 1;
+            D.input.mode = 'point'; D.input.x = D.duck.x + ax / l * 200; D.input.y = D.duck.y + ay / l * 200;
+            fleeing = true;
+            for (let i = 0; i < D.free.length; i++)
+              if (Math.hypot(D.free[i].x - D.input.x, D.free[i].y - D.input.y) < 90) fleeing = false;
+          }
+        }
+        const before = D.marks.length;
+        stepSim(D); D.events.length = 0;
+        for (let i = before; i < D.marks.length; i++){
+          if (D.marks[i].k !== 's' || !fleeing) continue;
+          away++; if (D.marks[i].cause === 'across') awayAcross++;
+        }
+      }
+    }
+    ok('Swimming away from every duckling is never read back as cutting across to reach one',
+       away >= 10 && awayAcross === 0, awayAcross + ' of ' + away + ' breaks while fleeing were called cutting across');
+
+    /* Rows of three: they arrive, and they can be swept up whole. */
+    let rows = 0, whole = 0;
+    for (let s = 1; s <= 8; s++){ const R = playRun(s * 911, botGreedy); rows += R.trios; whole += R.trioDone; }
+    ok('Two or three rows of three turn up each round, and a sweep can take a whole row',
+       rows >= 14 && rows <= 24 && whole > 0, rows + ' rows in 8 rounds, ' + whole + ' taken whole');
   })();
 
   /* ---- 6. the two absolute spawn rules, and blue-noise spacing ---- */
@@ -2878,7 +3924,9 @@ function runTests(){
         if (S.line.length && distToLine(S, f.x, f.y, 0) < K.LINE_CLEAR - 1e-6) bad++;
         for (let j = 0; j < S.free.length; j++){
           const g = S.free[j];
-          if (g !== f && Math.hypot(f.x - g.x, f.y - g.y) < K.SPAWN_FLOOR - 1e-6) tooClose++;
+          // a row of three is close together on purpose; everything else keeps its distance
+          if (g !== f && !(f.trio && g.trio === f.trio) &&
+              Math.hypot(f.x - g.x, f.y - g.y) < K.SPAWN_FLOOR - 1e-6) tooClose++;
         }
       }
       S.events.length = 0;
@@ -2992,13 +4040,23 @@ function runTests(){
     ok('Her turning circle tightens as the line grows, so a long line is the danger',
        tightens, 'radius ' + (duckSpeed(0) / duckTurn(0)).toFixed(0) + ' -> ' +
                  (duckSpeed(K.TURN_FULL_AT) / duckTurn(K.TURN_FULL_AT)).toFixed(0) + ' units');
-    /* ...and the crossing must come within reach of a real line length. */
-    let crossAt = 0;
-    for (let n = 1; n <= 40; n++){
-      if (n * K.SPACING >= TAU * (duckSpeed(n) / duckTurn(n))){ crossAt = n; break; }
+    /* ...and the crossing must come within reach early in a round, counting
+       the way the ducklings bunch up as she slows. Measured, not assumed:
+       haul a line of exactly that length round and it must scatter. */
+    const crossAt = crossFrom();
+    const C = createSim(11, {});
+    C.free.length = 0;
+    for (let k = 0; k < crossAt; k++){
+      const f = pushDuckling(C, C.duck.x + Math.cos(C.duck.a) * 90, C.duck.y + Math.sin(C.duck.a) * 90);
+      C.input.mode = 'point';
+      for (let i = 0; i < 300 && C.line.length === k; i++){ C.input.x = f.x; C.input.y = f.y; stepSim(C); }
     }
-    ok('A full circle catches her own tail at a line length a child will reach',
-       crossAt >= 6 && crossAt <= 12, 'crossing possible from ' + crossAt + ' ducklings');
+    C.input.mode = 'turn'; C.input.dir = 1;
+    for (let i = 0; i < 600 && C.scatters === 0; i++){ stepSim(C); C.events.length = 0; }
+    ok('A full circle catches her own tail by seven ducklings, early in a round',
+       crossAt >= 5 && crossAt <= 7 && C.scatters === 1,
+       'crossing possible from ' + crossAt + ' ducklings; a hard circle at ' + crossAt +
+       (C.scatters ? ' scattered' : ' held together'));
   })();
 
   /* ---- 9. frame-rate independence, and the tab-out clamp ---- */

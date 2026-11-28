@@ -43,12 +43,11 @@
     display:inline-flex;align-items:center;gap:7px;
     padding:8px 13px 8px 11px;border:0;border-radius:999px;
     font-family:var(--font);font-weight:800;font-size:14px;line-height:1;
-    color:#3c4a3a;background:rgba(255,255,255,.78);
+    color:#3c4a3a;background:rgba(255,255,255,.88);
     box-shadow:0 1px 2px rgba(0,0,0,.16),0 6px 16px rgba(0,0,0,.14);
-    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    cursor:pointer;opacity:.82;transition:opacity .2s,transform .2s;
+    cursor:pointer;opacity:.86;transition:opacity .2s,transform .2s;
     touch-action:manipulation;text-decoration:none;
-    min-height:40px;
+    min-height:44px;
   }
   .chip:hover,.chip:focus-visible{opacity:1;transform:translateY(-1px);outline:none;}
   .chip svg{display:block;}
@@ -58,9 +57,15 @@
     background:linear-gradient(180deg,#fff,#e9efe4);border:1px solid #ccd8c6;border-bottom-width:2px;
   }
   body.has-keys .chip .k{display:inline-flex;}
+  /* on a big desktop screen the canvas HUD scales up, so the chrome does too */
+  @media (min-width:1500px) and (min-height:860px){
+    .chip{font-size:19px;padding:13px 20px 13px 17px;min-height:58px;gap:10px;}
+    .chip svg{width:23px;height:23px;}
+    .chip .k{min-width:25px;height:25px;font-size:14.5px;}
+  }
   /* on a narrow phone the labels go, leaving two clean round buttons */
   @media (max-width:560px){
-    .chip{padding:0;width:42px;height:42px;justify-content:center;gap:0;}
+    .chip{padding:0;width:44px;height:44px;justify-content:center;gap:0;}
     .chip .lbl,.chip .k{display:none !important;}
   }
 
@@ -148,6 +153,16 @@
   .spin{width:42px;height:42px;border-radius:50%;border:5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .9s linear infinite;}
   @keyframes sp{to{transform:rotate(360deg);}}
   @media (prefers-reduced-motion:reduce){.spin{animation-duration:2.4s;}}
+
+  /* ---------- ?test=1 self-test report ---------- */
+  #testout{
+    position:fixed;inset:0;z-index:40;overflow:auto;padding:18px 20px 30px;
+    background:#10261f;color:#e6f5ea;font:600 14px/1.55 ui-monospace,Consolas,monospace;
+    user-select:text;-webkit-user-select:text;touch-action:auto;
+  }
+  #testout h1{font:800 20px/1.3 var(--font);margin:0 0 10px;}
+  #testout .p{color:#7be38a;font-weight:800;} #testout .f{color:#ffb070;font-weight:800;}
+  #testout .n{color:#9fbcae;}
 </style>
 </head>
 <body>
@@ -161,7 +176,7 @@
       <path d="M4.4 8.5v6.1h9.2V8.5" fill="none" stroke="#4a5a46" stroke-width="2.1"
             stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <span class="lbl">Games</span>
+    <span class="lbl">Games</span><span class="k">H</span>
   </a>
   <button id="menuBtn" class="chip" type="button" aria-label="Open the grown-ups menu">
     <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true">
@@ -186,21 +201,25 @@
       </svg>
       Owlet Grove
     </h1>
-    <p class="lede">A 60-second flight through the forest. Nothing to lose, nothing to crash into — just leaves, berries and fireflies to catch.</p>
+    <p class="lede">A 60-second flight through the forest. Pip flaps through glowing hoops between the branches and catches leaves, berries and fireflies on the way. Nothing can be lost — a bump is just a soft bounce.</p>
 
     <h2>How to play</h2>
     <div class="rows">
       <div class="row">
         <div class="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="8" width="22" height="10" rx="4" fill="#fff" stroke="#b9c7b0" stroke-width="1.8"/><path d="M8 13h10" stroke="#8b9a84" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div class="tx"><b id="ctrlFly">Press <kbd>Space</kbd> to flap</b><small>Each press lifts Pip; gravity does the rest. Find a rhythm to climb, pause to glide down.</small></div>
+        <div class="tx"><b id="ctrlFly">Press <kbd>Space</kbd> or click to flap</b><small id="ctrlFlySub">Each flap lifts Pip; gravity does the rest. <kbd>Enter</kbd> or <kbd>&uarr;</kbd> also flap and start a round.</small></div>
+      </div>
+      <div class="row">
+        <div class="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M7 3v8M7 15v8M19 3v5M19 12v11" stroke="#8a5a32" stroke-width="4" stroke-linecap="round"/><circle cx="7" cy="13" r="2.2" fill="#ffe27a"/><circle cx="19" cy="10" r="2.2" fill="#ffe27a"/></svg></div>
+        <div class="tx"><b>Fly through the glowing hoops</b><small>Every hoop Pip clears fills the chain dots; three dots raise the multiplier, up to &times;4, and everything caught is multiplied. At &times;4 Pip glows, leaves a golden trail and a little tune joins the music. Through the very middle of the hoop is a <b>Perfect</b> (worth more, fills two dots). Touching a branch is only a soft bounce — the multiplier goes back to &times;1, and nothing already scored is taken away.</small></div>
       </div>
       <div class="row">
         <div class="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="4" y="4" width="18" height="18" rx="5" fill="#fff" stroke="#b9c7b0" stroke-width="1.8"/><path d="M9 9h8M9 13h8M9 17h5" stroke="#8b9a84" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div class="tx"><b id="ctrlMenu">Press <kbd>Q</kbd> for this menu</b><small>It pauses the round. Press it again (or Resume) and play carries on from exactly where it stopped.</small></div>
+        <div class="tx"><b id="ctrlMenu">Press <kbd>Q</kbd> for this menu</b><small id="ctrlMenuSub">It pauses the round; <kbd>Q</kbd> or <kbd>Esc</kbd> closes it and play carries on exactly where it stopped. <kbd>H</kbd> goes back to all games.</small></div>
       </div>
       <div class="row">
         <div class="ic"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="10" fill="#fff" stroke="#b9c7b0" stroke-width="1.8"/><path d="M13 7v6.5l4 2.4" stroke="#e08a4c" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg></div>
-        <div class="tx"><b>One round is 60 seconds</b><small>Short on purpose — it fits a young attention span, and the clock is the only thing that ever runs out.</small></div>
+        <div class="tx"><b>One round is 60 seconds</b><small>It starts gentle. The hoops narrow and the forest speeds up only while the child keeps clearing them, and they widen again after a bump. Flying well unlocks new hoops: an <b>updraft</b> that makes each flap carry higher, a <b>bobbing hoop</b>, and a <b>double hoop</b> that one flap has to set up. Each round has a different sky, and the last 12 seconds are dusk, which ends one of three ways: fireflies off the path, a firefly swarm along it, or a lantern in every hoop.</small></div>
       </div>
     </div>
 
@@ -208,35 +227,39 @@
     <div class="rows">
       <div class="row">
         <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M21 6C11 6 6 11 6 19c0 2 1 3 3 3 8 0 13-5 13-15 0-.6-.4-1-1-1z" fill="#5cc25a" stroke="#fff" stroke-width="1.6"/><path d="M20 8C14 12 11 16 9 21" stroke="#2f7d3c" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div>
-        <div class="tx"><b>Green leaf — 1 point</b><small>Common, and arranged in easy arcs that follow a natural flapping line.</small></div>
+        <div class="tx"><b>Leaf — 1 point</b><small>Leaves trace the easy line from one hoop to the next.</small></div>
       </div>
       <div class="row">
         <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="10.5" cy="17" r="5.4" fill="#e8323b"/><circle cx="18.5" cy="18" r="4.6" fill="#c9202c"/><circle cx="14.5" cy="11.5" r="5" fill="#ff5a5f"/><circle cx="12.8" cy="9.8" r="1.4" fill="#fff" opacity=".85"/><path d="M14.5 6.6c-1-2-3-2.6-4.6-2.2 1 1.8 2.6 2.6 4.6 2.2z" fill="#4fae4f"/></svg></div>
-        <div class="tx"><b>Red berries — 2 points</b><small>Worth a small detour off the easy line.</small></div>
+        <div class="tx"><b>Berries — 2 points</b><small>A small detour off the line.</small></div>
       </div>
       <div class="row">
         <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11" fill="#ffd23f" opacity=".28"/><circle cx="14" cy="14" r="7" fill="#ffe27a" opacity=".55"/><circle cx="14" cy="14" r="4.4" fill="#fff8c8" stroke="#ffc21f" stroke-width="1.6"/><path d="M14 3.5v3M14 21.5v3M3.5 14h3M21.5 14h3" stroke="#ffd23f" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div class="tx"><b>Glowing firefly — 5 points</b><small>Rare, brightest thing on screen, and deliberately placed off the easy line. Going for one usually means giving up two or three leaves — that trade is the whole game.</small></div>
+        <div class="tx"><b>Firefly — 5 points</b><small>Placed where it is risky: far off the line, or hugging the edge of a hoop. Grabbing it means a late correction, and a bump resets the multiplier. Choosing when it is worth it is the game.</small></div>
+      </div>
+      <div class="row">
+        <div class="ic"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="10" fill="#fff6c8" stroke="#ffc21f" stroke-width="1.6"/><path d="M9 14.5l3.4 3.2L19.4 10" stroke="#e0872c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="tx"><b>Hoop — 1 point, Perfect — 3 points</b><small>Each is multiplied, like everything else. At &times;4, a Perfect is worth 12. Stars: two for 250 points or 11 Perfects, three for 350 points or a whole round with no bumps.</small></div>
       </div>
     </div>
 
-    <h2>What it builds</h2>
+    <h2>What it practises</h2>
     <div class="skills">
       <div class="skill">
-        <div class="t">Hand–eye coordination</div>
-        <div class="d">Flapping is a timing skill: the wing beat has to land at the right instant, not just the right place. Repeating that a few hundred times a round trains the eye-to-finger loop that also drives handwriting and catching.</div>
+        <div class="t">Timing</div>
+        <div class="d">Pip is always falling, so each flap has to come at the right moment. Flap too soon and Pip bumps the branch above (“Too high”); too late and it bumps the stump below (“Too low”). The end card says which happened more, and what to try.</div>
       </div>
       <div class="skill">
-        <div class="t">Trajectory calculation</div>
-        <div class="d">Pip is always falling, so a flap has to be aimed at where the owl <em>will be</em>, not where it is. Children learn to read a curved path forward in time and intercept it — the same prediction used to catch a ball.</div>
+        <div class="t">Reading an arc ahead</div>
+        <div class="d">The cleanest Perfects come from flapping so that the top of Pip's hop lands in the middle of the hoop. That means judging where Pip <em>will be</em>, not where it is now.</div>
       </div>
       <div class="skill">
-        <div class="t">Risk &amp; reward decisions</div>
-        <div class="d">A firefly high up is worth five; the three leaves below are worth three and are far easier. Items arrive faster than they can be agonised over, so the child practises deciding quickly and committing.</div>
+        <div class="t">Risk &amp; reward</div>
+        <div class="d">A firefly beside a hoop is worth five, but reaching for it can cost the multiplier. Children learn to weigh it against how well they are flying. This is practice inside the game, and makes no claim beyond it.</div>
       </div>
     </div>
 
-    <div class="note">There is no way to lose. Pip cannot crash, cannot be hurt and never gets a “Game Over” — brushing the treetops or the grass is just a soft bounce. When 60 seconds are up the score appears and one press starts a fresh flight.</div>
+    <div class="note">There is no way to lose. Pip cannot be hurt and there is no “Game Over”. A branch, the treetops or the grass are all soft bounces, and points already scored are never taken away. When 60 seconds are up the score appears, and one press starts a fresh flight.</div>
 
     <div class="acts">
       <button class="btn pri" id="btnResume" type="button">Resume</button>
@@ -258,11 +281,19 @@
 
    Design contract
      · 60 seconds, exactly. The clock is the only resource.
-     · No death, no damage, no game over. Ceiling and ground are soft bounces.
-     · Three collectibles: leaf = 1, berry = 2, firefly = 5, spawned sparsely and
-       deliberately so every item can be seen, valued and aimed for.
-     · Desktop: Space (flap / start) and Q (grown-ups menu). Nothing else.
-     · Touch: tap anywhere to flap / start, plus one small Menu button.
+     · No death, no damage, no game over. Branches, ceiling and ground are soft
+       bounces; points already scored are never taken away.
+     · The core is a timing window: flap so Pip clears the glowing gap between a
+       hanging bough and a stump. A clean gap fills the chain; through the middle
+       is a Perfect. A bump only resets the multiplier.
+     · Difficulty is self-generating: clearing gaps narrows the next ones and
+       speeds the forest up; a bump eases both back. A young child stays in wide
+       gaps, and a practised one is pushed.
+     · Leaves trace the line between gaps (1), berries sit off it (2), fireflies
+       sit where grabbing one risks the chain (5). Everything is multiplied.
+     · Play randomness is seeded (?seed=N replays a round); ?test=1 runs bots.
+     · Desktop: Space / Enter / ↑ / click flap and start, Q or Esc menu, H home.
+     · Touch: tap anywhere to flap / start, plus Home and Menu buttons.
      · All art generated procedurally into canvases at load; all audio synthesised.
    ========================================================================================== */
 
@@ -291,17 +322,39 @@ function mulberry32(a) {
     return ((t ^ t >>> 14) >>> 0) / 4294967296;
   };
 }
+/* Everything that changes what a round asks of the child draws from this seeded
+   stream, so a seed replays a round exactly. Cosmetics keep using Math.random. */
+var RNG = mulberry32(1);
+function grr(a, b) { return a + RNG() * (b - a); }
+function gri(a, b) { return Math.floor(a + RNG() * (b - a + 1)); }
+function smooth(t) { return t * t * (3 - 2 * t); }
+var QS = (function () {
+  var o = {};
+  try { location.search.replace(/^\?/, '').split('&').forEach(function (kv) { var p = kv.split('='); if (p[0]) o[p[0]] = decodeURIComponent(p[1] || '1'); }); } catch (e) { }
+  return o;
+})();
 var FONT = '"Baloo 2","Segoe UI Rounded","SF Pro Rounded",Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
 
 /* ------------------------------------------------------------------ canvas + view */
 var cv = document.getElementById('game');
 var ctx = cv.getContext('2d', { alpha: false });
-var V = { w: 1024, h: 640, q: 1, k: 1, S: 1, cw: 0, ch: 0, portrait: false };
+var V = { w: 1024, h: 640, q: 1, k: 1, S: 1, cw: 0, ch: 0, portrait: false, ph: 640, qCap: 3 };
 
+function setPlayfield(w, h) {
+  V.w = w; V.h = h;
+  V.S = Math.min(w, h) / 560;
+  V.portrait = w < h;
+  /* Vertical motion is measured against this "physics height", not the full
+     height: on a tall phone a flap still moves Pip about as far relative to its
+     own size as it does in landscape, so a gap asks for the same timing. */
+  V.ph = Math.min(h, w * 1.3);
+  /* bottom of the HUD's top row (portrait stacks the multiplier under the score) */
+  V.hudB = (V.portrait ? 103.8 * 1.34 : 58) * V.S;
+}
 function layout() {
   var cw = Math.max(1, Math.round(window.innerWidth));
   var ch = Math.max(1, Math.round(window.innerHeight));
-  var q = clamp(window.devicePixelRatio || 1, 1, 2);
+  var q = clamp(window.devicePixelRatio || 1, 1, V.qCap);
   var aspect = cw / ch, w, h;
   if (aspect >= 1) {                        /* landscape / desktop */
     h = 640; w = 640 * aspect;
@@ -310,16 +363,19 @@ function layout() {
     w = 470; h = 470 / aspect;
     if (h > 1060) { h = 1060; w = 1060 * aspect; }
   }
-  V.w = w; V.h = h; V.q = q; V.cw = cw; V.ch = ch;
+  setPlayfield(w, h);
+  V.q = q; V.cw = cw; V.ch = ch;
   V.k = (cw * q) / w;
-  V.S = Math.min(w, h) / 560;
-  V.portrait = aspect < 1;
   cv.width = Math.round(cw * q);
   cv.height = Math.round(ch * q);
   cv.style.width = cw + 'px';
   cv.style.height = ch + 'px';
   ctx.setTransform(V.k, 0, 0, V.k, 0, 0);
   ctx.imageSmoothingQuality = 'high';
+  try {
+    var chip = document.getElementById('chrome').getBoundingClientRect();
+    V.chipB = chip.bottom * h / ch;
+  } catch (e) { V.chipB = 0; }
 }
 /* The owl may climb to 95% of the screen height; the soft ceiling is what stops
    it there. Collectibles are held to the lower 85%, so nothing a child is asked
@@ -329,40 +385,43 @@ function ITEM_TOP() { return V.h * 0.15; }  /* nothing spawns above 85% of it   
 function GND() { return V.h * 0.862; }      /* soft ground  */
 
 /* ------------------------------------------------------------------ bake / blit */
-function bake(w, h, fn) {
-  var q = V.q;
+function bake(w, h, fn, qq) {
+  /* bake at the real device-pixels-per-unit, so art is crisp both on a 3x phone
+     and on a 1920-wide desktop where one world unit spans ~1.7 screen pixels */
+  var q = qq || Math.max(1, V.k);
   var c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(w * q));
   c.height = Math.max(1, Math.round(h * q));
   var g = c.getContext('2d');
   g.scale(q, q);
   fn(g, w, h);
-  return { c: c, w: w, h: h };
+  /* the logical size is snapped to whole device pixels, so a blit at an aligned
+     position is an unscaled copy — the cheapest thing a canvas can draw */
+  return { c: c, w: c.width / q, h: c.height / q, q: q };
 }
 function blit(g, s, x, y, a) {
   if (!s) return;
   if (a !== undefined) { g.save(); g.globalAlpha = a; g.drawImage(s.c, x, y, s.w, s.h); g.restore(); }
   else g.drawImage(s.c, x, y, s.w, s.h);
 }
-/* Bands are painted as repeating patterns rather than a row of drawImage calls:
-   the pattern sampler wraps, so no hairline seam can appear between tiles. */
+/* Bands are blitted tile by tile in raw device pixels at whole-pixel positions:
+   an unscaled copy is far cheaper than a scaled pattern fill on a 3x phone,
+   and because each tile is exactly its canvas wide no seam can open. */
 function tileBand(g, s, scroll, y, alpha) {
   if (!s || s.w < 1) return;
-  if (!s.pat) {
-    try { s.pat = g.createPattern(s.c, 'repeat-x'); } catch (e) { s.pat = null; }
-  }
-  var ox = -(scroll % s.w);
-  if (ox > 0) ox -= s.w;
+  var k = V.k, tw = s.c.width;
+  var exact = Math.abs(s.q - k) < 1e-6;
+  var step = exact ? tw : s.w * k;
+  var ox = -((scroll * k) % step);
+  if (ox > 0) ox -= step;
+  ox = Math.round(ox);
+  var dy = Math.round(y * k), W = cv.width;
   g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
   if (alpha !== undefined) g.globalAlpha = alpha;
-  if (s.pat) {
-    var sx = s.w / s.c.width;
-    g.translate(ox, y);
-    g.scale(sx, sx);
-    g.fillStyle = s.pat;
-    g.fillRect(-ox / sx, 0, (V.w + 2) / sx + 2, s.c.height);
-  } else {
-    for (var x = ox; x < V.w + 1; x += s.w) g.drawImage(s.c, x, y, s.w, s.h);
+  for (var x = ox; x < W; x += step) {
+    if (exact) g.drawImage(s.c, Math.round(x), dy);
+    else g.drawImage(s.c, x, dy, step, s.h * k);
   }
   g.restore();
 }
@@ -507,6 +566,39 @@ var Snd = {
     var t = this.ac.currentTime;
     this.note(soft ? 210 : 175, t, 0.19, 'sine', 0.09, 0.25, 0.55);
   },
+  /* a soft wooden knock for a branch bump — low and short, never a sting */
+  bonk: function () {
+    if (!this.ready) return;
+    var t = this.ac.currentTime;
+    this.note(196, t, 0.16, 'sine', 0.11, 0.2, 0.7);
+    this.noise(t, 0.10, 700, 300, 0.05);
+  },
+  /* clearing a gap: a soft breath of air; a Perfect adds a bright note that climbs with the run */
+  gate: function (perfect, run) {
+    if (!this.ready) return;
+    var t = this.ac.currentTime;
+    var scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.5, 1174.7, 1318.5];
+    this.noise(t, 0.16, 1800, 700, 0.03);
+    var f = scale[clamp(run, 0, scale.length - 1)];
+    if (perfect) {
+      this.note(f, t, 0.22, 'triangle', 0.085, 0.4);
+      this.note(f * 1.5, t + 0.07, 0.30, 'sine', 0.06, 0.5);
+    } else {
+      this.note(f * 0.5, t, 0.16, 'triangle', 0.06, 0.3);
+    }
+  },
+  multUp: function (m) {
+    if (!this.ready) return;
+    var t = this.ac.currentTime, s = [659.25, 783.99, 987.77, 1174.7];
+    for (var i = 0; i < Math.min(m, 4); i++) this.note(s[i], t + i * 0.06, 0.26, 'triangle', 0.06, 0.45);
+  },
+  /* the ×4 music layer: a soft rising-and-falling pentatonic line */
+  arp: function (i) {
+    if (!this.ready) return;
+    var seq = [523.25, 659.25, 783.99, 1046.5, 880.00, 783.99, 659.25, 587.33];
+    this.note(seq[i % seq.length], this.ac.currentTime, 0.28, 'triangle', 0.032, 0.45);
+    if (i % 4 === 0) this.note(130.81 * (i % 8 === 0 ? 1 : 1.5), this.ac.currentTime, 0.5, 'sine', 0.05, 0.2);
+  },
   collect: function (value, streak) {
     if (!this.ready) return;
     var t = this.ac.currentTime;
@@ -573,7 +665,8 @@ var Snd = {
         if (self.wet) { var w = ac.createGain(); w.gain.value = 0.5; g.connect(w); w.connect(self.wet); }
         o.start(t); o.stop(t + 1.6);
       }
-      setTimeout(pluck, 2200 + Math.random() * 2600);
+      var dusk = typeof G !== 'undefined' && G.state === 'play' && G.timeLeft <= DUSK;
+      setTimeout(pluck, dusk ? 700 + Math.random() * 600 : 2200 + Math.random() * 2600);
     })();
   }
 };
@@ -873,9 +966,12 @@ function bakeLeaf() {
     g.quadraticCurveTo(r * 0.92, r * 0.35, -r * 0.86, r * 0.60);
     g.closePath();
     var grd = g.createLinearGradient(-r, -r, r, r);
-    grd.addColorStop(0, '#a8ee6f'); grd.addColorStop(0.45, '#5ec95a'); grd.addColorStop(1, '#2f9a45');
+    grd.addColorStop(0, '#c4f57e'); grd.addColorStop(0.45, '#74d95e'); grd.addColorStop(1, '#3aa64a');
+    /* a dark keyline outside the white rim: the leaf has to read on the green
+       canopy as well as on the sky */
+    g.lineWidth = s * 0.13; g.strokeStyle = 'rgba(18,64,36,.9)'; g.lineJoin = 'round'; g.stroke();
     g.fillStyle = grd; g.fill();
-    g.lineWidth = s * 0.055; g.strokeStyle = 'rgba(255,255,255,.92)'; g.lineJoin = 'round'; g.stroke();
+    g.lineWidth = s * 0.06; g.strokeStyle = 'rgba(255,255,255,.95)'; g.stroke();
     g.strokeStyle = 'rgba(30,110,55,.75)'; g.lineWidth = s * 0.035; g.lineCap = 'round';
     g.beginPath(); g.moveTo(-r * 0.78, r * 0.52); g.quadraticCurveTo(0, -r * 0.15, r * 0.62, -r * 0.68); g.stroke();
     g.lineWidth = s * 0.022;
@@ -998,22 +1094,180 @@ function bakeSpark() {
   });
 }
 
+/* ---------------------------------------------------------------- the gaps
+   A gap is a hanging bough from the canopy and a mossy stump from the grass.
+   Both are dark warm wood with an ink keyline, so they read against sky and
+   foliage alike, and each lip carries a small glowing bud marking the opening.
+   Bodies are baked once as tall strips and cropped to length when drawn.      */
+function barkStrip(g, x0, bw, H, rnd, pal, moss) {
+  var x = x0 - bw / 2;
+  var gr = g.createLinearGradient(x, 0, x + bw, 0);
+  gr.addColorStop(0, pal[2]); gr.addColorStop(0.45, pal[1]); gr.addColorStop(0.8, pal[0]); gr.addColorStop(1, pal[1]);
+  g.fillStyle = gr;
+  g.fillRect(x, 0, bw, H);
+  g.strokeStyle = 'rgba(52,30,14,.38)'; g.lineWidth = Math.max(1, bw * 0.06); g.lineCap = 'round';
+  for (var k = 0; k < 3; k++) {
+    var gx = x + bw * (0.22 + k * 0.27);
+    g.beginPath(); g.moveTo(gx, 0);
+    for (var y = 0; y <= H; y += 18) g.lineTo(gx + Math.sin(y * 0.045 + k * 2.1) * bw * 0.06, y);
+    g.stroke();
+  }
+  if (moss) {
+    for (var m = 0; m < H / (bw * 3.2); m++) {
+      var my = rnd() * H, side = rnd() < 0.5 ? -1 : 1;
+      g.fillStyle = 'rgba(96,170,84,.85)';
+      g.beginPath(); g.ellipse(x0 + side * bw * 0.36, my, bw * 0.22, bw * 0.5, 0, 0, TAU); g.fill();
+    }
+  }
+  g.strokeStyle = '#3a2312'; g.lineWidth = Math.max(1.5, bw * 0.09);
+  g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.moveTo(x + bw, 0); g.lineTo(x + bw, H); g.stroke();
+}
+function bakeGateArt() {
+  var S = V.S, GW = 46 * S, H = Math.ceil(V.h + 40 * S);
+  var bwT = GW * 0.50, bwB = GW * 0.64;
+  ART.gateW = GW;
+  ART.boughBody = bake(GW, H, function (g) {
+    var rnd = mulberry32(4401);
+    barkStrip(g, GW / 2, bwT, H, rnd, ['#b4834f', '#8d5f35', '#6a4221'], false);
+    /* a vine twining down it, with leaf pairs */
+    g.strokeStyle = '#2f7d45'; g.lineWidth = GW * 0.07; g.lineCap = 'round';
+    g.beginPath();
+    for (var y = 0; y <= H; y += 6) {
+      var vx = GW / 2 + Math.sin(y / (GW * 1.1)) * bwT * 0.55;
+      if (y === 0) g.moveTo(vx, y); else g.lineTo(vx, y);
+    }
+    g.stroke();
+    for (var ly = GW * 0.6; ly < H; ly += GW * 1.15) {
+      var lx = GW / 2 + Math.sin(ly / (GW * 1.1)) * bwT * 0.55, sd = Math.cos(ly / (GW * 1.1)) > 0 ? 1 : -1;
+      g.fillStyle = '#1f5a34';
+      g.beginPath(); g.ellipse(lx + sd * GW * 0.2, ly + GW * 0.04, GW * 0.2, GW * 0.09, sd * 0.5, 0, TAU); g.fill();
+      g.fillStyle = '#4caf5c';
+      g.beginPath(); g.ellipse(lx + sd * GW * 0.2, ly, GW * 0.18, GW * 0.075, sd * 0.5, 0, TAU); g.fill();
+    }
+  });
+  ART.stumpBody = bake(GW, H, function (g) {
+    barkStrip(g, GW / 2, bwB, H, mulberry32(7719), ['#a8784a', '#80542f', '#5c381b'], true);
+  });
+  /* the leafy end of the bough; its anchor (lip) is the bottom centre */
+  var cw = GW * 1.7, chh = GW * 1.25;
+  ART.boughCap = bake(cw, chh, function (g) {
+    var cx = cw / 2;
+    g.fillStyle = '#7d522c';
+    g.fillRect(cx - bwT / 2, 0, bwT, chh * 0.5);
+    var blobs = [[0, 0.40, 0.36], [-0.27, 0.52, 0.27], [0.27, 0.50, 0.28], [-0.12, 0.66, 0.25], [0.14, 0.68, 0.24], [0, 0.26, 0.24]];
+    g.fillStyle = '#163f26';
+    for (var i = 0; i < blobs.length; i++) {
+      g.beginPath(); g.arc(cx + blobs[i][0] * GW * 1.5, blobs[i][1] * chh + 2.4 * S, blobs[i][2] * GW + 2.2 * S, 0, TAU); g.fill();
+    }
+    var gr = g.createLinearGradient(0, chh * 0.15, 0, chh * 0.9);
+    gr.addColorStop(0, '#5fbf66'); gr.addColorStop(1, '#2a7a44');
+    g.fillStyle = gr;
+    for (var j = 0; j < blobs.length; j++) {
+      g.beginPath(); g.arc(cx + blobs[j][0] * GW * 1.5, blobs[j][1] * chh, blobs[j][2] * GW, 0, TAU); g.fill();
+    }
+    g.fillStyle = 'rgba(200,245,170,.45)';
+    for (var k = 0; k < 4; k++) {
+      var b = blobs[k];
+      g.beginPath(); g.ellipse(cx + b[0] * GW * 1.5 + GW * 0.06, b[1] * chh - b[2] * GW * 0.4, b[2] * GW * 0.42, b[2] * GW * 0.24, -0.4, 0, TAU); g.fill();
+    }
+    /* the lip bud */
+    g.fillStyle = '#fff4b8'; g.strokeStyle = '#e8a52a'; g.lineWidth = 1.6 * S;
+    g.beginPath(); g.arc(cx, chh * 0.86, GW * 0.1, 0, TAU); g.fill(); g.stroke();
+  });
+  ART.boughCap.ax = cw / 2; ART.boughCap.ay = chh * 0.93;
+  /* the cut top of the stump; its anchor (lip) is the top surface */
+  var sw = GW * 1.15, sh = GW * 0.95;
+  ART.stumpCap = bake(sw, sh, function (g) {
+    var cx = sw / 2, top = sh * 0.3, rx = bwB * 0.62, ry = bwB * 0.24;
+    g.fillStyle = '#3a2312';
+    g.beginPath(); g.ellipse(cx, top, rx + 2 * S, ry + 2 * S, 0, 0, TAU); g.fill();
+    g.fillRect(cx - bwB / 2 - 1.5 * S, top, bwB + 3 * S, sh - top);
+    var gr = g.createLinearGradient(cx - bwB / 2, 0, cx + bwB / 2, 0);
+    gr.addColorStop(0, '#5c381b'); gr.addColorStop(0.5, '#80542f'); gr.addColorStop(0.85, '#a8784a'); gr.addColorStop(1, '#80542f');
+    g.fillStyle = gr;
+    g.fillRect(cx - bwB / 2, top, bwB, sh - top);
+    g.fillStyle = '#e9c48a';
+    g.beginPath(); g.ellipse(cx, top, rx, ry, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(150,96,48,.7)'; g.lineWidth = 1.3 * S;
+    g.beginPath(); g.ellipse(cx, top, rx * 0.62, ry * 0.6, 0, 0, TAU); g.stroke();
+    g.beginPath(); g.ellipse(cx, top, rx * 0.28, ry * 0.26, 0, 0, TAU); g.stroke();
+    /* moss collar */
+    g.fillStyle = '#5aa55a';
+    for (var m = -2; m <= 2; m++) {
+      g.beginPath(); g.ellipse(cx + m * bwB * 0.22, top + ry * 1.1 + Math.abs(m) * 1.5 * S, bwB * 0.16, ry * 0.75, 0, 0, TAU); g.fill();
+    }
+    /* the lip bud */
+    g.fillStyle = '#fff4b8'; g.strokeStyle = '#e8a52a'; g.lineWidth = 1.6 * S;
+    g.beginPath(); g.arc(cx + rx * 0.5, top - ry * 0.3, GW * 0.1, 0, TAU); g.fill(); g.stroke();
+  });
+  ART.stumpCap.ax = sw / 2; ART.stumpCap.ay = sh * 0.3 - bwB * 0.24;
+  ART.gapGlow = bakeGlow('rgba(255,246,196,', Math.round(140 * S));
+}
+
 /* ---------------------------------------------------------------- scene build */
+/* Each round flies at a different time of day. The sky, sun glow, god rays, haze
+   and vignette never move, so each is baked once into one full-screen image:
+   one unscaled blit a frame instead of a stack of full-screen gradients. */
+var SKIES = [
+  { name: 'morning', stops: ['#3fb6e4', '#67cfec', '#a5e6ee', '#d5f2df', '#f7f0c8'], sun: [0.80, 0.16], glow: '255,246,200', haze: '216,244,238' },
+  { name: 'golden', stops: ['#4aa6d8', '#7cc4e2', '#c9e3d8', '#f6e2b4', '#ffd79a'], sun: [0.22, 0.20], glow: '255,226,160', haze: '250,232,196' },
+  { name: 'spring', stops: ['#5fb4e6', '#8fd0ee', '#c7e9f2', '#f4e4ee', '#ffe3d6'], sun: [0.62, 0.12], glow: '255,240,236', haze: '238,236,246' }
+];
+function bakeSky(i) {
+  var W = V.w, H = V.h, R = Math.min(H, W * 1.15), P = SKIES[i] || SKIES[0];
+  return bake(W, H, function (g) {
+    var sky = g.createLinearGradient(0, 0, 0, H);
+    var at = [0, 0.24, 0.5, 0.72, 1];
+    for (var k = 0; k < 5; k++) sky.addColorStop(at[k], P.stops[k]);
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    var sx = W * P.sun[0], sy = H * P.sun[1], gs = R * 1.05;
+    var sg = g.createRadialGradient(sx, sy, 0, sx, sy, gs / 2);
+    sg.addColorStop(0, 'rgba(' + P.glow + ',.55)'); sg.addColorStop(0.28, 'rgba(' + P.glow + ',.30)');
+    sg.addColorStop(0.62, 'rgba(' + P.glow + ',.09)'); sg.addColorStop(1, 'rgba(' + P.glow + ',0)');
+    g.fillStyle = sg; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = 0.055;
+    g.fillStyle = '#fff7d0';
+    var dir = P.sun[0] < 0.5 ? -1 : 1;
+    for (var r = 0; r < 4; r++) {
+      var wdt = W * (0.045 + r * 0.014);
+      g.save();
+      g.translate(sx, sy - H * 0.1);
+      g.rotate(dir * (-0.95 + r * 0.16));
+      g.beginPath();
+      g.moveTo(-wdt * 0.4, 0); g.lineTo(wdt * 0.4, 0);
+      g.lineTo(wdt * 1.5, H * 1.5); g.lineTo(-wdt * 1.5, H * 1.5);
+      g.closePath(); g.fill();
+      g.restore();
+    }
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
+    var hz = g.createLinearGradient(0, H * 0.50, 0, H * 0.90);
+    hz.addColorStop(0, 'rgba(' + P.haze + ',0)');
+    hz.addColorStop(1, 'rgba(' + P.haze + ',.34)');
+    g.fillStyle = hz; g.fillRect(0, H * 0.50, W, H * 0.40);
+    var vg = g.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.30, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    vg.addColorStop(0, 'rgba(20,50,40,0)');
+    vg.addColorStop(1, 'rgba(18,48,38,.26)');
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  });
+}
+function setSky(i) {
+  if (i === G.skyI && ART.sky) return;
+  G.skyI = i;
+  ART.sky = bakeSky(i);
+}
 function buildScene() {
   var S = V.S, W = V.w, H = V.h;
   /* a reference size that does not explode on a tall phone, so the forest keeps
      roughly the same apparent scale in portrait and in landscape */
   var R = Math.min(H, W * 1.15);
 
-  var sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0.00, '#3fb6e4');
-  sky.addColorStop(0.24, '#67cfec');
-  sky.addColorStop(0.50, '#a5e6ee');
-  sky.addColorStop(0.72, '#d5f2df');
-  sky.addColorStop(1.00, '#f7f0c8');
-  ART.sky = sky;
-
-  ART.sunGlow = bakeGlow('rgba(255,246,200,', Math.round(R * 1.05));
+  ART.sky = bakeSky(G.skyI);
+  /* dusk deepens the upper sky toward violet, fading out above the trees */
+  ART.duskGrad = ctx.createLinearGradient(0, 0, 0, H * 0.7);
+  ART.duskGrad.addColorStop(0, 'rgba(70,40,110,.22)');
+  ART.duskGrad.addColorStop(1, 'rgba(70,40,110,0)');
   ART.clouds = [bakeCloud(11), bakeCloud(29), bakeCloud(47), bakeCloud(73)];
 
   var farH = Math.round(R * 0.36);
@@ -1065,10 +1319,8 @@ function buildScene() {
     g.fillStyle = gr; g.fillRect(0, 0, w, h);
   });
 
-  var vg = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.30, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-  vg.addColorStop(0, 'rgba(20,50,40,0)');
-  vg.addColorStop(1, 'rgba(18,48,38,.30)');
-  ART.vignette = vg;
+  bakeGateArt();
+  ART.shaft = bakeShaft(); ART.seed = bakeSeed();
 }
 /* ==========================================================================================
    PIP — the owl. Drawn live every frame so the wings, tilt, blink and squash all animate.
@@ -1301,7 +1553,47 @@ function drawOwl(g, o, t) {
    GAME STATE
    ========================================================================================== */
 var ROUND = 60;                              /* seconds — exactly */
-var SAVE = 'owletgrove.v1';
+var DUSK = 12;                               /* the last seconds are firefly dusk */
+var SAVE = 'owletgrove.v2';                  /* v2: scoring changed when gaps arrived */
+
+/* Every balance number lives here, so the ?test=1 bots and the game read the same
+   values. Distances are fractions of the physics height V.ph; times are seconds. */
+var K = {
+  WARM: 4.0,           /* seconds of open sky before the first gap reaches Pip */
+  CLEAR0: 0.36,        /* room for Pip's centre in a gap at difficulty 0 … */
+  CLEAR1: 0.14,        /* … and at difficulty 1 */
+  PERF: 0.34,          /* the middle share of that room that counts as Perfect */
+  SPACE0: 2.6,         /* seconds between gaps, easy → hard */
+  SPACE1: 1.65,
+  DY0: 0.26,           /* how far the next gap may sit from the last, easy → hard */
+  DY1: 0.40,
+  CROSS0: 4.6,         /* seconds for the forest to cross the screen, easy → hard */
+  CROSS1: 3.5,
+  SK_GOOD: 0.05,       /* skill gained per clean gap */
+  SK_PERF: 0.08,       /* … per Perfect */
+  SK_BUMP: 0.20,       /* skill lost per bump: the next gaps widen and slow */
+  TIME_D: 0.22,        /* difficulty added by the clock alone over the round */
+  PIPS: 3,             /* chain dots per multiplier step */
+  MAXM: 4,
+  GOOD_PTS: 1,
+  PERF_PTS: 3,
+  /* end-card stars, set from the bot runs in ?test=1. Two paths to each star: points,
+     or a quality of flying that lazy play cannot fake */
+  STAR2: 250,          /* 2★: this many points … */
+  STAR2_Q: 200,        /* … or this many with … */
+  STAR2_P: 11,         /* … this many Perfects */
+  STAR3: 350,          /* 3★: this many points, or a whole round without a bump */
+  STAR3_GATES: 12,     /* (a no-bump round needs at least this many hoops) */
+  /* new kinds of hoop that unlock once the flying is good enough (difficulty) */
+  U_GUST: 0.35,        /* an updraft stretch: gravity eases, so a flap carries Pip higher */
+  U_BOB: 0.48,         /* a hoop that bobs slowly up and down */
+  U_PAIR: 0.60,        /* two hoops close together: one flap has to set up both */
+  SPECIAL: 0.38,       /* chance a later hoop is one of the unlocked kinds */
+  GUST_G: 0.55,        /* gravity inside an updraft */
+  BOB_A: 0.075,        /* bob height, share of V.ph */
+  BOB_T: 2.4,          /* bob period, seconds */
+  PAIR_DT: 0.62        /* seconds between the two hoops of a pair */
+};
 
 var G = {
   state: 'title',        /* title | play | over | menu | held */
@@ -1315,35 +1607,66 @@ var G = {
   best: 0,
   counts: { 1: 0, 2: 0, 5: 0 },
   items: [],
+  gates: [],
   parts: [],
   pops: [],
   motes: [],
   drifters: [],
-  streak: 0,
-  streakT: 0,
   scorePop: 0,
+  multPop: 0,
   lastTick: 99,
   overT: 0,
-  startedAt: 0,
   newBest: false,
+  seed: 1,
+  testing: false,
+  /* the chain */
+  mult: 1, pips: 0, run: 0,
+  /* self-generating difficulty */
+  skill: 0, dd: 0,
+  /* the honest reckoning shown at the end */
+  stat: null,
   owl: {
     x: 0, y: 0, vy: 0, r: 20,
     tilt: 0, squash: 1,
     wing: -0.18, wingFar: -0.10, wingLen: 1, wingLenFar: 1,
     flapT: 9, blink: 1, blinkIn: 3, look: 0.35, lookY: 0,
-    bobT: 0
+    bobT: 0, dizzy: 0
   },
-  spawn: { next: 1.1, lastY: 0.5, sinceFly: 9, kindPrev: '' }
+  spawn: { bagI: 99, bag: [], lastGate: null, n: 0, seen: {}, lastSpecial: '' },
+  gusts: [],
+  duskKind: 'scatter',
+  skyI: 0,
+  trailT: 0, arpT: 0, arpI: 0
 };
-
-function GRAV() { return 2.02 * V.h; }
-function FLAP() { return -0.335 * GRAV(); }
-function TERM() { return 1.30 * V.h; }
-function SPEED() {
-  /* one screen-width every ~4.5s at the start, ~4.0s by the end: a very gentle ramp */
-  var prog = G.state === 'play' ? 1 - G.timeLeft / ROUND : 0;
-  return V.w / (4.5 - 0.5 * prog);
+function freshStats() {
+  return { gates: 0, clean: 0, perfect: 0, bumps: 0, high: 0, low: 0, bestRun: 0, maxMult: 1, flaps: 0, fromGates: 0, fromItems: 0, specials: {}, x4T: 0, kinds: {} };
 }
+/* per kind of hoop: how many were flown and how many were bumped, high or low */
+function kindStat(k) {
+  var ks = G.stat.kinds;
+  return ks[k] || (ks[k] = { n: 0, bump: 0, hi: 0, lo: 0 });
+}
+G.stat = freshStats();
+
+function GRAV() { return 2.02 * V.ph; }
+function FLAP() { return -0.335 * GRAV(); }
+function TERM() { return 1.30 * V.ph; }
+function PROG() { return G.state === 'play' || G.state === 'over' ? clamp(1 - G.timeLeft / ROUND, 0, 1) : 0; }
+/* difficulty: earned by clearing gaps, eased by bumps, nudged a little by the clock */
+function DIFF() { return clamp(G.skill + K.TIME_D * PROG(), 0, 1); }
+function SPEED() {
+  if (G.state !== 'play' && G.state !== 'over' && G.state !== 'held' && !(G.state === 'menu' && G.prev !== 'title')) return V.w / K.CROSS0;
+  return V.w / lerp(K.CROSS0, K.CROSS1, G.dd);
+}
+function OWL_HR() { return G.owl.r * 0.62; }          /* Pip's body against a branch */
+function GATE_CW() { return Math.min(46 * V.S * 0.40, G.speed * 0.075); } /* how long a gap "lasts" */
+/* the highest a hoop's top lip may sit: below the HUD pills and the Home / Menu chips */
+function TOPSAFE() { return Math.max(V.h * 0.075, V.hudB || 0, V.chipB || 0) + 10 * V.S; }
+function gustAt(x) {
+  for (var i = 0; i < G.gusts.length; i++) { var u = G.gusts[i]; if (x >= u.x0 && x <= u.x1) return true; }
+  return false;
+}
+function gateYAt(g, T) { return g.ba ? g.y0 + g.ba * Math.sin(g.bp + g.bw * (g.age + T)) : g.y; }
 
 try { G.best = parseInt(localStorage.getItem(SAVE) || '0', 10) || 0; } catch (e) { G.best = 0; }
 
@@ -1380,8 +1703,31 @@ function confetti(x, y, n) {
 function ring(x, y, col, r0, r1, life, glow) {
   G.parts.push({ k: 'ring', x: x, y: y, r0: r0, r1: r1, life: life, t: 0, col: col, vx: 0, vy: 0, g: 0, glow: glow || 0 });
 }
-function pop(s, x, y, col) {
-  G.pops.push({ x: x, y: y, s: s, col: col, t: 0, life: 1.05 });
+/* labels never overlap: a new one tries its own spot, then steps below or above
+   any label still on screen until it finds a free row */
+function pop(s, x, y, col, still) {
+  /* sized for the label at its biggest (it pops in at 118%) plus its outline */
+  var w = (G.testing ? 0 : measure(ctx, s, 30 * V.S) * 1.18) + 14 * V.S, h = 40 * V.S;
+  var tries = [0, 1, -1, 2, -2, 3, -3, 4, -4], ny = y, free = false;
+  var hits = function (yy) {
+    var out = [];
+    for (var i = 0; i < G.pops.length; i++) {
+      var q = G.pops[i];
+      if (Math.abs(q.x - x) < (q.w + w) / 2 && Math.abs(q.y - yy) < h) out.push(q);
+    }
+    return out;
+  };
+  for (var t = 0; t < tries.length && !free; t++) {
+    ny = y + tries[t] * h;
+    free = hits(ny).length === 0;
+  }
+  if (!free) {
+    /* a crowded moment: the newest label wins its own spot, older ones there go */
+    ny = y;
+    var old = hits(ny);
+    G.pops = G.pops.filter(function (q) { return old.indexOf(q) < 0; });
+  }
+  G.pops.push({ x: x, y: ny, w: w, s: s, col: col, t: 0, life: 1.05, still: !!still });
 }
 function stepParticles(dt) {
   for (var i = G.parts.length - 1; i >= 0; i--) {
@@ -1399,7 +1745,7 @@ function stepParticles(dt) {
     q.t += dt;
     if (q.t >= q.life) { G.pops.splice(j, 1); continue; }
     q.y -= 62 * V.S * dt;
-    q.x -= G.speed * G.ease * dt * 0.55;
+    if (!q.still) q.x -= G.speed * G.ease * dt * 0.55;
   }
 }
 function drawParticles(g) {
@@ -1495,114 +1841,171 @@ function stepAmbient(dt) {
 }
 
 /* ---------------------------------------------------------------- spawner
-   Deliberate, low-density placement. Clusters are emitted on a timer with a
-   generous gap, so at any instant there are only ~3–5 items on screen and the
-   child has a full second of reading time before the first one arrives.        */
+   The round is a line of gaps. Each new gap is placed one spacing beyond the
+   last, off the right edge, and the stretch between the two is filled from a
+   shuffled bag of patterns: leaves on the easy line, a berry off it, or a
+   firefly placed where grabbing it puts the chain at risk.                    */
 var ITEM = {
-  leaf:  { v: 1, r: 15, spr: 'leaf',  col: '#3f9f46', pcol: '#7ee36a' },
-  berry: { v: 2, r: 17, spr: 'berry', col: '#e02b36', pcol: '#ff7a72' },
-  fly:   { v: 5, r: 19, spr: 'fly',   col: '#e8961a', pcol: '#ffe07a' }
+  leaf:  { v: 1, r: 15, spr: 'leaf',  col: '#2f8a3c', pcol: '#7ee36a' },
+  berry: { v: 2, r: 17, spr: 'berry', col: '#d4202c', pcol: '#ff7a72' },
+  fly:   { v: 5, r: 19, spr: 'fly',   col: '#d9860f', pcol: '#ffe07a' }
 };
-function addItem(kind, x, ny) {
+function ITEM_HIT(it) { return G.owl.r * 0.85 + it.r * 1.2; }
+function addItem(kind, x, y) {
   var r = ITEM[kind].r * V.S;
-  var y = clamp(ny * V.h, ITEM_TOP() + r + 8 * V.S, GND() - r - 8 * V.S);
+  y = clamp(y, ITEM_TOP() + r + 8 * V.S, GND() - r - 8 * V.S);
   G.items.push({
     kind: kind, x: x, y: y, base: y, r: r,
-    ph: Math.random() * TAU, rot: rr(0, TAU), spin: rr(-0.8, 0.8),
+    ph: RNG() * TAU, rot: RNG() * TAU, spin: grr(-0.8, 0.8),
     a: 0, born: 0
   });
 }
-function weightedKind(prog) {
-  if (G.spawn.sinceFly > 7.5) return Math.random() < 0.45 ? 'flySolo' : (Math.random() < 0.5 ? 'flyRamp' : 'choice');
-  var w = [
-    ['leafArc', 3.0],
-    ['leafLine', 1.9],
-    ['berryPair', 1.9 + prog * 0.5],
-    ['berryArc', 1.1 + prog * 0.5],
-    ['flySolo', 0.9 + prog * 1.0],
-    ['flyRamp', 0.9 + prog * 0.7],
-    ['choice', 0.5 + prog * 1.5],
-    ['stack', 0.6 + prog * 0.9]
-  ];
-  var tot = 0, i;
-  for (i = 0; i < w.length; i++) { if (w[i][0] === G.spawn.kindPrev) w[i][1] *= 0.35; tot += w[i][1]; }
-  var pick2 = Math.random() * tot;
-  for (i = 0; i < w.length; i++) { pick2 -= w[i][1]; if (pick2 <= 0) return w[i][0]; }
-  return 'leafArc';
-}
-function emitCluster() {
-  if (G.items.length > 12) { G.spawn.next = 0.5; return; }
-  var prog = 1 - G.timeLeft / ROUND;
-  var kind = weightedKind(prog);
-  var S = V.S, sp = G.speed;
-  var x0 = V.w + 44 * S;
-  var dx = function (sec) { return sp * sec; };
-  var band = function (v) { return clamp(v, 0.19, 0.79); };
-  var ly = G.spawn.lastY, endY = ly, gap = 1.3, fly = false, n, i, y, amp, base;
-
-  if (kind === 'leafArc') {
-    n = ri(3, 4);
-    base = band(ly + rr(-0.13, 0.13));
-    amp = rr(0.055, 0.115) * (Math.random() < 0.5 ? 1 : -1);
-    for (i = 0; i < n; i++) {
-      y = band(base + amp * Math.sin(i / (n - 1) * Math.PI));
-      addItem('leaf', x0 + dx(0.30 * i), y);
-      endY = y;
-    }
-    gap = 1.20 + n * 0.06;
-  } else if (kind === 'leafLine') {
-    n = 3;
-    y = band(ly + rr(-0.12, 0.12));
-    for (i = 0; i < n; i++) addItem('leaf', x0 + dx(0.27 * i), y);
-    endY = y; gap = 1.15;
-  } else if (kind === 'berryPair') {
-    var y1 = band(ly + rr(-0.15, 0.15));
-    var y2 = band(y1 + rr(-0.17, 0.17));
-    addItem('berry', x0, y1);
-    addItem('berry', x0 + dx(0.55), y2);
-    endY = y2; gap = 1.35;
-  } else if (kind === 'berryArc') {
-    base = band(ly + rr(-0.12, 0.12));
-    amp = rr(0.06, 0.10) * (Math.random() < 0.5 ? 1 : -1);
-    for (i = 0; i < 3; i++) {
-      y = band(base + amp * Math.sin(i / 2 * Math.PI));
-      addItem('berry', x0 + dx(0.40 * i), y);
-      endY = y;
-    }
-    gap = 1.5;
-  } else if (kind === 'flySolo') {
-    y = band(ly + (Math.random() < 0.5 ? -1 : 1) * rr(0.18, 0.30));
-    addItem('fly', x0 + dx(0.15), y);
-    endY = y; gap = 1.70; fly = true;
-  } else if (kind === 'flyRamp') {
-    var tgt = band(ly + (Math.random() < 0.55 ? -1 : 1) * rr(0.20, 0.32));
-    for (i = 0; i < 2; i++) {
-      y = band(lerp(ly, tgt, (i + 1) / 3));
-      addItem('leaf', x0 + dx(0.30 * i), y);
-    }
-    addItem('fly', x0 + dx(0.30 * 2 + 0.34), tgt);
-    endY = tgt; gap = 1.75; fly = true;
-  } else if (kind === 'choice') {
-    var lo = band(ly + rr(0.10, 0.20));
-    var hi = band(lo - rr(0.30, 0.42));
-    for (i = 0; i < 3; i++) addItem('leaf', x0 + dx(0.28 * i), lo);
-    addItem('fly', x0 + dx(0.42), hi);
-    endY = Math.random() < 0.5 ? lo : hi;
-    gap = 1.85; fly = true;
-  } else { /* stack */
-    var my = band(ly + rr(-0.10, 0.14));
-    var uy = band(my - rr(0.22, 0.30));
-    addItem('berry', x0, my);
-    addItem('fly', x0 + dx(0.48), uy);
-    endY = uy; gap = 1.70; fly = true;
+function pickSeg() {
+  var sp = G.spawn;
+  if (sp.bagI >= sp.bag.length) {
+    sp.bag = ['trail', 'trail', 'berry', 'berry', 'flyOff', 'lipFly', 'lipFly'];
+    for (var i = sp.bag.length - 1; i > 0; i--) { var j = Math.floor(RNG() * (i + 1)), t = sp.bag[i]; sp.bag[i] = sp.bag[j]; sp.bag[j] = t; }
+    sp.bagI = 0;
   }
+  return sp.bag[sp.bagI++];
+}
+function fillSegment(ax, ay, B, sp, first, gust) {
+  var L = B.x - ax, T = L / sp, PH = V.ph;
+  var line = function (f) { return lerp(ay, B.y, smooth(f)); };
+  var kind = first ? 'trail' : pickSeg();
+  var dusk = G.timeLeft <= DUSK;
+  if (kind === 'flyOff' && T < 1.8) kind = 'lipFly';
+  if (kind === 'lipFly' && B.ba) kind = 'flyOff';      /* a lip firefly cannot ride a bobbing hoop */
+  if (dusk && G.duskKind === 'swarm' && !first) kind = 'swarm';
+  var side = function (y) {               /* the side with more room */
+    var up = y - (ITEM_TOP() + 30 * V.S), dn = (GND() - 30 * V.S) - y;
+    return up > dn ? -1 : 1;
+  };
+  var i, n, f;
+  if (kind === 'trail') {
+    n = T > 2.2 ? 4 : 3;
+    for (i = 0; i < n; i++) { f = 0.2 + 0.6 * i / (n - 1); addItem('leaf', ax + L * f, line(f)); }
+  } else if (kind === 'swarm') {
+    /* dusk: a ribbon of fireflies along the easy line, from hoop to hoop */
+    var sw = ['leaf', 'fly', 'fly', 'leaf'];
+    for (i = 0; i < 4; i++) { f = 0.18 + 0.64 * i / 3; addItem(sw[i], ax + L * f, line(f)); }
+  } else if (kind === 'berry') {
+    addItem('leaf', ax + L * 0.22, line(0.22));
+    var by = line(0.5), bs = RNG() < 0.5 ? -1 : 1;
+    if (by + bs * 0.16 * PH < ITEM_TOP() + 40 * V.S || by + bs * 0.16 * PH > GND() - 40 * V.S) bs = -bs;
+    addItem('berry', ax + L * 0.5, by + bs * grr(0.10, 0.16) * PH);
+    addItem('leaf', ax + L * 0.78, line(0.78));
+  } else if (kind === 'flyOff') {
+    addItem('leaf', ax + L * 0.2, line(0.2));
+    var fy = line(0.5);
+    addItem('fly', ax + L * 0.5, fy + side(fy) * grr(0.20, 0.27) * PH);
+    addItem('leaf', ax + L * 0.8, line(0.8));
+  } else {                                /* lipFly: a firefly hugging the edge of the gap */
+    addItem('leaf', ax + L * 0.25, line(0.25));
+    addItem('leaf', ax + L * 0.52, line(0.52));
+    var s2 = RNG() < 0.5 ? -1 : 1;
+    var hf = G.owl.r * 0.85 + ITEM.fly.r * V.S * 1.2;
+    addItem('fly', B.x - sp * 0.30, B.y + s2 * (B.c + hf * 0.55));
+  }
+  /* an updraft lifts a berry a little above the line: ride the lift, then settle */
+  if (gust) {
+    var gx = lerp(gust.x0, gust.x1, 0.4), gf = clamp((gx - ax) / L, 0, 1);
+    addItem('berry', gx, line(gf) - 0.07 * PH);
+  }
+  if (!dusk || first) return;
+  if (G.duskKind === 'lanterns') {
+    /* dusk: a firefly lantern hangs in the middle of every hoop */
+    if (!B.ba) addItem('fly', B.x, B.y);
+  } else if (G.duskKind === 'scatter' && kind !== 'flyOff' && kind !== 'lipFly') {
+    var dy2 = line(0.62);
+    addItem('fly', ax + L * 0.62, dy2 + side(dy2) * grr(0.12, 0.2) * PH);
+  }
+}
+var SPECIAL_TAG = { gust: 'Updraft!', bob: 'Bobbing hoop!', pair: 'Double hoop!' };
+var DUSK_SUB = { scatter: 'Fireflies are out, off the path', swarm: 'Follow the firefly swarm', lanterns: 'A lantern in every hoop' };
+/* which special (if any) the next hoop is: a kind is shown the first time it
+   unlocks in a round, then turns up now and then, never twice running */
+function pickSpecial(D) {
+  var sp = G.spawn, open = [];
+  if (D >= K.U_GUST) open.push('gust');
+  if (D >= K.U_BOB) open.push('bob');
+  if (D >= K.U_PAIR) open.push('pair');
+  for (var i = 0; i < open.length; i++) {
+    if (!sp.seen[open[i]]) { sp.seen[open[i]] = true; return { kind: open[i], first: true }; }
+  }
+  var roll = RNG(), pick = RNG();
+  if (!open.length || roll > K.SPECIAL) return null;
+  var k = open[Math.floor(pick * open.length)];
+  if (k === sp.lastSpecial && open.length > 1) k = open[(open.indexOf(k) + 1) % open.length];
+  return { kind: k, first: false };
+}
+function makeGate(x, y, c, half, extra) {
+  var g = {
+    x: x, y: y, y0: y, half: half, c: c / 2, perf: (c / 2) * K.PERF,
+    passed: false, hit: false, top: false, judged: false, off: 0,
+    wob: 0, glow: 0, id: G.spawn.n++, age: 0, ba: 0, bw: 0, bp: 0, tag: '', kind: 'plain'
+  };
+  for (var k in extra) g[k] = extra[k];
+  G.gates.push(g);
+  return g;
+}
+function nextGate() {
+  var D = DIFF(), sp = G.speed || SPEED(), o = G.owl, hr = OWL_HR();
+  var prev = G.spawn.lastGate;
+  var c = V.ph * lerp(K.CLEAR0, K.CLEAR1, D);
+  var half = c / 2 + hr;
+  var lo = TOPSAFE() + half + 4 * V.S, hi = GND() - half - 14 * V.S;
+  if (lo > hi) lo = hi = (lo + hi) / 2;
+  var dy = V.ph * lerp(K.DY0, K.DY1, D);
+  var x, py, first = !prev;
+  if (first) { x = o.x + sp * K.WARM; py = o.y; }
+  else { x = prev.x + sp * lerp(K.SPACE0, K.SPACE1, D); py = prev.y0; }
+  /* never the same height twice: at least 45% of the allowed change */
+  var mv = grr(0.45, 1) * dy * (RNG() < 0.5 ? -1 : 1);
+  if (py + mv < lo || py + mv > hi) mv = -mv;
+  var y = clamp(py + mv, lo, hi);
+  if (first) y = clamp(py + mv * 0.5, lo, hi);
 
-  G.spawn.kindPrev = kind;
-  G.spawn.lastY = endY;
-  if (fly) G.spawn.sinceFly = 0;
-  /* the screen takes ~4.5s to cross, so gaps are stretched to match: the number of
-     items visible at once stays around five however fast the world is moving */
-  G.spawn.next = gap * 1.18 * (1.10 - prog * 0.12) + rr(0, 0.26);
+  var spec = first ? null : pickSpecial(D);
+  /* the first hoop of a pair is never a big drop, so Pip does not arrive at it
+     falling flat out with no way to set up the second */
+  if (spec && spec.kind === 'pair') y = clamp(py + (y - py) * 0.6, lo, hi);
+  var dusk = G.timeLeft <= DUSK;
+  if (spec && spec.kind === 'bob' && dusk && G.duskKind === 'lanterns') spec = null;
+  /* an updraft carries Pip up, so the hoop after one is level or higher, never lower */
+  if (spec && spec.kind === 'gust' && y > py) y = clamp(py - (y - py) * 0.5, lo, hi);
+  var extra = {}, gust = null;
+  if (spec) {
+    G.spawn.lastSpecial = spec.kind;
+    G.stat.specials[spec.kind] = (G.stat.specials[spec.kind] || 0) + 1;
+    extra.kind = spec.kind;
+    if (spec.first) extra.tag = SPECIAL_TAG[spec.kind];
+    if (spec.kind === 'bob') {
+      var ba = V.ph * K.BOB_A;
+      if (hi - lo < ba * 2) ba = Math.max(0, (hi - lo) / 2);
+      y = clamp(y, lo + ba, hi - ba);
+      extra.ba = ba; extra.bw = TAU / K.BOB_T; extra.bp = RNG() * TAU;
+    }
+  }
+  var gate = makeGate(x, y, c, half, extra);
+  if (gate.ba) gate.y = gateYAt(gate, 0);
+  var ax = first ? Math.max(o.x + sp * 1.2, V.w * 0.55) : prev.x;
+  if (spec && spec.kind === 'gust') {
+    /* the updraft fills the stretch before the hoop, and stops short of it */
+    gust = { x0: ax + sp * 0.5, x1: x - sp * 0.45, ph: RNG() * 10 };
+    if (gust.x1 - gust.x0 > sp * 0.6) { G.gusts.push(gust); gate.tagDx = (gust.x0 + gust.x1) / 2 - x; } else gust = null;
+  }
+  fillSegment(ax, py, gate, sp, first, gust);
+  G.spawn.lastGate = gate;
+  if (spec && spec.kind === 'pair') {
+    /* the second hoop of a pair, close behind and a little higher or lower */
+    var s = RNG() < 0.5 ? -1 : 1, d2 = grr(0.07, 0.12) * V.ph;
+    if (y + s * d2 < lo || y + s * d2 > hi) s = -s;
+    var g2 = makeGate(x + sp * K.PAIR_DT, clamp(y + s * d2, lo, hi), c, half, { kind: 'pair2' });
+    addItem('leaf', x + sp * K.PAIR_DT * 0.5, lerp(y, g2.y, 0.5));
+    if (dusk && G.duskKind === 'lanterns') addItem('fly', g2.x, g2.y);
+    G.spawn.lastGate = g2;
+  }
 }
 /* ==========================================================================================
    SIMULATION
@@ -1615,20 +2018,39 @@ function resetOwl(centre) {
   o.vy = 0; o.tilt = 0; o.squash = 1;
   o.wing = -0.18; o.wingFar = -0.10; o.wingLen = 1; o.wingLenFar = 1;
   o.flapT = 9; o.blink = 1; o.blinkIn = rr(1.5, 3.5);
-  o.look = 0.35; o.lookY = 0; o.bobT = 0;
+  o.look = 0.35; o.lookY = 0; o.bobT = 0; o.dizzy = 0;
 }
-function startRound() {
+function startRound(seed) {
+  if (seed === undefined || seed === null) seed = QS.seed ? (parseInt(QS.seed, 10) || 1) : ((Math.random() * 1e9) | 0);
+  G.seed = seed;
+  RNG = mulberry32(seed);
   G.state = 'play';
   G.score = 0;
   G.counts = { 1: 0, 2: 0, 5: 0 };
   G.timeLeft = ROUND;
   G.items.length = 0;
+  G.gates.length = 0;
   G.pops.length = 0;
-  G.streak = 0; G.streakT = 0; G.scorePop = 0;
+  G.scorePop = 0; G.multPop = 0;
+  G.mult = 1; G.pips = 0; G.run = 0;
+  G.skill = 0; G.dd = 0;
+  G.stat = freshStats();
+  G.duskT = -1;
   G.lastTick = 99; G.overT = 0; G.newBest = false;
   G.ease = 0.25;
-  G.spawn.next = 1.15; G.spawn.lastY = 0.5; G.spawn.sinceFly = 4; G.spawn.kindPrev = '';
+  G.spawn = { bagI: 99, bag: [], lastGate: null, n: 0, seen: {}, lastSpecial: '' };
+  G.gusts.length = 0;
+  G.duskKind = ['scatter', 'swarm', 'lanterns'][Math.floor(RNG() * 3)];
+  G.trailT = 0; G.arpT = 0; G.arpI = 0;
+  if (!G.testing) {
+    /* a different time of day each round, so no two flights look alike */
+    var sk = G.skyI;
+    while (SKIES.length > 1 && sk === G.skyI) sk = Math.floor(Math.random() * SKIES.length);
+    setSky(sk);
+    Perf.roundStart();
+  }
   resetOwl(true);
+  G.speed = SPEED();
   flap();
   Snd.start();
 }
@@ -1637,8 +2059,10 @@ function endRound() {
   G.overT = 0;
   if (G.score > G.best) {
     G.best = G.score; G.newBest = true;
-    try { localStorage.setItem(SAVE, String(G.best)); } catch (e) { }
+    if (!G.testing) { try { localStorage.setItem(SAVE, String(G.best)); } catch (e) { } }
   }
+  if (G.testing) return;
+  Perf.roundEnd();
   confetti(V.w * 0.5, V.h * 0.52, 20);
   Snd.fanfare();
 }
@@ -1647,6 +2071,8 @@ function flap() {
   o.vy = FLAP();
   o.flapT = 0;
   o.squash = 1.12;
+  if (G.state === 'play') G.stat.flaps++;
+  if (G.testing) return;
   spark(o.x - o.r * 0.9, o.y + o.r * 0.4, 'rgba(255,244,214,.9)', 3, 90 * V.S, 0.34, 2.4 * V.S);
   Snd.flap();
 }
@@ -1657,13 +2083,19 @@ function flapQuiet() {
   o.flapT = 0;
   o.squash = 1.07;
 }
+function addScore(pts) {
+  G.score += pts;
+  G.scorePop = 1;
+}
 function collect(it) {
   var d = ITEM[it.kind];
-  G.score += d.v;
+  var pts = d.v * G.mult;
+  addScore(pts);
   G.counts[d.v]++;
-  G.streak++; G.streakT = 0;
-  G.scorePop = 1;
-  pop('+' + d.v, it.x, it.y - 10 * V.S, d.col);
+  G.stat.fromItems += pts;
+  if (G.testing) return;
+  var plab = '+' + pts, po = G.owl;
+  pop(plab, po.x + po.r * 1.3 + measure(ctx, plab, 30 * V.S) / 2, po.y + po.r * 0.15, d.col, true);
   var big = d.v === 5;
   /* a local warm glow + ring at the pickup point (no full-screen flash, no shake) */
   ring(it.x, it.y, d.pcol, it.r * 0.7, it.r * (big ? (REDUCED ? 2.2 : 4.0) : (REDUCED ? 1.8 : 3.0)),
@@ -1671,15 +2103,71 @@ function collect(it) {
   var n = big ? 12 : d.v === 2 ? 8 : 6;
   if (REDUCED) n = big ? 3 : 0;
   spark(it.x, it.y, d.pcol, n, (big ? 170 : 200) * V.S, 0.55, 3.2 * V.S);
-  Snd.collect(d.v, G.streak - 1);
+  Snd.collect(d.v, G.run);
+}
+function clearGate(g) {
+  var st = G.stat;
+  var perfect = g.off <= g.perf;
+  var pts = (perfect ? K.PERF_PTS : K.GOOD_PTS) * G.mult;
+  addScore(pts);
+  st.fromGates += pts;
+  st.clean++;
+  if (perfect) st.perfect++;
+  G.run++;
+  if (G.run > st.bestRun) st.bestRun = G.run;
+  G.skill = Math.min(1, G.skill + (perfect ? K.SK_PERF : K.SK_GOOD));
+  G.pips += perfect ? 2 : 1;
+  var up = false;
+  while (G.pips >= K.PIPS && G.mult < K.MAXM) { G.pips -= K.PIPS; G.mult++; up = true; }
+  if (G.mult >= K.MAXM) G.pips = Math.min(G.pips, K.PIPS);
+  if (G.mult > st.maxMult) st.maxMult = G.mult;
+  g.glow = 1;
+  if (G.testing) return;
+  var o = G.owl;
+  /* labels sit just ahead of Pip and hold still, so they never cover the face */
+  var lab = (perfect ? 'Perfect! +' : '+') + pts;
+  var lx = o.x + o.r * 1.4 + measure(ctx, lab, 30 * V.S) / 2;
+  if (perfect) {
+    pop(lab, lx, o.y - o.r * 1.5, '#d9860f', true);
+    ring(g.x, o.y, '#fff2a8', o.r * 0.8, o.r * (REDUCED ? 2.0 : 3.2), 0.5, REDUCED ? 0 : o.r * 4);
+    spark(g.x, o.y, '#fff3b0', REDUCED ? 2 : 9, 180 * V.S, 0.5, 3 * V.S);
+  } else {
+    pop(lab, lx, o.y - o.r * 1.5, '#2f7a52', true);
+  }
+  if (up) { G.multPop = 1; Snd.multUp(G.mult); }
+  Snd.gate(perfect, G.run - 1);
+}
+function bump(g, top) {
+  var o = G.owl, st = G.stat;
+  g.hit = true; g.top = top; g.wob = 1;
+  st.bumps++;
+  if (top) st.high++; else st.low++;
+  var ks = kindStat(g.kind || 'plain');
+  ks.bump++; if (top) ks.hi++; else ks.lo++;
+  var had = G.mult > 1 || G.pips > 0;
+  G.mult = 1; G.pips = 0; G.run = 0;
+  G.skill = Math.max(0, G.skill - K.SK_BUMP);
+  /* a soft knock away from the branch — Pip carries on through the gap */
+  o.vy = top ? Math.max(o.vy * 0.3, 0.16 * V.ph) : Math.min(o.vy * 0.3, FLAP() * 0.55);
+  o.dizzy = 0.8;
+  o.squash = top ? 0.88 : 1.14;
+  if (G.testing) return;
+  if (had) G.multPop = -1;
+  var bl = top ? 'Too high' : 'Too low';
+  pop(bl, o.x + o.r * 1.4 + measure(ctx, bl, 30 * V.S) / 2, o.y + (top ? o.r * 0.9 : -o.r * 1.3), '#8a5a2e', true);
+  var ly = top ? g.y - g.half : g.y + g.half;
+  spark(g.x, ly, '#8fdc73', REDUCED ? 2 : 8, 150 * V.S, 0.6, 3 * V.S);
+  Snd.bonk();
 }
 
 function stepOwl(dt) {
   var o = G.owl, g = GRAV();
+  if (G.state === 'play' && gustAt(o.x)) g *= K.GUST_G;     /* an updraft: Pip floats */
   /* gentler pull while rising: a floaty, forgiving arc rather than a sharp one */
   var gg = o.vy < 0 ? g * 0.80 : g;
   o.vy = clamp(o.vy + gg * dt, -TERM(), TERM());
   o.y += o.vy * dt;
+  if (o.dizzy > 0) o.dizzy = Math.max(0, o.dizzy - dt);
 
   var top = CEIL() + o.r, bot = GND() - o.r;
   if (o.y < top) {                       /* soft ceiling — a graceful bounce, never a loss */
@@ -1687,7 +2175,7 @@ function stepOwl(dt) {
     if (o.vy < 0) {
       var iv = -o.vy;
       o.vy = iv * 0.34;
-      if (iv > 90 * V.S) { Snd.bounce(true); spark(o.x, top - o.r * 0.4, 'rgba(190,240,180,.9)', 7, 130 * V.S, 0.5, 2.6 * V.S); }
+      if (iv > 90 * V.S && !G.testing) { Snd.bounce(true); spark(o.x, top - o.r * 0.4, 'rgba(190,240,180,.9)', 7, 130 * V.S, 0.5, 2.6 * V.S); }
       o.squash = 0.90;
     }
   }
@@ -1697,10 +2185,11 @@ function stepOwl(dt) {
       var iv2 = o.vy;
       o.vy = -iv2 * 0.46;
       if (iv2 < 130 * V.S) o.vy = -Math.min(iv2 * 0.46, 60 * V.S);
-      if (iv2 > 110 * V.S) { Snd.bounce(false); spark(o.x, bot + o.r * 0.6, 'rgba(255,240,190,.9)', 9, 150 * V.S, 0.55, 3 * V.S); }
+      if (iv2 > 110 * V.S && !G.testing) { Snd.bounce(false); spark(o.x, bot + o.r * 0.6, 'rgba(255,240,190,.9)', 9, 150 * V.S, 0.55, 3 * V.S); }
       o.squash = 1.14;
     }
   }
+  if (G.testing) return;
 
   /* tilt follows vertical speed, damped so it never snaps */
   var want = clamp(o.vy / (TERM() * 0.82), -1, 1);
@@ -1732,15 +2221,20 @@ function stepOwl(dt) {
     if (o.blink > 1) o.blink = 1;
     if (o.blink < 0.5) o.blink = Math.max(0.02, o.blink);
   }
-  var tgt = null, bestD = 1e9;
-  for (var i = 0; i < G.items.length; i++) {
+  /* Pip looks at the next gap's middle, or the next thing to catch */
+  var tx = null, ty = 0, bestD = 1e9, i;
+  for (i = 0; i < G.gates.length; i++) {
+    var gt = G.gates[i];
+    if (gt.passed || gt.x < o.x) continue;
+    if (gt.x - o.x < bestD) { bestD = gt.x - o.x; tx = gt.x; ty = gt.y; }
+  }
+  for (i = 0; i < G.items.length; i++) {
     var it = G.items[i];
     if (it.x < o.x - o.r) continue;
-    var d = it.x - o.x;
-    if (d < bestD) { bestD = d; tgt = it; }
+    if (it.x - o.x < bestD) { bestD = it.x - o.x; tx = it.x; ty = it.y; }
   }
   var lx = 0.35, ly2 = 0;
-  if (tgt) { lx = clamp((tgt.x - o.x) / (V.w * 0.4), 0, 1); ly2 = clamp((tgt.y - o.y) / (V.h * 0.3), -1, 1); }
+  if (tx !== null) { lx = clamp((tx - o.x) / (V.w * 0.4), 0, 1); ly2 = clamp((ty - o.y) / (V.h * 0.3), -1, 1); }
   o.look += (lx - o.look) * Math.min(1, dt * 4);
   o.lookY += (ly2 - o.lookY) * Math.min(1, dt * 4);
 }
@@ -1757,38 +2251,79 @@ function stepItems(dt) {
     var bob = it.kind === 'fly' ? Math.sin(it.ph * 1.9) * 7 * V.S : Math.sin(it.ph * 1.4) * 3.5 * V.S;
     it.y = it.base + bob;
 
+    /* honest collection: no magnet, a reach no bigger than what visibly touches */
     if (G.state === 'play') {
-      var dx = o.x - it.x, dy = o.y - it.y;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      var hit = o.r * 0.74 + it.r * 1.22;
-      if (dist < hit * 1.75 && dist > 0.001) {
-        /* a light, forgiving pull once the child is nearly there */
-        var pull = (1 - dist / (hit * 1.75)) * 3.1;
-        it.base += (dy / dist) * pull * 60 * V.S * dt;
-        it.x += (dx / dist) * pull * 34 * V.S * dt;
-      }
-      if (dist < hit) { collect(it); G.items.splice(i, 1); continue; }
+      var dx = o.x - it.x, dy = o.y - it.y, hit = ITEM_HIT(it);
+      if (dx * dx + dy * dy < hit * hit) { collect(it); G.items.splice(i, 1); continue; }
     }
     if (it.x < -70 * V.S) G.items.splice(i, 1);
   }
 }
 
+function stepGates(dt) {
+  var o = G.owl, sp = G.speed * G.ease, hr = OWL_HR(), cw = GATE_CW();
+  for (var u = G.gusts.length - 1; u >= 0; u--) {
+    G.gusts[u].x0 -= sp * dt; G.gusts[u].x1 -= sp * dt;
+    if (G.gusts[u].x1 < -60 * V.S) G.gusts.splice(u, 1);
+  }
+  for (var i = G.gates.length - 1; i >= 0; i--) {
+    var g = G.gates[i];
+    g.x -= sp * dt;
+    g.age += dt;
+    if (g.ba) g.y = gateYAt(g, 0);
+    if (g.wob > 0) g.wob = Math.max(0, g.wob - dt * 1.5);
+    if (g.glow > 0) g.glow = Math.max(0, g.glow - dt * 1.8);
+    if (G.state === 'play') {
+      if (!g.hit && !g.passed && Math.abs(o.x - g.x) < cw) {
+        if (o.y - hr < g.y - g.half) bump(g, true);
+        else if (o.y + hr > g.y + g.half) bump(g, false);
+      }
+      if (!g.judged && o.x >= g.x) { g.judged = true; g.off = Math.abs(o.y - g.y); }
+      if (!g.passed && o.x > g.x + cw) {
+        g.passed = true;
+        G.stat.gates++;
+        kindStat(g.kind || 'plain').n++;
+        if (!g.hit) clearGate(g);
+      }
+    }
+    if (g.x < -110 * V.S) G.gates.splice(i, 1);
+  }
+  if (G.state === 'play') {
+    var lg = G.spawn.lastGate;
+    if (!lg || lg.x < V.w + 90 * V.S) nextGate();
+  }
+}
+
 function update(dt, real) {
   G.t += dt;
+  if (G.state === 'play') G.dd += (DIFF() - G.dd) * Math.min(1, dt * 1.2);
   G.speed = SPEED();
 
   if (G.state === 'play') {
     G.ease += (1 - G.ease) * Math.min(1, dt * 3.4);
+    var wasDusk = G.timeLeft <= DUSK;
     G.timeLeft -= real;
+    if (!wasDusk && G.timeLeft <= DUSK) { G.duskT = 0; if (!G.testing) Snd.multUp(4); }
+    if (G.duskT >= 0) G.duskT += dt;
     var secs = Math.ceil(G.timeLeft);
-    if (secs <= 3 && secs >= 1 && secs !== G.lastTick) { G.lastTick = secs; Snd.tick(secs === 1); }
+    if (secs <= 3 && secs >= 1 && secs !== G.lastTick) { G.lastTick = secs; if (!G.testing) Snd.tick(secs === 1); }
     if (G.timeLeft <= 0) { G.timeLeft = 0; endRound(); }
     stepOwl(dt);
-    G.spawn.next -= dt;
-    G.spawn.sinceFly += dt;
-    if (G.spawn.next <= 0) emitCluster();
-    G.streakT += dt;
-    if (G.streakT > 1.9) { G.streak = 0; G.streakT = 0; }
+    if (G.mult >= K.MAXM && G.state === 'play') {
+      /* ×4 is a state you can see and hear: a golden trail and a quick music line */
+      G.stat.x4T += dt;
+      if (!G.testing) {
+        G.trailT -= dt;
+        if (G.trailT <= 0) {
+          G.trailT = REDUCED ? 0.12 : 0.03;
+          var ow = G.owl;
+          G.parts.push({ k: 'spark', x: ow.x - ow.r * 0.7, y: ow.y + rr(-0.3, 0.4) * ow.r, vx: -rr(10, 40) * V.S, vy: rr(-20, 20) * V.S,
+            g: 0, life: REDUCED ? 0.5 : 0.75, t: 0, sz: rr(2.4, 4.2) * V.S, col: '#ffd45a', rot: 0, spin: 0 });
+        }
+        G.arpT -= dt;
+        if (G.arpT <= 0) { G.arpT = 0.25; Snd.arp(G.arpI++); }
+      }
+    } else { G.arpT = 0; }
   } else if (G.state === 'over') {
     G.overT += dt;
     G.ease += (0.14 - G.ease) * Math.min(1, dt * 1.6);
@@ -1821,37 +2356,20 @@ function update(dt, real) {
   }
 
   G.scroll += G.speed * G.ease * dt;
+  stepGates(dt);
   stepItems(dt);
+  if (G.testing) return;
   stepParticles(dt);
   stepAmbient(dt);
   G.scorePop = Math.max(0, G.scorePop - dt * 3.4);
+  if (G.multPop > 0) G.multPop = Math.max(0, G.multPop - dt * 2.2);
+  else if (G.multPop < 0) G.multPop = Math.min(0, G.multPop + dt * 2.2);
 }
 /* ==========================================================================================
    RENDER
    ========================================================================================== */
 function drawSky(g) {
-  g.fillStyle = ART.sky;
-  g.fillRect(0, 0, V.w, V.h);
-  /* sun + soft god rays */
-  var sx = V.w * 0.80, sy = V.h * 0.16;
-  blit(g, ART.sunGlow, sx - ART.sunGlow.w / 2, sy - ART.sunGlow.h / 2, 0.55);
-  g.save();
-  g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.055;
-  g.fillStyle = '#fff7d0';
-  for (var i = 0; i < 4; i++) {
-    var a = -0.95 + i * 0.16 + Math.sin(G.t * 0.09 + i) * 0.018;
-    var wdt = V.w * (0.045 + i * 0.014);
-    g.save();
-    g.translate(sx, sy - V.h * 0.1);
-    g.rotate(a);
-    g.beginPath();
-    g.moveTo(-wdt * 0.4, 0); g.lineTo(wdt * 0.4, 0);
-    g.lineTo(wdt * 1.5, V.h * 1.5); g.lineTo(-wdt * 1.5, V.h * 1.5);
-    g.closePath(); g.fill();
-    g.restore();
-  }
-  g.restore();
+  tileBand(g, ART.sky, 0, 0);
   /* clouds — spread over more of the sky on a tall screen so it never looks bare */
   var nC = V.portrait ? 7 : 4;
   for (var c = 0; c < nC; c++) {
@@ -1867,10 +2385,6 @@ function drawBackdrop(g) {
   var H = V.h;
   tileBand(g, ART.far, G.scroll * 0.18, H * 0.855 - ART.far.h, 0.95);
   /* atmosphere between the bands, for depth */
-  var hz = g.createLinearGradient(0, H * 0.50, 0, H * 0.90);
-  hz.addColorStop(0, 'rgba(216,244,238,0)');
-  hz.addColorStop(1, 'rgba(216,244,238,.34)');
-  g.fillStyle = hz; g.fillRect(0, H * 0.50, V.w, H * 0.40);
   tileBand(g, ART.mid, G.scroll * 0.40, H * 0.875 - ART.mid.h, 1);
   tileBand(g, ART.near, G.scroll * 0.64, H * 0.895 - ART.near.h, 1);
   tileBand(g, ART.shrub, G.scroll * 0.84, H * 0.893 - ART.shrub.h, 1);
@@ -1880,8 +2394,6 @@ function drawBackdrop(g) {
 function drawForeground(g) {
   tileBand(g, ART.canopy, G.scroll * 1.14, 0, 1);
   if (ART.fern) tileBand(g, ART.fern, G.scroll * 1.34, V.h - ART.fern.h * 0.92, 1);
-  g.fillStyle = ART.vignette;
-  g.fillRect(0, 0, V.w, V.h);
 }
 function drawMotes(g) {
   g.save();
@@ -1948,6 +2460,174 @@ function drawItems(g) {
     g.restore();
   }
 }
+function drawGates(g, list) {
+  list = list || G.gates;
+  var bb = ART.boughBody, sb = ART.stumpBody, bc = ART.boughCap, sc = ART.stumpCap, GW = ART.gateW;
+  var gy0 = GND(), S = V.S, o = G.owl;
+  for (var i = 0; i < list.length; i++) {
+    var gt = list[i];
+    if (gt.x < -GW * 1.2 || gt.x > V.w + GW * 1.2) continue;
+    var lipT = gt.y - gt.half, lipB = gt.y + gt.half;
+    var wob = gt.wob > 0 ? Math.sin(gt.wob * 16) * gt.wob * (REDUCED ? 0.015 : 0.045) : 0;
+
+    /* top: a hanging bough */
+    g.save();
+    if (wob && gt.top) { g.translate(gt.x, 0); g.rotate(wob); g.translate(-gt.x, 0); }
+    var capTop = lipT + 3 * S - bc.ay;
+    var bodyH = Math.min(bb.h, capTop + bc.h * 0.3);
+    if (bodyH > 0) g.drawImage(bb.c, 0, 0, bb.c.width, bodyH * bb.c.height / bb.h, gt.x - GW / 2, 0, GW, bodyH);
+    g.drawImage(bc.c, gt.x - bc.ax, capTop, bc.w, bc.h);
+    g.restore();
+
+    /* bottom: a mossy stump */
+    g.save();
+    if (wob && !gt.top) { g.translate(gt.x, gy0); g.rotate(wob); g.translate(-gt.x, -gy0); }
+    var capY = lipB - 3 * S - sc.ay;
+    var by = capY + sc.h * 0.6, bh = Math.min(sb.h, V.h - by);
+    if (bh > 0) g.drawImage(sb.c, 0, 0, sb.c.width, bh * sb.c.height / sb.h, gt.x - GW / 2, by, GW, bh);
+    g.drawImage(sc.c, gt.x - sc.ax, capY, sc.w, sc.h);
+    g.restore();
+
+    /* the hoop of light: fly through its middle for a Perfect */
+    if (gt.passed && gt.glow <= 0) continue;
+    var ry = gt.perf + o.r * 0.7, rx = Math.max(o.r * 0.5, ry * 0.42);
+    var pulse = REDUCED ? 0.5 : 0.5 + 0.5 * Math.sin(G.t * 3.2 + gt.id);
+    var gl = gt.glow, grow = 1 + (gl > 0 && !gt.hit ? (1 - gl) * 0.5 : 0);
+    var erx = rx * grow, ery = ry * grow;
+    g.save();
+    g.globalAlpha = gl > 0 ? gl : 1;
+    /* a warm inner glow, a dark keyline, a thick gold ring and a bright inner edge,
+       so it reads on pale sky, on foliage and at dusk */
+    g.fillStyle = 'rgba(255,214,90,' + (0.10 + pulse * 0.08).toFixed(3) + ')';
+    g.beginPath(); g.ellipse(gt.x, gt.y, erx, ery, 0, 0, TAU); g.fill();
+    g.lineWidth = 8 * S;
+    g.strokeStyle = 'rgba(92,54,12,.55)';
+    g.stroke();
+    g.lineWidth = (4.4 + pulse * 1.0) * S;
+    g.strokeStyle = gl > 0 ? '#ffd23f' : '#f6b62a';
+    g.stroke();
+    g.lineWidth = 1.6 * S;
+    g.strokeStyle = 'rgba(255,248,210,.95)';
+    g.beginPath(); g.ellipse(gt.x, gt.y, Math.max(1, erx - 2.2 * S), Math.max(1, ery - 2.2 * S), 0, 0, TAU); g.stroke();
+    /* a bobbing hoop shows its travel as two small arrows above and below */
+    if (gt.ba && !gt.passed) {
+      g.fillStyle = '#f6b62a'; g.strokeStyle = 'rgba(92,54,12,.55)'; g.lineWidth = 1.5 * S;
+      for (var sd = -1; sd <= 1; sd += 2) {
+        var ay = gt.y + sd * (ery + 9 * S), aw = 7 * S;
+        g.beginPath(); g.moveTo(gt.x - aw, ay); g.lineTo(gt.x + aw, ay); g.lineTo(gt.x, ay + sd * aw); g.closePath();
+        g.fill(); g.stroke();
+      }
+    }
+    g.restore();
+    /* the first time a new kind of hoop turns up, it is named once */
+    if (gt.tag && !gt.passed && gt.x + (gt.tagDx || 0) < V.w * 0.97 && gt.x + (gt.tagDx || 0) > o.x + o.r * 4) {
+      txt(g, gt.tag, clamp(gt.x + (gt.tagDx || 0), V.w * 0.18, V.w * 0.82), Math.max(gt.y - gt.half - 46 * S, TOPSAFE() + 14 * S),
+        { size: 22 * S, fill: '#fff2b0', stroke: 6 * S, strokeCol: 'rgba(92,52,22,.8)' });
+    }
+  }
+}
+/* updrafts: a soft shaft of warm light with feathery edges, dandelion seeds
+   drifting up through it and a few faint chevrons, so it reads as rising air */
+function bakeShaft() {
+  return bake(64, 64, function (g) {
+    var gr = g.createLinearGradient(0, 0, 64, 0);
+    gr.addColorStop(0, 'rgba(255,250,224,0)');
+    gr.addColorStop(0.2, 'rgba(255,246,206,.34)');
+    gr.addColorStop(0.5, 'rgba(255,251,228,.56)');
+    gr.addColorStop(0.8, 'rgba(255,246,206,.34)');
+    gr.addColorStop(1, 'rgba(255,250,224,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    var v = g.createLinearGradient(0, 0, 0, 64);
+    v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.12, 'rgba(0,0,0,0)');
+    v.addColorStop(0.88, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,1)');
+    g.globalCompositeOperation = 'destination-out';
+    g.fillStyle = v; g.fillRect(0, 0, 64, 64);
+  }, 1);
+}
+function bakeSeed() {
+  var s = 22 * V.S;
+  return bake(s, s, function (g) {
+    var c = s / 2;
+    g.strokeStyle = 'rgba(120,100,70,.75)'; g.lineWidth = s * 0.05; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(c, c); g.lineTo(c, s * 0.92); g.stroke();
+    g.fillStyle = '#8a6a44';
+    g.beginPath(); g.ellipse(c, s * 0.92, s * 0.05, s * 0.08, 0, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = s * 0.045;
+    g.beginPath();
+    for (var i = 0; i < 9; i++) {
+      var an = Math.PI + (i / 8) * Math.PI;
+      g.moveTo(c, c); g.lineTo(c + Math.cos(an) * s * 0.42, c + Math.sin(an) * s * 0.42);
+    }
+    g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.9)';
+    g.beginPath(); g.arc(c, c, s * 0.07, 0, TAU); g.fill();
+  });
+}
+function drawGusts(g) {
+  if (!G.gusts.length) return;
+  if (!ART.shaft) { ART.shaft = bakeShaft(); ART.seed = bakeSeed(); }
+  var S = V.S, top = TOPSAFE() - 20 * S, bot = GND() + 10 * S, span = bot - top;
+  var sd = ART.seed, rise = (REDUCED ? 25 : 80) * S;
+  g.save();
+  for (var i = 0; i < G.gusts.length; i++) {
+    var u = G.gusts[i];
+    if (u.x1 < -20 || u.x0 > V.w + 20) continue;
+    var w = u.x1 - u.x0, pad = w * 0.18;
+    g.globalAlpha = 1;
+    g.drawImage(ART.shaft.c, u.x0 - pad, top, w + pad * 2, span);
+    /* faint chevrons up the middle */
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath();
+    var rows = Math.max(3, Math.round(span / (150 * S))), cx = (u.x0 + u.x1) / 2, cw2 = 10 * S;
+    for (var r = 0; r < rows; r++) {
+      var yy = bot - ((r / rows) * span + G.t * rise * 0.8 + u.ph * 37) % span;
+      g.moveTo(cx - cw2, yy + cw2 * 0.7); g.lineTo(cx, yy); g.lineTo(cx + cw2, yy + cw2 * 0.7);
+    }
+    g.strokeStyle = 'rgba(150,110,40,.28)'; g.lineWidth = 6 * S; g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3.2 * S; g.stroke();
+    /* seeds drifting upward, each on its own sway */
+    var n = Math.max(7, Math.round(w * span / (6500 * S * S)));
+    for (var k = 0; k < n; k++) {
+      var f = (k * 0.618 + u.ph) % 1, sp = 0.7 + ((k * 0.37) % 1) * 0.6;
+      var yk = bot - ((f * span + G.t * rise * sp) % span);
+      var xk = u.x0 + w * (0.12 + 0.76 * ((k * 0.414 + u.ph * 0.3) % 1)) + (REDUCED ? 0 : Math.sin(G.t * 1.6 + k) * 8 * S);
+      var edge = Math.min(1, (yk - top) / (span * 0.12), (bot - yk) / (span * 0.12));
+      g.globalAlpha = clamp(edge, 0, 1) * 0.9;
+      g.save(); g.translate(xk, yk); g.rotate(REDUCED ? 0 : Math.sin(G.t * 2 + k) * 0.35);
+      g.drawImage(sd.c, -sd.w / 2, -sd.h / 2, sd.w, sd.h);
+      g.restore();
+    }
+  }
+  g.restore();
+}function drawDizzy(g) {
+  var o = G.owl;
+  if (!(o.dizzy > 0)) return;
+  var a = Math.min(1, o.dizzy / 0.3);
+  g.save();
+  g.globalAlpha = a;
+  g.fillStyle = '#ffe680'; g.strokeStyle = '#a8742a'; g.lineWidth = 1.4 * V.S;
+  for (var i = 0; i < 3; i++) {
+    var ang = (REDUCED ? 0 : G.t * 6) + i * TAU / 3;
+    var x = o.x + Math.cos(ang) * o.r * 0.9, y = o.y - o.r * 1.45 + Math.sin(ang) * o.r * 0.25;
+    var rr2 = o.r * 0.2;
+    g.beginPath();
+    for (var k = 0; k < 10; k++) {
+      var an = -Math.PI / 2 + k * Math.PI / 5, rad = k % 2 ? rr2 * 0.45 : rr2;
+      g[k ? 'lineTo' : 'moveTo'](x + Math.cos(an) * rad, y + Math.sin(an) * rad);
+    }
+    g.closePath(); g.fill(); g.stroke();
+  }
+  g.restore();
+}
+/* the title card shows one hoop beside Pip, so the goal reads before any words do */
+function titleGate() {
+  var c = V.ph * K.CLEAR0 / 2;
+  return { x: V.w * (V.portrait ? 0.66 : 0.86), y: V.h * (V.portrait ? 0.46 : 0.58), c: c, half: c + 27 * V.S * 0.62, perf: c * K.PERF, passed: false, hit: false, wob: 0, glow: 0, id: 0 };
+}
+function duskAmt() {
+  if (G.state === 'title' || (G.state === 'menu' && G.prev === 'title')) return 0;
+  return clamp((DUSK - G.timeLeft) / 3, 0, 1);
+}
 function drawOwlShadow(g) {
   var o = G.owl, gy = GND() + V.h * 0.028;
   var t = clamp((gy - o.y) / (V.h * 0.6), 0, 1);
@@ -1994,6 +2674,37 @@ function drawHUD(g) {
     { size: numSize, fill: '#2f6b3c', align: 'right' });
   g.restore();
 
+  /* --- the chain: multiplier plus the dots that fill toward the next one --- */
+  var bw = 100 * S, bh = ph * 0.86;
+  var bx = V.portrait ? sx0 : sx0 + sw + 10 * S;
+  var by = V.portrait ? top + ph + 8 * S : top + (ph - bh) / 2;
+  var mp = G.multPop;
+  g.save();
+  g.translate(bx + bw / 2, by + bh / 2);
+  if (mp > 0) g.scale(1 + mp * 0.16, 1 + mp * 0.16);
+  if (mp < 0 && !REDUCED) g.translate(Math.sin(mp * 30) * 3 * S * -mp, 0);
+  g.translate(-(bx + bw / 2), -(by + bh / 2));
+  pill(g, bx, by, bw, bh, bh / 2);
+  var hot = G.mult > 1;
+  var full = G.mult >= K.MAXM;
+  if (full) {
+    /* ×4 is a state: the badge turns gold and breathes */
+    g.save();
+    g.globalAlpha = REDUCED ? 0.9 : 0.75 + 0.25 * Math.sin(G.t * 5);
+    g.fillStyle = '#ffd45a';
+    rrect(g, bx, by, bw, bh, bh / 2); g.fill();
+    g.restore();
+  }
+  txt(g, '\u00d7' + G.mult, bx + 14 * S, by + bh / 2 + 1 * S,
+    { size: 24 * S, fill: full ? '#8a4a06' : hot ? '#e0872c' : '#8d9b86', align: 'left' });
+  for (var d = 0; d < K.PIPS; d++) {
+    var on = full || d < G.pips;
+    g.beginPath(); g.arc(bx + 56 * S + d * 14 * S, by + bh / 2, 5 * S, 0, TAU);
+    g.fillStyle = on ? (full ? '#fff6d0' : '#ffc21f') : 'rgba(140,160,135,.30)'; g.fill();
+    if (on) { g.lineWidth = 1.5 * S; g.strokeStyle = '#d9860f'; g.stroke(); }
+  }
+  g.restore();
+
   /* --- timer, centre --- */
   var tw = 108 * S;
   var tx = W / 2 - tw / 2;
@@ -2011,15 +2722,29 @@ function drawHUD(g) {
   txt(g, String(Math.ceil(G.timeLeft)), tx + tw - 15 * S, top + ph / 2 + 1 * S,
     { size: 27 * S, fill: '#3d5a44', align: 'right' });
 
-  /* --- one-line control hint, bottom (live play only, so it never fights a panel) --- */
+  /* --- dusk arrives: one short banner, then the fireflies say the rest --- */
+  if (G.duskT >= 0 && G.duskT < 3.0 && (G.state === 'play' || G.state === 'held' || G.state === 'menu')) {
+    var da = G.duskT < 0.3 ? G.duskT / 0.3 : G.duskT > 2.4 ? (3.0 - G.duskT) / 0.6 : 1;
+    var dsub = DUSK_SUB[G.duskKind] || '';
+    g.save(); g.globalAlpha = clamp(da, 0, 1);
+    txt(g, 'Firefly dusk!', W / 2, H * 0.30,
+      { size: Math.min(34 * S, W * 0.09), fill: '#fff2b0', stroke: 7 * S, strokeCol: 'rgba(92,52,22,.75)' });
+    if (dsub) txt(g, dsub, W / 2, H * 0.30 + 34 * S,
+      { size: fitText(g, dsub, 20 * S, W * 0.9), fill: '#fff8e0', stroke: 5 * S, strokeCol: 'rgba(92,52,22,.7)' });
+    g.restore();
+  }
+
+  /* --- one-line control hint, bottom (the first seconds of live play only) --- */
   if (G.state !== 'play' && !(G.state === 'menu' && G.prev === 'play')) return;
-  var hint = Touch.on ? 'Tap the screen to fly' : 'Press Space to fly';
+  var age = ROUND - G.timeLeft;
+  if (age > 14) return;
+  var hint = Touch.on ? 'Tap to flap through the hoops' : 'Space or click to flap';
   var hs = 17 * S;
   var hw = measure(g, hint, hs) + (Touch.on ? 58 * S : 74 * S);
   var hh = 34 * S;
   var hx = W / 2 - hw / 2, hy = H - hh - H * 0.028;
   g.save();
-  g.globalAlpha = G.state === 'play' ? 0.82 : 0.95;
+  g.globalAlpha = (G.state === 'play' ? 0.85 : 0.95) * clamp((14 - age) / 1.5, 0, 1);
   pill(g, hx, hy, hw, hh, hh / 2);
   var ix = hx + 15 * S;
   if (Touch.on) {
@@ -2027,7 +2752,7 @@ function drawHUD(g) {
     g.beginPath(); g.arc(ix + 8 * S, hy + hh / 2, 6.5 * S, 0, TAU); g.stroke();
     g.globalAlpha *= 0.55;
     g.beginPath(); g.arc(ix + 8 * S, hy + hh / 2, 11 * S, -0.9, 0.9); g.stroke();
-    g.globalAlpha = G.state === 'play' ? 0.82 : 0.95;
+    g.globalAlpha = (G.state === 'play' ? 0.85 : 0.95) * clamp((14 - age) / 1.5, 0, 1);
     ix += 24 * S;
   } else {
     g.fillStyle = '#f2f6ee'; g.strokeStyle = '#c3d3bd'; g.lineWidth = 1.6 * S;
@@ -2066,8 +2791,8 @@ function drawTitle(g) {
   var big = Math.min(W * 0.115, H * 0.115);
   txt(g, 'Owlet Grove', W / 2, H * 0.235,
     { size: big, fill: ['#ffffff', '#fff2c6'], stroke: big * 0.15, strokeCol: 'rgba(28,74,54,.72)' });
-  txt(g, '60 seconds  ·  fly, collect, no way to lose', W / 2, H * 0.235 + big * 0.68,
-    { size: big * 0.27, fill: '#eafff2', stroke: big * 0.07, strokeCol: 'rgba(28,74,54,.6)' });
+  txt(g, '60 seconds  ·  flap through the hoops  ·  no way to lose', W / 2, H * 0.235 + big * 0.68,
+    { size: Math.min(big * 0.27, W * 0.034), fill: '#eafff2', stroke: big * 0.07, strokeCol: 'rgba(28,74,54,.6)' });
 
   /* value legend */
   var s = Math.min(52 * S, W * 0.11);
@@ -2077,7 +2802,7 @@ function drawTitle(g) {
   legendRow(g, W / 2, ly, 'berry', '2', s);
   legendRow(g, W / 2 + gapx, ly, 'fly', '5', s);
 
-  var cta = Touch.on ? 'Tap to start' : 'Press Space to start';
+  var cta = Touch.on ? 'Tap to start' : 'Press Space or click to start';
   var pulse = REDUCED ? 1 : 1 + Math.sin(G.t * 3.2) * 0.035;
   g.save();
   g.translate(W / 2, H * 0.845); g.scale(pulse, pulse);
@@ -2088,6 +2813,54 @@ function drawTitle(g) {
   }
   g.restore();
 }
+/* the one line of coaching on the end card: honest, about timing, and about the
+   kind of hoop that caused the most trouble when one clearly did */
+var KIND_TIP = {
+  gust:  { hi: 'In updrafts, wait a moment longer: each flap lifts more.', lo: 'In updrafts, one small flap is enough.' },
+  bob:   { hi: 'On bobbing hoops, wait for the hoop to swing up.', lo: 'On bobbing hoops, flap sooner as it swings up.' },
+  pair:  { hi: 'On double hoops, stay low through the first one.', lo: 'On double hoops, flap a little sooner for the first.' },
+  pair2: { hi: 'On double hoops, let Pip sink before the second.', lo: 'On double hoops, flap early for the second.' }
+};
+function worstKind(s) {
+  var ks = s.kinds || {}, base = ks.plain && ks.plain.n ? ks.plain.bump / ks.plain.n : 0;
+  var best = null, bestR = 0;
+  for (var k in KIND_TIP) {
+    var q = ks[k];
+    if (!q || q.bump < 2) continue;
+    var r = q.bump / q.n;
+    /* only when this kind clearly went worse than the ordinary hoops */
+    if (r >= base + 0.15 && r > bestR) { bestR = r; best = k; }
+  }
+  return best;
+}
+function timingTip(s) {
+  s = s || G.stat;
+  if (s.gates === 0) return 'Flap through the glowing hoops!';
+  if (s.bumps === 0 && s.perfect >= s.clean * 0.6) return 'No bumps, and mostly Perfects. Wow!';
+  if (s.bumps === 0) return 'No bumps! Now aim for the middle.';
+  var wk = worstKind(s);
+  if (wk) { var q = s.kinds[wk]; return KIND_TIP[wk][q.lo > q.hi ? 'lo' : 'hi']; }
+  if (s.low > s.high) return 'Most bumps were low: flap a moment sooner.';
+  if (s.high > s.low) return 'Most bumps were high: wait a moment longer.';
+  return 'Aim so the top of each hop is mid-hoop.';
+}
+function fitText(g, s, size, maxW) {
+  var w = measure(g, s, size);
+  return w > maxW ? size * maxW / w : size;
+}
+function starsFor(score, st) {
+  st = st || { bumps: 1, gates: 0, perfect: 0 };
+  if (score >= K.STAR3 || (st.bumps === 0 && st.gates >= K.STAR3_GATES && score >= K.STAR2_Q)) return 3;
+  if (score >= K.STAR2 || (score >= K.STAR2_Q && st.perfect >= K.STAR2_P)) return 2;
+  return 1;
+}
+/* what the next star asks for, in a child's words */
+function nextStarLine(score, st) {
+  var n = starsFor(score, st);
+  if (n === 3) return '';
+  if (n === 2) return 'Next star: ' + K.STAR3 + ' points, or a round with no bumps';
+  return 'Next star: ' + K.STAR2 + ' points, or ' + K.STAR2_P + ' Perfects';
+}
 function drawOver(g) {
   var W = V.w, H = V.h, S = V.S * (V.portrait ? 1.28 : 1);
   var a = Math.min(1, G.overT / 0.4);
@@ -2096,26 +2869,25 @@ function drawOver(g) {
   g.fillStyle = 'rgba(14,48,40,.36)';
   g.fillRect(0, 0, W, H);
 
-  var pw = Math.min(W * 0.86, 420 * S), phh = Math.min(H * 0.66, 340 * S);
-  var px = W / 2 - pw / 2, py = H / 2 - phh / 2;
+  var pw = Math.min(W * 0.88, 440 * S), phh = Math.min(H * 0.80, 430 * S);
+  var px = W / 2 - pw / 2, py = H / 2 - phh / 2 - (V.portrait ? 0 : 10 * S);
   var rise = (1 - easeOut(Math.min(1, G.overT / 0.5))) * 26 * S;
+  var inner = pw - 36 * S;
   g.translate(0, rise);
   g.fillStyle = 'rgba(18,52,42,.22)';
   rrect(g, px + 2 * S, py + 5 * S, pw, phh, 26 * S); g.fill();
-  var pg = g.createLinearGradient(0, py, 0, py + phh);
-  pg.addColorStop(0, 'rgba(255,253,246,.97)'); pg.addColorStop(1, 'rgba(253,243,226,.97)');
-  g.fillStyle = pg;
+  g.fillStyle = 'rgba(255,251,240,.97)';
   rrect(g, px, py, pw, phh, 26 * S); g.fill();
 
-  txt(g, 'Time\u2019s up!', W / 2, py + phh * 0.135, { size: Math.min(30 * S, pw * 0.10), fill: '#2f6b3c' });
-  txt(g, String(G.score), W / 2, py + phh * 0.335, { size: Math.min(74 * S, pw * 0.24), fill: '#e0872c' });
-  txt(g, G.score === 1 ? 'point' : 'points', W / 2, py + phh * 0.455, { size: 15 * S, fill: '#8d9b86' });
+  txt(g, 'Time\u2019s up!', W / 2, py + phh * 0.085, { size: Math.min(28 * S, pw * 0.09), fill: '#2f6b3c' });
+  txt(g, String(G.score), W / 2, py + phh * 0.225, { size: Math.min(66 * S, pw * 0.2), fill: '#e0872c' });
+  txt(g, G.score === 1 ? 'point' : 'points', W / 2, py + phh * 0.315, { size: 14 * S, fill: '#7d8b76' });
 
   /* stars */
-  var stars = G.score >= 100 ? 3 : G.score >= 50 ? 2 : 1;
+  var stars = starsFor(G.score, G.stat);
   var sr = Math.min(15 * S, pw * 0.045), sgap = sr * 3.1;
   for (var i = 0; i < 3; i++) {
-    var sx = W / 2 + (i - 1) * sgap, sy = py + phh * 0.565;
+    var sx = W / 2 + (i - 1) * sgap, sy = py + phh * 0.385;
     var on = i < stars;
     var appear = clamp((G.overT - 0.35 - i * 0.16) / 0.3, 0, 1);
     g.save();
@@ -2133,28 +2905,43 @@ function drawOver(g) {
     if (on) { g.lineWidth = 2 * S; g.strokeStyle = '#e8971a'; g.stroke(); }
     g.restore();
   }
+  var nxt = nextStarLine(G.score, G.stat);
+  if (nxt) txt(g, nxt, W / 2, py + phh * 0.448, { size: fitText(g, nxt, 12.5 * S, inner), fill: '#7d8b76', weight: 700 });
 
-  /* breakdown */
-  var isz = Math.min(30 * S, pw * 0.085);
-  var bg2 = Math.min(pw * 0.24, 92 * S);
-  var by = py + phh * 0.715;
+  /* what was caught */
+  var isz = Math.min(28 * S, pw * 0.08);
+  var bg2 = Math.min(pw * 0.25, 94 * S);
+  var by = py + phh * 0.515;
   var names = ['leaf', 'berry', 'fly'], vals = [1, 2, 5];
   for (var j = 0; j < 3; j++) {
     var bx = W / 2 + (j - 1) * bg2;
     g.drawImage(ART[names[j]].c, bx - isz / 2 - isz * 0.42, by - isz / 2, isz, isz);
-    txt(g, '\u00d7' + G.counts[vals[j]], bx + isz * 0.34, by + 1 * S, { size: 16 * S, fill: '#5b6b57', align: 'left' });
+    txt(g, '\u00d7' + G.counts[vals[j]], bx + isz * 0.34, by + 1 * S, { size: 15 * S, fill: '#4f5f4b', align: 'left' });
   }
+
+  /* how the flying went: the honest part */
+  var st = G.stat;
+  var l1 = 'Hoops ' + st.clean + ' of ' + st.gates + '  \u00b7  Perfect ' + st.perfect;
+  var l2 = 'Longest run ' + st.bestRun + '  \u00b7  Top multiplier \u00d7' + st.maxMult;
+  txt(g, l1, W / 2, py + phh * 0.6, { size: fitText(g, l1, 16 * S, inner), fill: '#2f6b3c' });
+  txt(g, l2, W / 2, py + phh * 0.67, { size: fitText(g, l2, 14 * S, inner), fill: '#5b6b57', weight: 700 });
+  var tip = timingTip();
+  g.fillStyle = 'rgba(126,196,124,.18)';
+  var tipH = 30 * S;
+  rrect(g, px + 14 * S, py + phh * 0.755 - tipH / 2, pw - 28 * S, tipH, tipH / 2); g.fill();
+  txt(g, tip, W / 2, py + phh * 0.755 + 1 * S, { size: fitText(g, tip, 15 * S, inner - 12 * S), fill: '#3a5540' });
 
   if (G.newBest) {
-    txt(g, 'New best!', W / 2, py + phh * 0.855, { size: 17 * S, fill: '#e0872c' });
+    txt(g, 'New best!', W / 2, py + phh * 0.885, { size: 17 * S, fill: '#e0872c' });
   } else if (G.best > 0) {
-    txt(g, 'Best  ' + G.best, W / 2, py + phh * 0.855, { size: 15 * S, fill: '#9aa694' });
+    txt(g, 'Best  ' + G.best, W / 2, py + phh * 0.885, { size: 15 * S, fill: '#7d8b76' });
   }
 
-  var cta = Touch.on ? 'Tap to fly again' : 'Press Space to fly again';
+  var cta = Touch.on ? 'Tap to fly again' : 'Space or click to fly again';
   var pulse = REDUCED ? 1 : 1 + Math.sin(G.t * 3.2) * 0.04;
   g.save();
-  g.translate(W / 2, Math.min(py + phh + 40 * S, H - 34 * S));
+  g.globalAlpha = clamp((G.overT - (OVER_GUARD - 0.35)) / 0.35, 0, 1);
+  g.translate(W / 2, Math.min(py + phh + 36 * S, H - 30 * S));
   g.scale(pulse, pulse);
   txt(g, cta, 0, 0, { size: Math.min(23 * S, pw * 0.072), fill: '#ffffff', stroke: 6 * S, strokeCol: 'rgba(28,74,54,.75)' });
   g.restore();
@@ -2165,7 +2952,7 @@ function drawPaused(g) {
   g.fillStyle = 'rgba(14,48,40,.30)';
   g.fillRect(0, 0, V.w, V.h);
   txt(g, 'Paused', V.w / 2, V.h * 0.46, { size: Math.min(40 * V.S, V.w * 0.1), fill: '#fff', stroke: 8 * V.S, strokeCol: 'rgba(28,74,54,.7)' });
-  txt(g, Touch.on ? 'Tap to carry on' : 'Press Space to carry on', V.w / 2, V.h * 0.56,
+  txt(g, Touch.on ? 'Tap to carry on' : 'Space or click to carry on', V.w / 2, V.h * 0.56,
     { size: Math.min(19 * V.S, V.w * 0.05), fill: '#eafff2', stroke: 5 * V.S, strokeCol: 'rgba(28,74,54,.65)' });
   g.restore();
 }
@@ -2175,10 +2962,26 @@ function render() {
   g.save();
   drawSky(g);
   drawBackdrop(g);
+  /* dusk warms only the scenery, so the fireflies and the hoops stay vivid on it */
+  var dk = duskAmt();
+  if (dk > 0) {
+    g.fillStyle = 'rgba(214,96,92,' + (0.22 * dk).toFixed(3) + ')'; g.fillRect(0, 0, V.w, V.h);
+    g.save(); g.globalAlpha = dk; g.fillStyle = ART.duskGrad; g.fillRect(0, 0, V.w, V.h * 0.7); g.restore();
+  }
   drawMotes(g);
+  if (G.state === 'title' || (G.state === 'menu' && G.prev === 'title')) drawGates(g, [titleGate()]);
+  else { drawGusts(g); drawGates(g); }
   drawItems(g);
   drawOwlShadow(g);
+  if (G.mult >= K.MAXM && G.state !== 'title' && !(G.state === 'menu' && G.prev === 'title')) {
+    /* at ×4 Pip glows */
+    var hw = G.owl.r * (4.2 + (REDUCED ? 0 : Math.sin(G.t * 5) * 0.3));
+    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55;
+    g.drawImage(ART.flyGlow.c, G.owl.x - hw / 2, G.owl.y - hw / 2, hw, hw);
+    g.restore();
+  }
   drawOwl(g, G.owl, G.t);
+  drawDizzy(g);
   drawParticles(g);
   drawForeground(g);
   g.restore();
@@ -2218,10 +3021,13 @@ function primary() {
   if (G.state === 'play') { flap(); return; }
   if (G.state === 'held') { G.state = 'play'; G.ease = 0.3; return; }
   if (G.state === 'over') {
-    if (now - lastActionAt < 500 || G.overT < 0.85) return;   /* no accidental instant restart */
+    /* a child tapping through the whistle must get to see the card: presses
+       only count once it is fully up and the "fly again" line has appeared */
+    if (now - lastActionAt < 500 || G.overT < OVER_GUARD) return;
     startRound(); lastActionAt = now;
   }
 }
+var OVER_GUARD = 1.6;
 function setMenu(open) {
   if (open === menuOpen) return;
   menuOpen = open;
@@ -2243,23 +3049,42 @@ function setMenu(open) {
 
 document.addEventListener('keydown', function (e) {
   if (e.repeat) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   var k = e.key;
-  if (k === ' ' || k === 'Spacebar' || e.code === 'Space') {
+  if (k === 'h' || k === 'H') {
     e.preventDefault();
-    document.body.classList.add('has-keys');
-    primary();
+    location.href = '../index.html';
   } else if (k === 'q' || k === 'Q') {
     e.preventDefault();
     document.body.classList.add('has-keys');
     Snd.unlock();
     setMenu(!menuOpen);
+  } else if (k === 'Escape' || k === 'Esc') {
+    e.preventDefault();
+    if (menuOpen) setMenu(false);
+    else if (G.state === 'play' || G.state === 'held') { Snd.unlock(); setMenu(true); }
+  } else if (menuOpen) {
+    return;                                /* let Enter / Space work the menu's own buttons */
+  } else if (k === ' ' || k === 'Spacebar' || e.code === 'Space' || k === 'Enter' || k === 'ArrowUp' || k === 'Up' || k === 'w' || k === 'W') {
+    e.preventDefault();
+    document.body.classList.add('has-keys');
+    primary();
   }
 }, { passive: false });
 
 /* Space must never scroll or re-trigger a focused button. */
 document.addEventListener('keyup', function (e) {
-  if (e.code === 'Space') e.preventDefault();
+  if (e.code === 'Space' && !menuOpen) e.preventDefault();
 }, { passive: false });
+
+/* --- mouse / pen: a click anywhere on the game flaps (touch has its own path below) --- */
+cv.addEventListener('pointerdown', function (e) {
+  if (e.pointerType === 'touch') return;
+  if (e.button !== undefined && e.button !== 0) return;
+  e.preventDefault();
+  primary();
+}, { passive: false });
+cv.addEventListener('mousedown', function (e) { e.preventDefault(); });
 
 /* --- touch: a tap anywhere flaps, but never through the UI chrome --- */
 function fromUI(t) {
@@ -2339,14 +3164,20 @@ function labelControls() {
   var men = document.getElementById('ctrlMenu');
   var row = fly.closest ? fly.closest('.row') : null;
   var ic = row ? row.querySelector('.ic') : null;
+  var flySub = document.getElementById('ctrlFlySub');
+  var menSub = document.getElementById('ctrlMenuSub');
   if (Touch.on) {
     fly.innerHTML = 'Tap anywhere to flap';
+    flySub.innerHTML = 'Each tap lifts Pip; gravity does the rest. A tap also starts a round.';
     men.innerHTML = 'Tap <b>Menu</b> for this page';
+    menSub.innerHTML = 'It pauses the round. Resume carries on exactly where it stopped; the house button goes back to all games.';
     if (ic) ic.innerHTML = ICON_TAP;
     document.body.classList.remove('has-keys');
   } else {
-    fly.innerHTML = 'Press <kbd>Space</kbd> to flap';
+    fly.innerHTML = 'Press <kbd>Space</kbd> or click to flap';
+    flySub.innerHTML = 'Each flap lifts Pip; gravity does the rest. <kbd>Enter</kbd> or <kbd>&uarr;</kbd> also flap and start a round.';
     men.innerHTML = 'Press <kbd>Q</kbd> for this menu';
+    menSub.innerHTML = 'It pauses the round; <kbd>Q</kbd> or <kbd>Esc</kbd> closes it and play carries on exactly where it stopped. <kbd>H</kbd> goes back to all games.';
     if (ic) ic.innerHTML = ICON_KEY;
     document.body.classList.add('has-keys');
   }
@@ -2371,19 +3202,25 @@ window.addEventListener('blur', function () {
    ========================================================================================== */
 var resizeTimer = null;
 function rebuild() {
-  var ow = V.w, oh = V.h;
+  var ow = V.w, oh = V.h, oph = V.ph;
   layout();
   buildScene();
   seedAmbient();
   /* keep anything already in flight inside the new play area */
   if (ow > 0 && oh > 0 && (ow !== V.w || oh !== V.h)) {
-    var kx = V.w / ow, ky = V.h / oh;
+    var kx = V.w / ow, ky = V.h / oh, kp = V.ph / oph;
     for (var i = 0; i < G.items.length; i++) {
       var it = G.items[i];
       it.x *= kx; it.base *= ky; it.y *= ky;
       it.r = ITEM[it.kind].r * V.S;
       it.base = clamp(it.base, ITEM_TOP() + it.r + 8 * V.S, GND() - it.r - 8 * V.S);
     }
+    for (var j = 0; j < G.gates.length; j++) {
+      var gt = G.gates[j];
+      gt.x *= kx; gt.y *= ky; gt.y0 *= ky; gt.ba *= kp; gt.c *= kp; gt.perf *= kp;
+      gt.half = gt.c + 27 * V.S * 0.62;
+    }
+    for (var u = 0; u < G.gusts.length; u++) { G.gusts[u].x0 *= kx; G.gusts[u].x1 *= kx; }
     G.owl.y *= ky;
     G.parts.length = 0;
     G.pops.length = 0;
@@ -2401,6 +3238,305 @@ window.addEventListener('orientationchange', function () {
   resizeTimer = setTimeout(rebuild, 260);
 });
 
+/* ==========================================================================================
+   BOTS + SELF-TESTS — open with ?test=1. Bots play real rounds through the same
+   update() the game uses (no drawing, no sound), so every balance claim in the
+   README is checked here rather than hoped for.
+   ========================================================================================== */
+var GEO = { land: [1138, 640], port: [470, 1017] };
+
+/* where Pip would be after T seconds, flapping once at tf (or never if tf < 0) */
+var PRED_GK = 1;                 /* a bot's misjudgement of gravity (1 = exact) */
+function predictY(y, vy, T, tf, step) {
+  var g = GRAV() * PRED_GK, term = TERM(), top = CEIL() + G.owl.r, bot = GND() - G.owl.r;
+  var flapped = tf < 0, ox = G.owl.x, sp = G.speed * G.ease, gusty = G.gusts.length > 0;
+  for (var t = 0; t < T - 1e-6; t += step) {
+    if (!flapped && t >= tf - 1e-6) { vy = FLAP(); flapped = true; }
+    var g1 = gusty && gustAt(ox + sp * t) ? g * K.GUST_G : g;
+    var gg = vy < 0 ? g1 * 0.8 : g1;
+    vy = clamp(vy + gg * step, -term, term);
+    y += vy * step;
+    if (y < top) { y = top; if (vy < 0) vy = -vy * 0.34; }
+    if (y > bot) { y = bot; if (vy > 0) vy = -Math.min(vy * 0.46, 60 * V.S); }
+  }
+  return y;
+}
+function nextGateAhead() {
+  var o = G.owl, cw = GATE_CW(), best = null;
+  for (var i = 0; i < G.gates.length; i++) {
+    var g = G.gates[i];
+    if (g.passed || g.x + cw < o.x) continue;
+    if (!best || g.x < best.x) best = g;
+  }
+  return best;
+}
+function gauss(r) { var u = 1 - r(), v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * v); }
+
+/* A child who aims. sigma is their timing error in seconds; greed is whether they
+   go for fireflies (true) or keep to leaves, berries and the middle of each hoop. */
+function botAim(sigma, greed, gk, horizon) {
+  horizon = horizon || 1.0;
+  return function (mem, dt) {
+    var o = G.owl, sp = Math.max(1, G.speed * G.ease);
+    if (mem.pending >= 0) {
+      mem.pending -= dt;
+      if (mem.pending <= 0) { mem.pending = -1; mem.cool = 0.12; return true; }
+      return false;
+    }
+    if (mem.cool > 0) { mem.cool -= dt; return false; }
+    var g = nextGateAhead();
+    var tg = g ? (g.x - o.x) / sp : 9;
+    var ty = g ? g.y : V.h * 0.5, T = tg;
+    /* something worth catching before the hoop? */
+    var pick = null, pv = 0;
+    for (var i = 0; greed !== 'none' && i < G.items.length; i++) {
+      var it = G.items[i];
+      if (it.x < o.x + o.r * 0.3) continue;
+      var ti = (it.x - o.x) / sp;
+      if (g && it.x > g.x) continue;
+      var d = ITEM[it.kind];
+      if (d.v === 5 && !(greed === true || (greed === 'smart' && (G.mult <= 2 || G.timeLeft <= DUSK)) ||
+        (G.timeLeft <= DUSK && G.duskKind !== 'scatter'))) continue;   /* dusk swarm and lanterns sit on the line: everyone takes them */
+      if (ti > tg - (d.v === 5 ? 0.18 : 0.45)) continue;
+      var val = d.v / (1 + ti);
+      if (val > pv) { pv = val; pick = it; }
+    }
+    if (g && !pick) ty = gateYAt(g, T);
+    if (pick) { ty = pick.base; T = (pick.x - o.x) / sp; }
+    var step = 1 / 60, w = pick ? 0 : GATE_CW() / sp;
+    /* the hoop after this one: later flaps can only lift Pip, so ending up too
+       high for it is the one mistake that cannot be fixed afterwards */
+    var g2 = null;
+    for (var j = 0; g && j < G.gates.length; j++) {
+      var q = G.gates[j];
+      if (q !== g && q.x > g.x && (!g2 || q.x < g2.x)) g2 = q;
+    }
+    var T2 = g2 ? (g2.x - o.x) / sp : 99, ty2 = g2 ? gateYAt(g2, T2) - g2.c * 0.6 : 0;
+    /* how far from the aim Pip would be, worst case, while crossing the hoop */
+    var err = function (tf) {
+      var e = 0;
+      for (var k = -1; k <= 1; k++) {
+        var tt = T + k * w;
+        if (tt <= 0) continue;
+        e = Math.max(e, Math.abs(predictY(o.y, o.vy, tt, tf, step) - ty));
+      }
+      if (T2 < 1.6) e = Math.max(e, (ty2 - predictY(o.y, o.vy, T2, tf, step)) * 1.5);
+      return e;
+    };
+    /* a reactive flyer misreads the fall a little differently each time */
+    PRED_GK = gk ? 1 + gauss(mem.rng) * gk : 1;
+    if (T < horizon) {
+      var bestT = -1, bestE = err(-1);
+      for (var tf = 0; tf < T; tf += 1 / 30) {
+        var e = err(tf);
+        if (e < bestE - 0.5) { bestE = e; bestT = tf; }
+      }
+      PRED_GK = 1;
+      if (bestT >= 0 && bestT <= 0.2) { mem.pending = Math.max(0, bestT + gauss(mem.rng) * sigma); }
+      return false;
+    }
+    /* far from anything: steer toward the target height, flapping only when now
+       is better than any later moment */
+    var Hz = 0.6, eN = Math.abs(predictY(o.y, o.vy, Hz, -1, 1 / 30) - ty), bt = -1, be = eN;
+    for (var tf2 = 0; tf2 < Hz; tf2 += 1 / 30) {
+      var e2 = Math.abs(predictY(o.y, o.vy, Hz, tf2, 1 / 30) - ty);
+      if (e2 < be - 0.5) { be = e2; bt = tf2; }
+    }
+    PRED_GK = 1;
+    if (bt >= 0 && bt <= 0.04) mem.pending = Math.max(0, bt + gauss(mem.rng) * sigma);
+    return false;
+  };
+}
+/* flaps on a steady beat and never looks */
+function botRhythm(period) {
+  return function (mem, dt) { mem.t += dt; if (mem.t >= period) { mem.t -= period; return true; } return false; };
+}
+/* keeps Pip around the middle of the screen and ignores the hoops */
+function botHold(mem) {
+  var o = G.owl;
+  return o.y > V.h * 0.5 && o.vy > 0;
+}
+/* mashes at random */
+function botRandom(rate) {
+  return function (mem, dt) { return mem.rng() < rate * dt; };
+}
+
+function simRound(seed, bot, geo) {
+  var sv = { w: V.w, h: V.h }, owlSave = { x: G.owl.x, y: G.owl.y, r: G.owl.r };
+  var chipSave = V.chipB;
+  setPlayfield(geo[0], geo[1]);
+  /* the Home / Menu chips cover ~12% of a phone held sideways, ~6% of a tall one */
+  V.chipB = geo[1] * (geo[0] > geo[1] ? 0.12 : 0.06);
+  G.testing = true;
+  var mem = { t: 0, pending: -1, cool: 0, rng: mulberry32(seed * 7 + 3) };
+  startRound(seed);
+  var dt = 1 / 60, steps = 0, mono = true, last = 0, first3 = {};
+  while (G.state === 'play' && steps < 4200) {
+    if (bot(mem, dt)) flap();
+    update(dt, dt);
+    steps++;
+    if (G.score < last) mono = false;
+    last = G.score;
+    for (var i = 0; i < G.gates.length; i++) {
+      var gt = G.gates[i];
+      if (gt.id < 3 && gt.passed && !(gt.id in first3)) first3[gt.id] = !gt.hit;
+    }
+  }
+  var st = G.stat, r = {
+    score: G.score, gates: st.gates, clean: st.clean, perfect: st.perfect, bumps: st.bumps,
+    maxMult: st.maxMult, fromGates: st.fromGates, fromItems: st.fromItems, flies: G.counts[5],
+    dd: G.dd, secs: steps * dt, mono: mono, specials: st.specials, dusk: G.duskKind, x4T: st.x4T, kinds: st.kinds, high: st.high, low: st.low, tip: timingTip(st),
+    first3: (first3[0] ? 1 : 0) + (first3[1] ? 1 : 0) + (first3[2] ? 1 : 0)
+  };
+  G.testing = false;
+  G.state = 'title';
+  G.items.length = 0; G.gates.length = 0; G.gusts.length = 0; G.parts.length = 0; G.pops.length = 0;
+  G.score = 0; G.mult = 1; G.pips = 0; G.skill = 0; G.dd = 0; G.timeLeft = ROUND;
+  setPlayfield(sv.w, sv.h);
+  V.chipB = chipSave;
+  G.owl.x = owlSave.x; G.owl.y = owlSave.y; G.owl.r = owlSave.r;
+  return r;
+}
+function avgRuns(bot, n, geo, seed0) {
+  var a = { score: 0, clean: 0, gates: 0, perfect: 0, bumps: 0, dd: 0, flies: 0, first3: 0, scores: [], allSpec: 0, anySpec: 0, x4T: 0, dusk: {}, rounds: [], stars: [0, 0, 0] };
+  for (var s = 0; s < n; s++) {
+    var r = simRound((seed0 || 1000) + s * 7919, bot, geo);
+    a.score += r.score; a.clean += r.clean; a.gates += r.gates; a.perfect += r.perfect;
+    a.bumps += r.bumps; a.dd += r.dd; a.flies += r.flies; a.first3 += r.first3; a.scores.push(r.score);
+    var sp = r.specials, nk = (sp.gust ? 1 : 0) + (sp.bob ? 1 : 0) + (sp.pair ? 1 : 0);
+    if (nk === 3) a.allSpec++; if (nk > 0) a.anySpec++;
+    a.x4T += r.x4T; a.dusk[r.dusk] = (a.dusk[r.dusk] || 0) + 1;
+    a.rounds.push(r); a.stars[starsFor(r.score, r) - 1]++;
+  }
+  ['score', 'clean', 'gates', 'perfect', 'bumps', 'dd', 'flies', 'first3', 'allSpec', 'anySpec', 'x4T'].forEach(function (k) { a[k] /= n; });
+  a.scores.sort(function (x, y) { return x - y; });
+  a.median = a.scores[a.scores.length >> 1];
+  a.max = a.scores[a.scores.length - 1];
+  a.clearRate = a.gates ? a.clean / a.gates : 0;
+  return a;
+}
+function runTests(N) {
+  N = N || 24;
+  var out = [], pass = 0, fail = 0, table = [];
+  function ok(name, cond, detail) { out.push({ name: name, ok: !!cond, detail: detail || '' }); if (cond) pass++; else fail++; }
+  function R0(x) { return Math.round(x); }
+  var L = GEO.land, P = GEO.port;
+
+  /* 1. determinism */
+  var a1 = simRound(4242, botAim(0.06, true), L), b1 = simRound(4242, botAim(0.06, true), L);
+  ok('Same seed and same play give the same round', a1.score === b1.score && a1.bumps === b1.bumps, a1.score + ' vs ' + b1.score);
+
+  /* 2. the clock, and points never taken away */
+  var r2 = simRound(77, botRandom(3), L), r3 = simRound(78, botAim(0.12, true), P);
+  ok('A round lasts 60 seconds', Math.abs(r2.secs - 60) < 0.05 && Math.abs(r3.secs - 60) < 0.05, r2.secs.toFixed(2) + ' s');
+  ok('Points already scored are never taken away (bumps included)', r2.mono && r3.mono && r2.bumps > 0, r2.bumps + ' bumps, score only rises');
+
+  /* 3. the bots */
+  var bots = {
+    'aim, sharp (\u03c3 30 ms)': botAim(0.03, true),
+    'aim, child (\u03c3 70 ms)': botAim(0.07, true),
+    'aim, sloppy (\u03c3 120 ms)': botAim(0.12, true),
+    'aim, child, no fireflies': botAim(0.07, false),
+    'aim, sharp, no fireflies': botAim(0.03, false),
+    'aim, sloppy, no fireflies': botAim(0.12, false),
+    'hold the middle': botHold,
+    'random mashing': botRandom(3)
+  };
+  var res = {}, k;
+  for (k in bots) res[k] = avgRuns(bots[k], N, L);
+  var rhythms = [0.3, 0.38, 0.46, 0.55, 0.65, 0.72, 0.8, 0.9, 1.0].map(function (p) { var a = avgRuns(botRhythm(p), N, L); a.p = p; return a; });
+  var bestRh = rhythms.reduce(function (m, a) { return a.score > m.score ? a : m; });
+  res['best steady beat (' + bestRh.p + ' s)'] = bestRh;
+  for (k in res) table.push([k, R0(res[k].score), res[k].median, Math.round(res[k].clearRate * 100) + '%', res[k].perfect.toFixed(1), res[k].bumps.toFixed(1), res[k].dd.toFixed(2), res[k].flies.toFixed(1), Math.round(res[k].allSpec * 100) + '%', res[k].max]);
+
+  var sharp = res['aim, sharp (\u03c3 30 ms)'], kid = res['aim, child (\u03c3 70 ms)'], sloppy = res['aim, sloppy (\u03c3 120 ms)'];
+  var hold = res['hold the middle'], rnd = res['random mashing'];
+  /* reachability: a bot with perfect timing that flies only for the hoops */
+  var perfectBot = avgRuns(botAim(0, 'none'), 8, L), perfectBotP = avgRuns(botAim(0, 'none'), 8, P);
+  ok('Every hoop can be cleared: a perfect-timing bot clears at least 95%', perfectBot.clearRate >= 0.95 && perfectBotP.clearRate >= 0.95,
+    'landscape ' + Math.round(perfectBot.clearRate * 100) + '%, portrait ' + Math.round(perfectBotP.clearRate * 100) + '%');
+  ok('Aimed timing beats the best steady beat by at least 2\u00d7', kid.score >= bestRh.score * 2, R0(kid.score) + ' vs ' + R0(bestRh.score));
+  ok('Aimed timing beats holding the middle by at least 2\u00d7', kid.score >= hold.score * 2, R0(kid.score) + ' vs ' + R0(hold.score));
+  ok('Mashing or a steady beat scores under a third of aimed play', Math.max(rnd.score, bestRh.score) * 3 <= kid.score,
+    'random ' + R0(rnd.score) + ', beat ' + R0(bestRh.score) + ', aimed ' + R0(kid.score));
+  ok('Sharper timing scores clearly more (30 ms vs 120 ms error, \u2265 1.5\u00d7)', sharp.score >= sloppy.score * 1.5, R0(sharp.score) + ' vs ' + R0(sloppy.score));
+  ok('Sharper timing earns more Perfects', sharp.perfect > kid.perfect && kid.perfect > sloppy.perfect,
+    sharp.perfect.toFixed(1) + ' / ' + kid.perfect.toFixed(1) + ' / ' + sloppy.perfect.toFixed(1));
+  ok('Difficulty follows skill: sharp flying is pushed harder than sloppy flying', sharp.dd > sloppy.dd + 0.15 && sharp.dd >= 0.6,
+    'final difficulty ' + sharp.dd.toFixed(2) + ' vs ' + sloppy.dd.toFixed(2));
+  ok('It starts gently: holding the middle still clears most of the first three hoops', hold.first3 >= 1.8, hold.first3.toFixed(2) + ' of 3');
+
+  /* 4. fireflies are a trade-off, not a rule: which way it goes depends on the flyer */
+  var gS = sharp.score / res['aim, sharp, no fireflies'].score, gK = kid.score / res['aim, child, no fireflies'].score, gL = sloppy.score / res['aim, sloppy, no fireflies'].score;
+  ok('Neither always nor never chasing fireflies dominates (within 20% at every skill)', Math.max(gS, gK, gL) <= 1.2 && Math.min(gS, gK, gL) >= 0.83,
+    'always \u00f7 never: sharp ' + gS.toFixed(2) + ', child ' + gK.toFixed(2) + ', sloppy ' + gL.toFixed(2));
+
+  /* 5. fair on a tall phone too */
+  var kidP = avgRuns(botAim(0.07, true), N, P);
+  ok('Portrait asks for the same timing as landscape (clear rate within 10 points)', Math.abs(kidP.clearRate - kid.clearRate) <= 0.10,
+    Math.round(kid.clearRate * 100) + '% vs ' + Math.round(kidP.clearRate * 100) + '%');
+  table.push(['aim, child, portrait', R0(kidP.score), kidP.median, Math.round(kidP.clearRate * 100) + '%', kidP.perfect.toFixed(1), kidP.bumps.toFixed(1), kidP.dd.toFixed(2), kidP.flies.toFixed(1)]);
+
+  /* 6. stars mean something. "Reactive" bots misjudge the fall a little on every
+     flap and plan later, which is closer to real thumbs than the aiming bots */
+  var react = avgRuns(botAim(0.08, true, 0.15, 0.7), N, L), reactLoose = avgRuns(botAim(0.10, true, 0.25, 0.6), N, L);
+  table.push(['reactive (misjudges fall 15%)', R0(react.score), react.median, Math.round(react.clearRate * 100) + '%', react.perfect.toFixed(1), react.bumps.toFixed(1), react.dd.toFixed(2), react.flies.toFixed(1), Math.round(react.allSpec * 100) + '%', react.max]);
+  table.push(['reactive (misjudges fall 25%)', R0(reactLoose.score), reactLoose.median, Math.round(reactLoose.clearRate * 100) + '%', reactLoose.perfect.toFixed(1), reactLoose.bumps.toFixed(1), reactLoose.dd.toFixed(2), reactLoose.flies.toFixed(1), Math.round(reactLoose.allSpec * 100) + '%', reactLoose.max]);
+  function share(a, n) { return (a.stars[n - 1] + (n < 3 ? a.stars[2] : 0) + (n < 2 ? a.stars[1] : 0)) / a.rounds.length; }
+  function pc(x) { return Math.round(x * 100) + '%'; }
+  ok('Three stars are earned, not expert-only: sharp aimers nearly always, a child who aims often, a reactive flyer sometimes',
+    share(sharp, 3) >= 0.9 && share(kid, 3) >= 0.4 && share(react, 3) >= 0.15 && share(reactLoose, 3) < share(react, 3),
+    '3\u2605 in sharp ' + pc(share(sharp, 3)) + ', child ' + pc(share(kid, 3)) + ', reactive ' + pc(share(react, 3)) + ', loose reactive ' + pc(share(reactLoose, 3)) + ' (' + K.STAR3 + ' points, or no bumps)');
+  ok('Two stars are within reach of anyone who aims: nearly every child round, and over half of sloppy or loose reactive rounds',
+    share(kid, 2) >= 0.9 && share(sloppy, 2) >= 0.6 && share(react, 2) >= 0.8 && share(reactLoose, 2) >= 0.55,
+    '2\u2605+ in child ' + pc(share(kid, 2)) + ', sloppy ' + pc(share(sloppy, 2)) + ', reactive ' + pc(share(react, 2)) + ', loose reactive ' + pc(share(reactLoose, 2)));
+  var lazyRounds = hold.rounds.concat(rnd.rounds);
+  rhythms.forEach(function (a) { lazyRounds = lazyRounds.concat(a.rounds); });
+  var lazyStar2 = lazyRounds.filter(function (r) { return starsFor(r.score, r) >= 2; }).length;
+  var lazyMax = 0, lazyPerf = 0;
+  lazyRounds.forEach(function (r) { lazyMax = Math.max(lazyMax, r.score); lazyPerf = Math.max(lazyPerf, r.perfect); });
+  ok('Lazy play never earns two stars, with room to spare: best lazy round at least 25 points and 1 Perfect short of either path',
+    lazyStar2 === 0 && lazyMax <= K.STAR2 - 25 && (lazyPerf < K.STAR2_P || lazyMax < K.STAR2_Q),
+    lazyRounds.length + ' lazy rounds (hold, mashing, beats 0.3\u20131.0 s): best ' + lazyMax + ' points, most Perfects ' + lazyPerf + '; 2\u2605 at ' + K.STAR2 + ', or ' + K.STAR2_Q + ' with ' + K.STAR2_P + ' Perfects');
+  ok('Star rules read the right way round', starsFor(K.STAR3) === 3 && starsFor(K.STAR3 - 1) === 2 && starsFor(K.STAR2 - 1) === 1 &&
+    starsFor(K.STAR2_Q, { bumps: 3, gates: 20, perfect: K.STAR2_P }) === 2 && starsFor(K.STAR2_Q, { bumps: 0, gates: K.STAR3_GATES, perfect: 0 }) === 3 &&
+    starsFor(K.STAR2_Q - 1, { bumps: 0, gates: 30, perfect: 30 }) === 1, 'points, Perfects and no-bump paths');
+
+  /* 6b. the end-card tip names the kind of hoop that went worst */
+  function fake(kinds, high, low) {
+    var st = freshStats(); st.kinds = kinds; st.gates = 20; st.clean = 14; st.perfect = 4; st.high = high; st.low = low; st.bumps = high + low;
+    return st;
+  }
+  var t1 = timingTip(fake({ plain: { n: 14, bump: 1, hi: 1, lo: 0 }, gust: { n: 5, bump: 3, hi: 3, lo: 0 } }, 4, 0));
+  var t2 = timingTip(fake({ plain: { n: 14, bump: 2, hi: 1, lo: 1 }, pair: { n: 3, bump: 0, hi: 0, lo: 0 }, pair2: { n: 3, bump: 2, hi: 0, lo: 2 } }, 1, 3));
+  var t3 = timingTip(fake({ plain: { n: 16, bump: 5, hi: 1, lo: 4 }, bob: { n: 4, bump: 1, hi: 1, lo: 0 } }, 2, 4));
+  var t4 = timingTip(fake({ plain: { n: 12, bump: 6, hi: 6, lo: 0 }, gust: { n: 4, bump: 2, hi: 2, lo: 0 } }, 8, 0));
+  ok('The tip names a hoop kind that went clearly worse (updraft too high, double hoop second too low)',
+    /updraft/i.test(t1) && /longer/.test(t1) && /double/i.test(t2) && /second/.test(t2) && /early/.test(t2), t1 + ' | ' + t2);
+  ok('The tip falls back to high/low when no kind stands out (one bump, or no worse than plain hoops)',
+    t3 === 'Most bumps were low: flap a moment sooner.' && t4 === 'Most bumps were high: wait a moment longer.', t3 + ' | ' + t4);
+  var named = 0, honest = 0, kindRe = /updraft|bobbing|double/i;
+  react.rounds.concat(reactLoose.rounds).forEach(function (r) {
+    if (!kindRe.test(r.tip)) return;
+    named++;
+    var k = /updraft/i.test(r.tip) ? 'gust' : /bobbing/i.test(r.tip) ? 'bob' : /second/.test(r.tip) ? 'pair2' : 'pair';
+    var q = r.kinds[k], pl = r.kinds.plain || { n: 1, bump: 0 };
+    if (q && q.bump >= 2 && q.bump / q.n >= pl.bump / Math.max(1, pl.n) + 0.15) honest++;
+  });
+  ok('In real rounds the tip sometimes points at a new hoop, and only when that hoop really was the trouble',
+    named >= 3 && honest === named, named + ' of ' + (react.rounds.length + reactLoose.rounds.length) + ' reactive rounds named a hoop kind; ' + honest + ' backed by the numbers');
+  /* 7. runs differ: new hoops unlock with skill, and dusk has three shapes */
+  ok('Sharp flyers meet all three new hoops (updraft, bobbing, double) in most rounds', sharp.allSpec >= 0.75, Math.round(sharp.allSpec * 100) + '% of rounds');
+  ok('A child who aims meets at least one new kind of hoop in most rounds', kid.anySpec >= 0.75, Math.round(kid.anySpec * 100) + '% of rounds, all three in ' + Math.round(kid.allSpec * 100) + '%');
+  var dk = {}; ['scatter', 'swarm', 'lanterns'].forEach(function (k2) { dk[k2] = (sharp.dusk[k2] || 0) + (kid.dusk[k2] || 0) + (hold.dusk[k2] || 0); });
+  ok('All three dusk finales turn up (scatter, swarm, lanterns)', dk.scatter > 0 && dk.swarm > 0 && dk.lanterns > 0, JSON.stringify(dk));
+  ok('\u00d74 is a state to reach and hold: sharp flyers spend over a quarter of the round there, a child who aims some of it', sharp.x4T >= 15 && kid.x4T >= 4, sharp.x4T.toFixed(1) + ' s sharp, ' + kid.x4T.toFixed(1) + ' s child')
+
+  return { out: out, pass: pass, fail: fail, table: table };
+}
+window.__OWL_SIM = { timingTip: timingTip, starsFor: starsFor, simRound: simRound, avgRuns: avgRuns, runTests: runTests, botAim: botAim, botRhythm: botRhythm, botHold: botHold, botRandom: botRandom, GEO: GEO, K: K };
+
+var TEST_MODE = !!QS.test;
 rebuild();
 resetOwl(true);
 
@@ -2408,6 +3544,45 @@ var last = performance.now();
 var boot = document.getElementById('boot');
 var bootDone = false;
 
+/* If the device cannot keep up at full resolution, step the backing store down
+   (3x → 2x → 1.5x → 1x) rather than let the flight stutter, and step back up when
+   frames recover. Only live play counts, the first two seconds after a round
+   starts or the canvas is rebuilt are ignored, and a level that slumped twice is
+   not tried again. The end card is always drawn at full resolution. */
+var Perf = {
+  buf: [], drops: 0, ups: 0, skip: 120, good: 0, playCap: 3, bad: {},
+  native: function () { return Math.min(window.devicePixelRatio || 1, 3); },
+  steps: [3, 2, 1.5, 1],
+  set: function (cap) {
+    if (Math.abs(cap - V.qCap) < 1e-6) return;
+    V.qCap = cap; this.buf.length = 0; this.skip = 120; this.good = 0;
+    rebuild();
+  },
+  roundStart: function () { this.buf.length = 0; this.skip = 120; this.good = 0; if (this.playCap < V.qCap) this.set(this.playCap); },
+  roundEnd: function () { if (V.qCap < this.native()) this.set(3); }
+};
+function watchFrames(real) {
+  if (G.state !== 'play' || real <= 0 || real > 0.1) return;
+  if (Perf.skip > 0) { Perf.skip--; return; }
+  Perf.buf.push(real);
+  if (Perf.buf.length < 120) return;
+  var s = Perf.buf.slice().sort(function (a, b) { return a - b; });
+  var med = s[s.length >> 1];
+  Perf.buf.length = 0;
+  Perf.lastMedian = med;
+  var cur = Math.min(V.qCap, Perf.native()), i, next;
+  if (med > 0.024 && V.q > 1) {
+    Perf.bad[cur] = (Perf.bad[cur] || 0) + 1;
+    for (i = 0; i < Perf.steps.length && Perf.steps[i] >= cur - 1e-6; i++) { }
+    next = i < Perf.steps.length ? Perf.steps[i] : 1;
+    Perf.drops++; Perf.playCap = next; Perf.set(next);
+  } else if (med < 0.0185 && cur < Perf.native()) {
+    if (++Perf.good < 2) return;
+    for (i = Perf.steps.length - 1; i >= 0 && Perf.steps[i] <= cur + 1e-6; i--) { }
+    next = i >= 0 ? Math.min(Perf.steps[i], Perf.native()) : cur;
+    if (next > cur && (Perf.bad[next] || 0) < 2) { Perf.ups++; Perf.playCap = next; Perf.set(next); }
+  } else Perf.good = 0;
+}
 function frame(now) {
   requestAnimationFrame(frame);
   var real = (now - last) / 1000;
@@ -2431,6 +3606,7 @@ function frame(now) {
     ctx.setTransform(V.k, 0, 0, V.k, 0, 0);
     if (window.console) console.error(err2);
   }
+  watchFrames(real);
 
   if (!bootDone) {
     bootDone = true;
@@ -2438,14 +3614,41 @@ function frame(now) {
     setTimeout(function () { boot.style.display = 'none'; }, 520);
   }
 }
-requestAnimationFrame(frame);
 
-/* refresh baked text metrics once the web font lands */
-if (document.fonts && document.fonts.ready) {
-  document.fonts.ready.then(function () { /* canvas text picks the font up on the next frame */ });
+function showTests() {
+  boot.style.display = 'none';
+  var box = document.createElement('div');
+  box.id = 'testout';
+  box.innerHTML = '<h1>Owlet Grove — self-tests</h1><div class="n">Bots are flying a few hundred rounds. This takes a little while.</div>';
+  document.body.appendChild(box);
+  document.title = 'Running tests\u2026';
+  setTimeout(function () {
+    var t0 = performance.now();
+    var r = runTests(parseInt(QS.n, 10) || 24);
+    var took = Math.round(performance.now() - t0);
+    var esc = function (s) { return String(s).replace(/[<>&]/g, ''); };
+    var html = '<h1>Owlet Grove — self-tests</h1>';
+    for (var i = 0; i < r.out.length; i++) {
+      var t = r.out[i];
+      html += '<div><span class="' + (t.ok ? 'p' : 'f') + '">' + (t.ok ? 'PASS' : 'FAIL') + '</span> ' + esc(t.name) +
+        (t.detail ? ' <span class="n">[' + esc(t.detail) + ']</span>' : '') + '</div>';
+    }
+    html += '<div style="margin-top:14px">' + r.pass + ' passed, ' + r.fail + ' failed, ' + took + ' ms</div>';
+    html += '<h1 style="margin-top:18px;font-size:16px">Bots (landscape, mean of rounds)</h1><table style="border-collapse:collapse">' +
+      '<tr class="n"><td>bot</td><td>mean</td><td>median</td><td>hoops</td><td>perfect</td><td>bumps</td><td>difficulty</td><td>fireflies</td><td>all 3 new hoops</td><td>best round</td></tr>';
+    for (var j = 0; j < r.table.length; j++) {
+      html += '<tr>' + r.table[j].map(function (c) { return '<td style="padding:1px 12px 1px 0">' + esc(c) + '</td>'; }).join('') + '</tr>';
+    }
+    html += '</table><div class="n" style="margin-top:12px"><a href="index.html" style="color:#9fe0b0">&larr; back to the game</a></div>';
+    box.innerHTML = html;
+    window.__OWL_TEST = r;
+    document.title = r.fail ? ('FAIL ' + r.fail + '/' + (r.pass + r.fail)) : ('PASS ' + r.pass + '/' + r.pass);
+  }, 60);
 }
+if (TEST_MODE) showTests();
+else requestAnimationFrame(frame);
 
-window.__OWL = { G: G, V: V, ART: ART, Snd: Snd, start: startRound, menu: setMenu, drawOwl: drawOwl };
+window.__OWL = { G: G, V: V, K: K, ART: ART, Snd: Snd, Perf: Perf, start: startRound, menu: setMenu, drawOwl: drawOwl, pop: pop };
 </script>
 </body>
 </html>
