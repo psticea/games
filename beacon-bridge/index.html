@@ -13,7 +13,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232a2036'/%3E%3Crect x='8' y='32' width='48' height='11' rx='3' fill='%238b7684'/%3E%3Crect x='24' y='32' width='11' height='11' rx='2' fill='%23e0a463'/%3E%3Crect x='24' y='16' width='16' height='13' rx='3' fill='%23e6bd7a'/%3E%3Ccircle cx='32' cy='12' r='6' fill='%23ffe6b4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{ --ink:#F5EAE0; --amber:#F0C88A; --panel:rgba(26,20,36,.96); }
   *{box-sizing:border-box;}
@@ -45,10 +45,10 @@
   }
   #parentCard::-webkit-scrollbar{width:.5em;}
   #parentCard::-webkit-scrollbar-thumb{background:rgba(240,200,138,.3);border-radius:1em;}
-  #parentCard h1{font-family:'Fredoka','Trebuchet MS',sans-serif;font-weight:600;
+  #parentCard h1{font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:800;
     margin:0 0 .05em;font-size:1.62em;color:var(--amber);}
   #parentCard .sub{margin:0 0 .7em;opacity:.55;font-size:.8em;letter-spacing:.08em;text-transform:uppercase;}
-  #parentCard h2{font-family:'Fredoka','Trebuchet MS',sans-serif;font-weight:500;
+  #parentCard h2{font-family:'Baloo 2','Trebuchet MS',sans-serif;font-weight:600;
     font-size:1.25em;margin:.62em 0 .16em;color:var(--amber);letter-spacing:.02em;}
   #parentCard p{margin:.24em 0;opacity:.88;}
   #parentCard ul{margin:.2em 0;padding-left:1.1em;}
@@ -56,7 +56,7 @@
   #parentCard b{color:#FFF3E2;font-weight:700;}
   .kbd{display:inline-block;min-width:1.9em;text-align:center;padding:.05em .42em;margin:0 .1em;
     border-radius:.4em;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);
-    border-bottom-width:2px;font-family:'Fredoka',sans-serif;font-size:.9em;color:#FFF3E2;}
+    border-bottom-width:2px;font-family:'Baloo 2',sans-serif;font-weight:600;font-size:.9em;color:#FFF3E2;}
   .rule{height:1px;background:linear-gradient(90deg,rgba(240,200,138,.35),rgba(240,200,138,0));margin:.5em 0 0;}
   .footrow{display:flex;justify-content:space-between;align-items:center;gap:1em;margin-top:.5em;flex-wrap:wrap;}
   .soundbtn{display:inline-flex;align-items:center;gap:.4em;padding:.28em .75em;border-radius:.6em;
@@ -179,6 +179,10 @@ const MOBILE = (function(){
   }catch(e){ return false; }
 })();
 if(MOBILE) document.body.classList.add('touch');
+
+/* Reduced motion: twinkles, pulses and bobs hold still. Blocks still slide,
+   turn and drop, and the reindeer still walks, because that is the game. */
+const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
 /* The slice of the 960x600 world the canvas actually shows. On a phone the
    window is also allowed to run past the top and bottom of the 600-unit frame,
@@ -602,6 +606,10 @@ const piece = {
 
 const deer = { x:0, y:DECK_Y, tx:0, walking:false, t:0, gait:0, speed:0, cheer:0, blink:0, ear:0 };
 
+/* Picture cues for the three finger gestures, shown round the block on the
+   first span. Each fades for good once the child has made that gesture. */
+const CUES = { turn:{done:false,a:1}, move:{done:false,a:1}, drop:{done:false,a:1} };
+
 /* The level carries over between sittings, so a child picks up where they
    left off rather than starting from scratch every time. */
 function loadLevel(){
@@ -715,16 +723,19 @@ function handleKey(k){
 
   const sp=piece.sp, q=piece.q;
   if(k==='ArrowLeft'||k==='ArrowRight'){
+    CUES.move.done=true;
     const maxOx = sp.winW - bbox(q.rots[piece.rot]).w;
     const n = clamp(piece.ox + (k==='ArrowLeft'?-1:1), 0, maxOx);
     if(n!==piece.ox){ piece.ox=n; sfx.move(); }
   } else if(k==='ArrowUp'||k==='ArrowDown'){
+    CUES.turn.done=true;
     const dir=(k==='ArrowUp')?1:-1;
     piece.rot=(piece.rot+dir+4)%4;
     piece.angleT+=dir*Math.PI/2;
     piece.ox=clamp(piece.ox,0,sp.winW-bbox(q.rots[piece.rot]).w);
     sfx.turn();
   } else if(space){
+    CUES.drop.done=true;
     const cells=q.rots[piece.rot];
     piece.landDy=landingDy(sp,cells,piece.ox,sp.occ);
     piece.from=piece.cy;
@@ -896,6 +907,7 @@ function update(dt){
   if(deer.ear>0) deer.ear=Math.max(0,deer.ear-dt);
   else if(Math.random()<dt*0.18) deer.ear=0.5;
   if(deer.cheer>0) deer.cheer=Math.max(0,deer.cheer-dt);
+  for(const k in CUES){ const c=CUES[k]; if(c.done && c.a>0) c.a=Math.max(0,c.a-dt*1.8); }
 
   const targetSpeed = deer.walking?1:0;
   deer.speed = lerp(deer.speed, targetSpeed, 1-Math.pow(0.0005,dt));
@@ -909,7 +921,7 @@ function update(dt){
     piece.cxT  = pieceCX(sp,piece.q.rots[piece.rot],piece.ox);
     piece.cx   = lerp(piece.cx,piece.cxT,1-Math.pow(0.00002,dt));
     piece.angle= lerp(piece.angle,piece.angleT,1-Math.pow(0.00004,dt));
-    piece.cy   = piece.hoverCY + Math.sin(G.t*1.5)*2.6;
+    piece.cy   = piece.hoverCY + (REDUCED ? 0 : Math.sin(G.t*1.5)*2.6);
   }
   else if(ph==='drop'){
     piece.tt+=dt;
@@ -1001,7 +1013,9 @@ function burstStars(sp){
 
 /* ============================================================ BAKED PIECES
    Every block face is drawn once into an offscreen tile and blitted after
-   that. The tiles are rebuilt only when the daylight palette steps. */
+   that. Tiles are baked at the screen's own pixel density so they stay
+   crisp, the same canvases are redrawn in place, and the tint only steps a
+   couple of dozen times over a round. */
 const speck = document.createElement('canvas'); speck.width=speck.height=96;
 (function(){
   const s=speck.getContext('2d');
@@ -1012,14 +1026,26 @@ const speck = document.createElement('canvas'); speck.width=speck.height=96;
   }
 })();
 
+/* A tile canvas holds CELL x CELL world units at `tileScale` device pixels per
+   unit; bake* functions draw in world units and callers blit at CELL size. */
+let tileScale=1;
 function newTile(){
-  const cn=document.createElement('canvas'); cn.width=CELL; cn.height=CELL;
+  const cn=document.createElement('canvas');
+  cn.width=cn.height=Math.round(CELL*tileScale);
   return cn;
 }
-function bakeStone(row,v){
-  const cn=newTile(), c=cn.getContext('2d');
+function tileCtx(cn){
+  const c=cn.getContext('2d'), k=cn.width/CELL;
+  c.setTransform(1,0,0,1,0,0);
+  c.globalAlpha=1; c.globalCompositeOperation='source-over';
+  c.clearRect(0,0,cn.width,cn.height);
+  c.setTransform(k,0,0,k,0,0);
+  return c;
+}
+function bakeStone(cn,v,T){
+  const c=tileCtx(cn);
   const g=c.createLinearGradient(0,0,0,CELL);
-  g.addColorStop(0,P.stoneTop); g.addColorStop(.30,P.stone); g.addColorStop(1,P.stoneLo);
+  g.addColorStop(0,T.stoneTop); g.addColorStop(.30,T.stone); g.addColorStop(1,T.stoneLo);
   rrOn(c,1,1,CELL-2,CELL-2,5); c.fillStyle=g; c.fill();
   c.globalAlpha=0.10+v*0.16;
   c.fillStyle = v>0.5 ? '#FFF1DD' : '#170F1E';
@@ -1036,12 +1062,11 @@ function bakeStone(row,v){
   c.beginPath(); c.moveTo(5,2.8); c.lineTo(CELL-5,2.8); c.stroke();
   c.strokeStyle='rgba(0,0,0,.30)';
   c.beginPath(); c.moveTo(5,CELL-2.6); c.lineTo(CELL-5,CELL-2.6); c.stroke();
-  return cn;
 }
-function bakeWood(){
-  const cn=newTile(), c=cn.getContext('2d');
+function bakeWood(cn,T){
+  const c=tileCtx(cn);
   const g=c.createLinearGradient(0,0,0,CELL);
-  g.addColorStop(0,P.woodHi); g.addColorStop(.42,P.wood); g.addColorStop(1,P.woodLo);
+  g.addColorStop(0,T.woodHi); g.addColorStop(.42,T.wood); g.addColorStop(1,T.woodLo);
   rrOn(c,1,1,CELL-2,CELL-2,6); c.fillStyle=g; c.fill();
   c.save(); rrOn(c,1.5,1.5,CELL-3,CELL-3,5); c.clip();
   c.strokeStyle='rgba(110,62,26,.22)'; c.lineWidth=1.1;
@@ -1057,18 +1082,17 @@ function bakeWood(){
   c.fillStyle='rgba(120,68,28,.4)';
   c.beginPath(); c.arc(6.5,6.5,1.5,0,6.2832); c.fill();
   c.beginPath(); c.arc(CELL-6.5,CELL-6.5,1.5,0,6.2832); c.fill();
-  return cn;
 }
 let glowTile=null, vignTile=null;
-function bakeGlow(){
-  const R=232, cn=document.createElement('canvas'); cn.width=cn.height=R*2;
-  const c=cn.getContext('2d');
+const GLOW_R=232;
+function bakeGlow(cn,T){
+  const R=GLOW_R, c=cn.getContext('2d');
+  c.clearRect(0,0,R*2,R*2);
   const g=c.createRadialGradient(R,R,6,R,R,R);
-  g.addColorStop(0, rgbaFrom(P.sunGlow,.46));
-  g.addColorStop(.42, rgbaFrom(P.sunGlow,.14));
-  g.addColorStop(1, rgbaFrom(P.sunGlow,0));
+  g.addColorStop(0, rgbaFrom(T.sunGlow,.46));
+  g.addColorStop(.42, rgbaFrom(T.sunGlow,.14));
+  g.addColorStop(1, rgbaFrom(T.sunGlow,0));
   c.fillStyle=g; c.fillRect(0,0,R*2,R*2);
-  return cn;
 }
 function bakeVignette(){
   const cn=document.createElement('canvas'); cn.width=LW; cn.height=LH;
@@ -1079,19 +1103,28 @@ function bakeVignette(){
   c.fillStyle=g; c.fillRect(0,0,LW,LH);
   return cn;
 }
-let tileKey=null, stoneTiles=null, woodTile=null;
+/* The sky keeps its fine palette; block and glow tints only need coarse
+   steps, so the tiles are redrawn about twenty times a round, not every
+   half second. */
+const TILE_STEPS=24;
+const TILE_KEYS=['stone','stoneTop','stoneLo','wood','woodLo','woodHi','sunGlow'];
+let tileKey=null, tileBuiltScale=0, stoneTiles=null, woodTile=null;
 function buildTiles(){
   if(!vignTile) vignTile=bakeVignette();
-  if(tileKey===P.t && stoneTiles) return;
-  tileKey=P.t;
-  stoneTiles=[];
-  for(let r=0;r<DECK_ROWS;r++){
-    const arr=[];
-    for(let v=0;v<6;v++) arr.push(bakeStone(r,(v+0.5)/6));
-    stoneTiles.push(arr);
+  if(!glowTile){ glowTile=document.createElement('canvas'); glowTile.width=glowTile.height=GLOW_R*2; }
+  if(tileBuiltScale!==tileScale){
+    tileBuiltScale=tileScale; tileKey=null;
+    stoneTiles=[]; for(let v=0;v<6;v++) stoneTiles.push(newTile());
+    woodTile=newTile();
   }
-  woodTile=bakeWood();
-  glowTile=bakeGlow();
+  const q=Math.round(G.dayT*TILE_STEPS)/TILE_STEPS;
+  if(tileKey===q) return;
+  tileKey=q;
+  const T={};
+  for(const k of TILE_KEYS) T[k]=mix(DAY[k],NIGHT[k],q);
+  for(let v=0;v<6;v++) bakeStone(stoneTiles[v],(v+0.5)/6,T);
+  bakeWood(woodTile,T);
+  bakeGlow(glowTile,T);
 }
 
 /* --------------------------------------------- terrain, built once as paths */
@@ -1150,6 +1183,7 @@ function draw(){
   drawPlacedBlocks();
   drawDeer();
   drawPiece();
+  drawGestureCues();
   drawSparks();
   drawFireflies();
   ctx.restore();
@@ -1176,7 +1210,7 @@ function sunPos(){
 }
 function drawSun(){
   const s=sunPos();
-  ctx.drawImage(glowTile, s.x-232, s.y-232);
+  ctx.drawImage(glowTile, s.x-GLOW_R, s.y-GLOW_R);
   if(s.y<DECK_Y+16){
     ctx.save();
     ctx.beginPath(); ctx.rect(0,vT(),LW,DECK_Y+2-vT()); ctx.clip();
@@ -1193,7 +1227,7 @@ function drawStars(){
   if(a<=0) return;
   ctx.save();
   for(const st of STARS){
-    const tw=0.55+0.45*Math.sin(G.t*st.s+st.p);
+    const tw=0.55+0.45*Math.sin((REDUCED?0:G.t*st.s)+st.p);
     ctx.globalAlpha=a*tw*0.85;
     ctx.fillStyle='#FFF4DC';
     ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 6.2832); ctx.fill();
@@ -1282,7 +1316,7 @@ function drawFireflies(){
   for(const f of FLIES){
     const x=f.x + Math.sin(G.t*f.s+f.p)*f.r;
     const y=f.y + Math.cos(G.t*f.s*0.8+f.p*1.7)*f.r*0.45;
-    const k=a*(0.35+0.65*Math.max(0,Math.sin(G.t*2.1+f.p)));
+    const k=a*(REDUCED ? 0.7 : 0.35+0.65*Math.max(0,Math.sin(G.t*2.1+f.p)));
     ctx.globalAlpha=k*0.85;
     const gr=ctx.createRadialGradient(x,y,0,x,y,9);
     gr.addColorStop(0,'rgba(255,236,160,.95)'); gr.addColorStop(1,'rgba(255,212,120,0)');
@@ -1412,7 +1446,7 @@ function pine(x,base,h){
 /* ------------------------------------------------------------- deck cells */
 function drawStoneCell(x,y,row,seed){
   const v=(hash2(seed,row)*6)|0;
-  ctx.drawImage(stoneTiles[Math.min(row,DECK_ROWS-1)][v>5?5:v], x, y);
+  ctx.drawImage(stoneTiles[v>5?5:v], x, y, CELL, CELL);
 }
 function edgeShade(x,y,w,h,dirX,dirY){
   const g=ctx.createLinearGradient(x,y,x+w*dirX,y+h*dirY);
@@ -1483,7 +1517,7 @@ function drawSpans(){
     }
   }
 }
-function drawWoodCell(x,y){ ctx.drawImage(woodTile,x,y); }
+function drawWoodCell(x,y){ ctx.drawImage(woodTile,x,y,CELL,CELL); }
 function drawPlacedBlocks(){
   for(const sp of G.spans){
     if(!sp.placed.length) continue;
@@ -1510,6 +1544,54 @@ function drawPiece(){
   for(const c of base) drawWoodCell(c[0]*CELL, c[1]*CELL);
   ctx.restore();
 }
+/* Picture versions of tap / swipe / swipe-down, drawn round the block itself.
+   Both side arrows always show, so they never point at the answer. */
+function cueHead(x,y,dx,dy,len){
+  const n=Math.hypot(dx,dy)||1; dx/=n; dy/=n;
+  ctx.moveTo(x-dx*len-dy*len*0.8, y-dy*len+dx*len*0.8);
+  ctx.lineTo(x,y);
+  ctx.lineTo(x-dx*len+dy*len*0.8, y-dy*len-dx*len*0.8);
+}
+function drawGestureCues(){
+  if(!MOBILE || G.scene!=='play' || G.idx!==0 || piece.phase!=='aim' || !piece.sp) return;
+  if(CUES.turn.a<=0 && CUES.move.a<=0 && CUES.drop.a<=0) return;
+  const b=bbox(piece.q.rots[piece.rot]), hw=b.w*CELL/2, hh=b.h*CELL/2;
+  const cx=piece.cx, cy=piece.cy;
+  const nudge = REDUCED ? 0 : (Math.sin(G.t*3.2)+1)*1.6;
+  const sway  = REDUCED ? 0 : Math.sin(G.t*3.2)*0.14;
+  ctx.save();
+  ctx.lineCap='round'; ctx.lineJoin='round';
+  const cue=(a,path)=>{
+    if(a<=0) return;
+    ctx.globalAlpha=a*0.66;
+    ctx.strokeStyle='rgba(22,16,30,.6)'; ctx.lineWidth=6.5; path(); ctx.stroke();
+    ctx.strokeStyle='#FFF0D6';           ctx.lineWidth=3;   path(); ctx.stroke();
+  };
+  /* tap: a quarter-turn arrow over the block, turning the way a tap turns */
+  const ty=cy-hh-22, r=11, a0=-Math.PI*0.92+sway, a1=-Math.PI*0.12+sway;
+  cue(CUES.turn.a, ()=>{
+    ctx.beginPath(); ctx.arc(cx,ty,r,a0,a1);
+    cueHead(cx+Math.cos(a1)*r, ty+Math.sin(a1)*r, -Math.sin(a1), Math.cos(a1), 6);
+  });
+  if(CUES.turn.a>0){
+    ctx.globalAlpha=CUES.turn.a*0.66; ctx.fillStyle='#FFF0D6';
+    ctx.beginPath(); ctx.arc(cx,ty+2,2.6,0,6.2832); ctx.fill();
+  }
+  /* swipe: one short step arrow out of each side */
+  cue(CUES.move.a, ()=>{
+    const y=cy, l=cx-hw-10-nudge, rgt=cx+hw+10+nudge;
+    ctx.beginPath();
+    ctx.moveTo(l,y); ctx.lineTo(l-20,y); cueHead(l-20,y,-1,0,6);
+    ctx.moveTo(rgt,y); ctx.lineTo(rgt+20,y); cueHead(rgt+20,y,1,0,6);
+  });
+  /* swipe down: an arrow under the block */
+  cue(CUES.drop.a, ()=>{
+    const y0=cy+hh+12+nudge;
+    ctx.beginPath();
+    ctx.moveTo(cx,y0); ctx.lineTo(cx,y0+22); cueHead(cx,y0+22,0,1,6);
+  });
+  ctx.restore();
+}
 function drawGuide(){
   if(G.scene!=='play' || piece.phase!=='aim' || !piece.sp) return;
   const sp=piece.sp, cells=piece.q.rots[piece.rot], b=bbox(cells);
@@ -1528,7 +1610,7 @@ function drawHint(){
   if(sp.attempts<2 || sp.filled) return;
   if(piece.phase!=='aim' && piece.phase!=='drop') return;
   const sol=piece.q.sol, cells=piece.q.rots[sol.rot];
-  const pulse=0.72+0.20*Math.sin(G.t*2.6);
+  const pulse=REDUCED ? 0.82 : 0.72+0.20*Math.sin(G.t*2.6);
   ctx.save();
   for(const c of cells){
     const x=sp.x+(sol.ox+c[0])*CELL, y=DECK_Y+(c[1]+sol.dy)*CELL;
@@ -1872,7 +1954,7 @@ function keycap(x,y,label,w,h){
   ctx.fillStyle='rgba(255,244,228,.13)'; rr(x,y,w,h,6); ctx.fill();
   ctx.strokeStyle='rgba(255,238,214,.30)'; ctx.lineWidth=1.3;
   rr(x+.7,y+.7,w-1.4,h-1.4,6); ctx.stroke();
-  txt(label,x+w/2,y+h/2+0.5,'600 13px Fredoka, Trebuchet MS, sans-serif',
+  txt(label,x+w/2,y+h/2+0.5,'700 13px "Baloo 2", Trebuchet MS, sans-serif',
       'rgba(255,247,235,.92)','center','middle');
   return w;
 }
@@ -1902,7 +1984,7 @@ function drawHUD(){
   pill(vL()+24,top+22,132,34);
   star(vL()+45,top+39,9,'#FFD79A',1);
   txt('Beacons',vL()+60,top+40,'700 14px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.72)','left','middle');
-  txt(String(G.beacons),vL()+138,top+39,'600 17px Fredoka, Trebuchet MS, sans-serif','#FFE8C4','right','middle');
+  txt(String(G.beacons),vL()+138,top+39,'700 17px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','right','middle');
 
   /* span progress */
   const gap=narrow?27:30;
@@ -1933,7 +2015,7 @@ function drawHUD(){
   ctx.fillStyle=lg;
   const fw=Math.max(bh,bw*k);
   ctx.save();
-  if(G.time<=10 && G.scene==='play') ctx.globalAlpha=0.72+0.28*Math.sin(G.t*7);
+  if(G.time<=10 && G.scene==='play' && !REDUCED) ctx.globalAlpha=0.72+0.28*Math.sin(G.t*7);
   rr(bx+bw-fw,by,fw,bh,bh/2); ctx.fill();
   ctx.restore();
   ctx.strokeStyle='rgba(255,224,176,.20)'; ctx.lineWidth=1;
@@ -1995,7 +2077,7 @@ function drawTouchHint(){
     ctx.strokeStyle='rgba(255,224,176,.26)'; ctx.lineWidth=1;
     ctx.beginPath(); ctx.arc(b.x,b.y,b.r-.5,0,6.2832); ctx.stroke();
     txt(b.id==='menu'?'\u2630':'\u2302', b.x, b.y+1,
-        '600 '+Math.round(b.r*1.05)+'px Fredoka, Trebuchet MS, sans-serif','#FFE8C4','center','middle');
+        '700 '+Math.round(b.r*1.05)+'px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','center','middle');
   }
   ctx.restore();
 }
@@ -2007,17 +2089,17 @@ function panel(w,h,cy){
   ctx.strokeStyle='rgba(255,212,150,.26)'; ctx.lineWidth=1.5;
   rr(x+.75,y+.75,w-1.5,h-1.5,20); ctx.stroke();
 }
-function blink(){ return 0.62+Math.sin(G.t*2.4)*0.22; }
+function blink(){ return REDUCED ? 0.84 : 0.62+Math.sin(G.t*2.4)*0.22; }
 function drawTitle(){ withUIScale(drawTitle0); }
 function drawTitle0(){
   panel(590,222,168);
-  txt('Beacon Bridge',LW/2,114,'600 50px Fredoka, Trebuchet MS, sans-serif','#FFD79A','center','middle');
-  txt('Turn the stone. Fill the gap. Walk the reindeer home.',LW/2,162,
+  txt('Beacon Bridge',LW/2,114,'700 50px "Baloo 2", Trebuchet MS, sans-serif','#FFD79A','center','middle');
+  txt('Turn the block. Fill the gap. Walk the reindeer home.',LW/2,162,
       '600 17px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.78)','center','middle');
   txt('Three spans \u00B7 two blocks each \u00B7 ninety seconds of light',LW/2,190,
       '600 13px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.45)','center','middle');
   ctx.save(); ctx.globalAlpha=blink();
-  txt(MOBILE?'Tap  to begin':'Press  SPACE  to begin',LW/2,232,'600 21px Fredoka, Trebuchet MS, sans-serif','#FFE8C4','center','middle');
+  txt(MOBILE?'Tap  to begin':'Press  SPACE  to begin',LW/2,232,'700 21px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','center','middle');
   ctx.restore();
   star(LW/2-206,114,10,'#FFD79A',.75);
   star(LW/2+206,114,10,'#FFD79A',.75);
@@ -2025,7 +2107,7 @@ function drawTitle0(){
 function drawCrossed(){ withUIScale(drawCrossed0); }
 function drawCrossed0(){
   panel(500,206,168);
-  txt('Beacon Lit!',LW/2,110,'600 40px Fredoka, Trebuchet MS, sans-serif','#FFD79A','center','middle');
+  txt('Beacon Lit!',LW/2,110,'700 40px "Baloo 2", Trebuchet MS, sans-serif','#FFD79A','center','middle');
   txt(Math.round(G.time)+' seconds of light to spare',LW/2,148,
       '600 15px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.72)','center','middle');
   const gap=42, x0=LW/2-((SPANS-1)*gap)/2;
@@ -2036,21 +2118,21 @@ function drawCrossed0(){
   txt('a star for every span built first go',LW/2,214,
       '600 12px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.42)','center','middle');
   ctx.save(); ctx.globalAlpha=blink();
-  txt(MOBILE?'Tap  for a new bridge':'Press  SPACE  for a new bridge',LW/2,244,'600 20px Fredoka, Trebuchet MS, sans-serif','#FFE8C4','center','middle');
+  txt(MOBILE?'Tap  for a new bridge':'Press  SPACE  for a new bridge',LW/2,244,'700 20px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','center','middle');
   ctx.restore();
 }
 function drawDusk(){ withUIScale(drawDusk0); }
 function drawDusk0(){
   const built=G.spans.filter(s=>s.filled).length;
   panel(510,192,168);
-  txt('Dusk',LW/2,112,'600 40px Fredoka, Trebuchet MS, sans-serif','#FFD79A','center','middle');
+  txt('Dusk',LW/2,112,'700 40px "Baloo 2", Trebuchet MS, sans-serif','#FFD79A','center','middle');
   txt(built===0 ? 'The reindeer settles in to wait for morning.'
                 : 'You built '+built+' of '+SPANS+' spans before the light went.',
       LW/2,152,'600 16px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.78)','center','middle');
   txt('The next bridge will be a little kinder.',LW/2,178,
       '600 13px Nunito, Trebuchet MS, sans-serif','rgba(246,235,225,.45)','center','middle');
   ctx.save(); ctx.globalAlpha=blink();
-  txt(MOBILE?'Tap  to try again':'Press  SPACE  to try again',LW/2,226,'600 20px Fredoka, Trebuchet MS, sans-serif','#FFE8C4','center','middle');
+  txt(MOBILE?'Tap  to try again':'Press  SPACE  to try again',LW/2,226,'700 20px "Baloo 2", Trebuchet MS, sans-serif','#FFE8C4','center','middle');
   ctx.restore();
 }
 
@@ -2084,6 +2166,9 @@ function resize(){
   cv.width=Math.floor(cw*dpr); cv.height=Math.floor(ch*dpr);
   cv.style.width=cw+'px'; cv.style.height=ch+'px';
   ctx.setTransform(sx*dpr,0,0,sy*dpr,-VX*sx*dpr,-VY*sy*dpr);
+  /* device pixels per world unit, so baked tiles match the screen (and are
+     rebuilt by buildTiles when this changes) */
+  tileScale=clamp(Math.ceil(Math.max(sx,sy)*dpr*4)/4, 1, 3);
 }
 addEventListener('resize',resize);
 addEventListener('orientationchange',resize);
