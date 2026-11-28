@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Games">
 <meta name="theme-color" content="#1E9BE3">
-<meta name="description" content="Four little games for children. Tap a picture to play.">
+<meta name="description" content="Five little games for children. Tap a picture to play.">
 <link rel="manifest" href="site.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>Games</title>
@@ -67,13 +67,17 @@
   }
 
   /* ---------------- the cards ---------------- */
+  /* Five cards on a phone: two rows of two, then the fifth centred under
+     them. A four-column track lets that last card sit in the middle. */
   .picker{
     display:grid;gap:var(--gap);min-height:0;
     justify-content:center;align-content:center;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    grid-template-rows:repeat(2,minmax(0,1fr));
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    grid-template-rows:repeat(3,minmax(0,1fr));
     padding-top:6px;
   }
+  .picker > .tile{grid-column:span 2;}
+  .picker > .tile:nth-child(5){grid-column:2 / span 2;}
   .tile{
     --tilt:0deg;
     position:relative;display:flex;flex-direction:column;min-height:0;min-width:0;
@@ -87,6 +91,7 @@
   .tile--grove {--name:#237A31;--edge:#1D6A2A;--tilt:1.2deg;}
   .tile--bridge{--name:#7A3BB5;--edge:#5F2C92;--tilt:.8deg;}
   .tile--trail {--name:#B8336C;--edge:#922A56;--tilt:-.8deg;}
+  .tile--goose {--name:#5A3FB0;--edge:#45308C;--tilt:1deg;}
 
   .art{
     position:relative;flex:1 1 auto;min-height:0;overflow:hidden;
@@ -114,7 +119,7 @@
     color:var(--name);text-wrap:balance;
   }
   .verb{display:none;margin-top:3px;font-weight:800;font-size:13.5px;line-height:1.2;color:#5A4632;}
-  @media (min-height:620px){ .verb{display:block;} }
+  @media (min-height:760px){ .verb{display:block;} }
 
   /* press: the card sinks onto its base, the button squashes */
   .tile:active{transform:rotate(var(--tilt)) translateY(4px);box-shadow:0 2px 0 var(--edge),0 6px 12px rgba(14,60,110,.22);}
@@ -141,41 +146,46 @@
   }
 
   /* ---------------- wide screens ---------------- */
-  /* landscape: four poster cards in one row */
+  /* landscape: five poster cards in one row */
   @media (min-width:680px) and (min-aspect-ratio:5/4){
-    :root{--gap:24px;--pad:24px;}
+    :root{--gap:22px;--pad:24px;}
     .hello{height:110px;}
     .hello h1{font-size:50px;}
     .hello .sun{width:58px;height:58px;}
     .picker{
-      grid-template-columns:repeat(4,minmax(0,280px));
-      grid-template-rows:minmax(0,520px);
+      grid-template-columns:repeat(5,minmax(0,250px));
+      grid-template-rows:minmax(0,500px);
       padding-bottom:20px;
     }
+    .picker > .tile,.picker > .tile:nth-child(5){grid-column:auto;}
     .name{font-size:26px;}
     .verb{display:block;font-size:15px;}
     .band{padding:38px 10px 14px;}
     .play{width:64px;height:64px;margin:-32px 0 0 -32px;}
     .play svg{width:28px;height:28px;}
   }
-  /* portrait tablets: a bigger 2x2 */
+  /* portrait tablets: three over two */
   @media (min-width:680px) and (max-aspect-ratio:5/4){
     :root{--gap:24px;--pad:28px;}
     .hello{height:100px;}
     .hello h1{font-size:46px;}
     .hello .sun{width:52px;height:52px;}
-    .picker{grid-template-columns:repeat(2,minmax(0,340px));grid-template-rows:repeat(2,minmax(0,460px));}
+    .picker{grid-template-columns:repeat(6,minmax(0,150px));grid-template-rows:repeat(2,minmax(0,430px));}
+    .picker > .tile{grid-column:span 2;}
+    .picker > .tile:nth-child(4){grid-column:2 / span 2;}
+    .picker > .tile:nth-child(5){grid-column:4 / span 2;}
     .name{font-size:26px;}
     .verb{display:block;font-size:15px;}
   }
-  /* a phone on its side: four in a row, the hello steps aside */
+  /* a phone on its side: five in a row, the hello steps aside */
   @media (max-height:460px) and (min-aspect-ratio:5/4){
-    :root{--gap:14px;--pad:14px;}
+    :root{--gap:12px;--pad:12px;}
     .page{grid-template-rows:minmax(0,1fr);}
     .hello{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-    .picker{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);padding:8px 0 4px;}
-    .band{padding:24px 6px 7px;}
-    .name{font-size:17px;}
+    .picker{grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:minmax(0,1fr);padding:8px 0 4px;}
+    .picker > .tile,.picker > .tile:nth-child(4),.picker > .tile:nth-child(5){grid-column:auto;}
+    .band{padding:24px 5px 7px;}
+    .name{font-size:16px;}
     .verb{display:none;}
     .play{width:46px;height:46px;margin:-23px 0 0 -23px;}
     .play svg{width:20px;height:20px;}
@@ -194,6 +204,7 @@
     @keyframes flap{50%{transform:rotate(-16deg);}}
     @keyframes nod{0%,70%,100%{transform:rotate(0);}80%{transform:rotate(5deg);}90%{transform:rotate(-2deg);}}
     @keyframes wag{50%{transform:rotate(9deg);}}
+    @keyframes teeter{0%,100%{transform:rotate(0);}30%{transform:rotate(2.4deg);}65%{transform:rotate(-1.8deg);}}
     @keyframes glow{50%{opacity:.5;}}
     @keyframes spin{to{transform:rotate(360deg);}}
     .hello{animation:drop .45s cubic-bezier(.2,1.4,.5,1) both;}
@@ -202,6 +213,7 @@
     .tile:nth-child(2){animation-delay:.18s;}
     .tile:nth-child(3){animation-delay:.26s;}
     .tile:nth-child(4){animation-delay:.34s;}
+    .tile:nth-child(5){animation-delay:.42s;}
     .art .bob{animation:bob 2.6s ease-in-out .9s infinite;}
     .art .bob.d1{animation-delay:1.2s;}
     .art .bob.d2{animation-delay:1.5s;}
@@ -210,6 +222,7 @@
     .art .flap{animation:flap .9s ease-in-out .9s infinite;transform-box:fill-box;transform-origin:95% 30%;}
     .art .nod{animation:nod 4.2s ease-in-out 1.2s infinite;transform-box:fill-box;transform-origin:15% 95%;}
     .art .wag{animation:wag 2.8s ease-in-out .9s infinite;transform-box:fill-box;transform-origin:0% 95%;}
+    .art .teeter{animation:teeter 3.4s ease-in-out 1s infinite;transform-box:fill-box;transform-origin:50% 100%;}
     .art .glow{animation:glow 3s ease-in-out infinite;}
     .sun .rays{animation:spin 24s linear infinite;transform-box:fill-box;transform-origin:center;}
   }
@@ -677,6 +690,100 @@
       </span>
     </a>
 
+    <!-- ============ Goose Down ============ -->
+    <a class="tile tile--goose" href="goose-down/index.html"
+       aria-label="Goose Down. Pile the pillows. Judging risk, 90 seconds.">
+      <span class="art">
+        <svg viewBox="0 0 200 260" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="gdWall" gradientUnits="userSpaceOnUse" x1="0" y1="-120" x2="0" y2="230">
+              <stop offset="0" stop-color="#1c1650"/><stop offset=".45" stop-color="#2a2370"/><stop offset=".75" stop-color="#4a3a95"/><stop offset="1" stop-color="#7a5aa8"/>
+            </linearGradient>
+            <linearGradient id="gdGlass" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#1b2a72"/><stop offset="1" stop-color="#3f68b8"/>
+            </linearGradient>
+            <radialGradient id="gdLamp" cx="50%" cy="50%">
+              <stop offset="0" stop-color="#ffc46b" stop-opacity=".75"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="gdBody" gradientUnits="userSpaceOnUse" x1="0" y1="-2.6" x2="0" y2="0">
+              <stop offset="0" stop-color="#fffbf2"/><stop offset=".6" stop-color="#fbf0dc"/><stop offset="1" stop-color="#e4cfac"/>
+            </linearGradient>
+            <pattern id="gdStripe" width="10" height="24" patternUnits="userSpaceOnUse">
+              <rect width="5" height="24" fill="#f4ecd8"/>
+            </pattern>
+            <pattern id="gdDots" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="4" r="1.3" fill="#ffe3d6"/>
+            </pattern>
+            <pattern id="gdCheck" width="9" height="9" patternUnits="userSpaceOnUse">
+              <rect width="4" height="9" fill="#fff" opacity=".3"/><rect width="9" height="4" fill="#fff" opacity=".3"/>
+            </pattern>
+          </defs>
+          <rect x="-150" y="-300" width="500" height="560" fill="url(#gdWall)"/>
+          <circle cx="182" cy="122" r="62" fill="url(#gdLamp)"/>
+          <!-- round window, the moon in it -->
+          <circle cx="52" cy="72" r="36" fill="#6b4730"/>
+          <circle cx="52" cy="72" r="29" fill="url(#gdGlass)"/>
+          <path d="M37 66a13 13 0 1 0 16-12 10 10 0 1 1-16 12z" fill="#fff1c4"/>
+          <g fill="#fff6dc">
+            <circle cx="66" cy="58" r="1.4"/><circle cx="72" cy="80" r="1.1"/><circle cx="44" cy="90" r="1"/><circle cx="60" cy="50" r=".9"/>
+          </g>
+          <path d="M52 43v58M23 72h58" stroke="#6b4730" stroke-width="3"/>
+          <!-- washing line with a pillow pegged on it -->
+          <path d="M-150 16 Q100 34 350 16" stroke="#e8d9b0" stroke-width="2" fill="none"/>
+          <g transform="translate(160 38) rotate(4)">
+            <rect x="-22" y="-8" width="44" height="18" rx="7" fill="#b9a4e6" stroke="#fff" stroke-width="1.8"/>
+            <rect x="-22" y="-8" width="44" height="18" rx="7" fill="url(#gdDots)" opacity=".7"/>
+            <rect x="-2.5" y="-15" width="5" height="11" rx="1.5" fill="#c99a5e"/>
+          </g>
+          <!-- floor and rug -->
+          <rect x="-150" y="226" width="500" height="40" fill="#8a5634"/>
+          <path d="M-150 238h500M-150 251h500" stroke="#6b4127" stroke-width="1.4"/>
+          <ellipse cx="114" cy="241" rx="84" ry="11" fill="#3e4f8f"/>
+          <ellipse cx="114" cy="241" rx="68" ry="8" fill="#e8d9b5"/>
+          <ellipse cx="114" cy="241" rx="52" ry="6" fill="#c99a4a"/>
+          <!-- the goose -->
+          <g transform="translate(112 238) scale(34)">
+            <path d="M-.36 -.06Q-.52 -.14-.7 -.1-.66 -.03-.74 .01-.66 .06-.7 .12-.5 .11-.36 .05Z" fill="#d9772a"/>
+            <path d="M-1.02 -.16C-1.34 -.42-1.3 -.98-.86 -1.16-.36 -1.4.7 -1.44 1.18 -1.2 1.36 -1.12 1.5 -1.3 1.62 -1.27 1.72 -1.02 1.52 -.46 1.16 -.2.8 .03-.7 .05-1.02 -.16Z" fill="url(#gdBody)" stroke="#fff" stroke-width=".05"/>
+            <g class="nod">
+              <path d="M-1.26 -.7C-1.44 -1.18-1.44 -1.62-1.34 -1.92L-.78 -2C-.84 -1.68-.78 -1.32-.46 -1.12L-.7 -.7Z" fill="#fdf5e6"/>
+              <ellipse cx="-1.02" cy="-2.17" rx=".47" ry=".4" transform="rotate(-5.7 -1.02 -2.17)" fill="#fffbf2"/>
+              <path d="M-1.33 -2.24Q-1.64 -2.25-1.82 -2.16-1.93 -2.1-1.86 -2.05L-1.33 -2.05Z" fill="#f59a3c"/>
+              <path d="M-1.33 -2.06L-1.82 -2.05Q-1.86 -1.98-1.74 -1.97-1.54 -1.96-1.33 -1.99Z" fill="#e8862e"/>
+              <path d="M-1.15 -2.22Q-1.02 -2.05-.89 -2.22" stroke="#3b2c30" stroke-width=".04" fill="none" stroke-linecap="round"/>
+              <path d="M-1.1 -2.16l-.05 .07M-1.02 -2.13l-.03 .08M-.94 -2.16l-.01 .08" stroke="#3b2c30" stroke-width=".028" stroke-linecap="round"/>
+              <ellipse cx="-.9" cy="-2.05" rx=".1" ry=".05" fill="#ff8c96" opacity=".45"/>
+            </g>
+            <path d="M-.56 -1.02C-.05 -1.2.86 -1.06 1.2 -.72 1.36 -.58 1.22 -.36 1 -.42.9 -.36.78 -.37.7 -.43.58 -.38.44 -.4.36 -.47-.1 -.5-.46 -.66-.56 -1.02Z" fill="#fffaf0" stroke="#e2cfae" stroke-width=".03"/>
+            <path d="M-.72 -.04Q-.9 -.12-1.1 -.08-1.05 -.01-1.14 .03-1.05 .08-1.1 .14-.88 .13-.72 .07Z" fill="#f59a3c"/>
+          </g>
+          <!-- the teetering pile on her back -->
+          <g class="teeter">
+            <g>
+              <rect x="81" y="176" width="79" height="19" rx="9.5" fill="#6f8fd6" stroke="#fff" stroke-width="1.8"/>
+              <rect x="86" y="176" width="69" height="19" fill="url(#gdStripe)" opacity=".95"/>
+              <path d="M81 185.5l-6-7v14zM160 185.5l6-7v14z" fill="#4e6db4"/>
+            </g>
+            <rect x="94" y="155" width="54" height="22" rx="8" fill="#f4a68c" stroke="#fff" stroke-width="1.8"/>
+            <rect x="94" y="155" width="54" height="22" rx="8" fill="url(#gdDots)"/>
+            <rect x="96" y="134" width="51" height="22" rx="8" fill="#93d4b1" stroke="#fff" stroke-width="1.8"/>
+            <rect x="96" y="134" width="51" height="22" rx="8" fill="url(#gdCheck)"/>
+            <rect x="104" y="113" width="35" height="22" rx="8" fill="#2f3a7a" stroke="#fff" stroke-width="1.8"/>
+            <path d="M121.5 116.5l2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" fill="#ffd36b"/>
+            <g fill="#f7c95a"><circle cx="104" cy="114" r="2.4"/><circle cx="139" cy="114" r="2.4"/><circle cx="104" cy="134" r="2.4"/><circle cx="139" cy="134" r="2.4"/></g>
+          </g>
+          <g fill="#e8ecff" font-family="'Baloo 2',system-ui,sans-serif" font-weight="800" opacity=".85">
+            <text x="22" y="150" font-size="13">z</text><text x="12" y="134" font-size="9">z</text>
+          </g>
+        </svg>
+      </span>
+      <span class="band">
+        <span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.4-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="#3B2A14"/></svg></span>
+        <span class="name">Goose Down</span>
+        <span class="verb">Pile the pillows</span>
+      </span>
+    </a>
+
   </main>
 </div>
 
@@ -783,18 +890,36 @@
       var k = e.key;
       /* Let a focused button (the iOS slip's "Got it") keep its own keys. */
       if (e.target && e.target.tagName === 'BUTTON') return;
-      /* Left/right step by one card; up/down step by a whole row, however
-         many columns the picker has at this size (2x2 or four in a row). */
-      var cols = 2;
-      try { cols = getComputedStyle(picker).gridTemplateColumns.split(' ').length || 2; } catch (err) { }
-      var step = 0;
-      if (k === 'ArrowRight') step = 1;
-      else if (k === 'ArrowLeft') step = -1;
-      else if (k === 'ArrowDown') step = cols;
-      else if (k === 'ArrowUp') step = -cols;
-      if (step !== 0) {
+      /* Left/right step by one card. Up/down move to the row above or below
+         (wrapping) and land on the card nearest in x, so the short rows of
+         the five-card layouts behave as they look. */
+      var dir = 0, vert = 0;
+      if (k === 'ArrowRight') dir = 1;
+      else if (k === 'ArrowLeft') dir = -1;
+      else if (k === 'ArrowDown') vert = 1;
+      else if (k === 'ArrowUp') vert = -1;
+      if (dir !== 0 || vert !== 0) {
         e.preventDefault();
-        if (engaged) sel = (sel + step + lands.length) % lands.length;
+        if (engaged) {
+          var n = lands.length;
+          if (dir) sel = (sel + dir + n) % n;
+          else {
+            var rows = [];
+            lands.forEach(function (c, i) {
+              var top = c.offsetTop, r = null;
+              for (var j = 0; j < rows.length; j++) if (Math.abs(rows[j].top - top) < 8) r = rows[j];
+              if (!r) { r = { top: top, items: [] }; rows.push(r); }
+              r.items.push(i);
+            });
+            rows.sort(function (a, b) { return a.top - b.top; });
+            var ri = 0;
+            rows.forEach(function (r, j) { if (r.items.indexOf(sel) >= 0) ri = j; });
+            var row = rows[(ri + vert + rows.length) % rows.length];
+            var cx = function (i) { return lands[i].offsetLeft + lands[i].offsetWidth / 2; };
+            var here = cx(sel), bestD = Infinity;
+            row.items.forEach(function (i) { var d = Math.abs(cx(i) - here); if (d < bestD) { bestD = d; sel = i; } });
+          }
+        }
         engaged = true;
         paint();
         lands[sel].focus();

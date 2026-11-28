@@ -10,14 +10,18 @@ Single-file browser games for kids. No build step, no server, no accounts, no AP
 | Owlet Grove | [play](https://psticea.github.io/games/owlet-grove/) · [`owlet-grove/`](owlet-grove/index.html) | ~4–9 | 60s | 2D canvas, no dependencies |
 | Beacon Bridge | [play](https://psticea.github.io/games/beacon-bridge/) · [`beacon-bridge/`](beacon-bridge/index.html) | ~7–10 | 90s a crossing | 2D canvas, no dependencies |
 | Foxglove Trail | [play](https://psticea.github.io/games/foxglove-trail/) · [`foxglove-trail/`](foxglove-trail/index.html) | ~7–10 | 3 nights, <2 min | 2D canvas, no dependencies |
+| Goose Down | [play](https://psticea.github.io/games/goose-down/) · [`goose-down/`](goose-down/index.html) | ~7–10 | 90s | 2D canvas, no dependencies |
 
 None of them has a "Game Over". Beacon Bridge and Foxglove Trail use **arrow keys, Space, `Q` and `H` only** — no
 mouse — and `H` closes the game and comes straight back to the picker.
 Owlet Grove uses **Space** to fly and **`Q`** for the grown-ups menu on a keyboard, and a tap anywhere to fly on a touch screen.
 Ducks in a Row is steered by **holding anywhere** on a touch screen, or by holding `←` `→` on a keyboard.
+Goose Down is played by **tapping a pillow** to pile it on and **tapping the goose** to tuck the pile in, or with `←` `→` and `↓`.
 Beacon Bridge zooms out on a narrow screen just far enough to hold the reindeer and the span being mended in the same shot, and the
 sky and the gorge run past the top and bottom of the frame so the picture still fills the screen.
-The root page is a compact picker: a painting, the game's name and a Play button for each of those four.
+The root page is a compact picker: a painting, the game's name and a Play button for each of those five. On a phone the
+fifth card sits centred under two rows of two; sideways and on a desktop all five stand in one row; a portrait tablet shows
+three over two. It still fits one screen at every size.
 
 Two older games are still here and still playable, just no longer listed on the picker, to keep the front page short:
 Comet Catch — [play](https://psticea.github.io/games/comet-catch/) · [`comet-catch/`](comet-catch/index.html) — and
@@ -27,7 +31,7 @@ Starfall Meadow — [play](https://psticea.github.io/games/starfall-meadow/) ·
 ## On a phone
 
 Every game is driven by touch, every game has an always-visible **home button** that returns to the picker, and the picker and
-all four games try to run without browser chrome.
+all five games try to run without browser chrome.
 Full screen on the mobile web is more awkward than it looks, so it is worth being plain about what actually happens:
 
 - The Fullscreen API is **per document**. The spec fully exits fullscreen when a document unloads, so it can never survive the
@@ -483,3 +487,90 @@ Audio is a brown-noise wind bed, FM-free sine voices through a generated-impulse
 The renderer only draws what the circle of sight can reach: the ground blit, sprite culling and the fog itself are all clipped to a quantised box around the fox, and the fog disc is cached until its radius changes. That took the frame from 216 ms to 27 ms in software-rendered headless Chromium. The fox is always drawn last and anything that would cover her fades out, so she can never be lost behind a canopy.
 
 `window.__FG` exposes the game state for debugging.
+
+---
+
+## Goose Down
+
+A push-your-luck game for roughly ages 7–10. Open `goose-down/index.html` — no runtime dependencies, works offline.
+
+**Play:** tap a pillow on the washing line to drop it on the pile · tap the goose (or anywhere low on the screen) to tuck the
+pile into bed · `←` `→` take the left or right pillow · `↓` tuck in · `Space` start and play again · `Q` grown-ups menu ·
+`H` back to all games.
+
+A sleepy plush goose sits in an attic at night under a washing line of pillows. Every pillow piled on her back makes the pile
+worth more and wobblier; every few seconds she yawns, and a big yawn can topple it. Tucking the pile into the basket bed banks
+its points for good. One round is 90 seconds, and **the moon crossing the round window is the clock**.
+
+### The decision the whole game rests on
+
+**One more pillow, or tuck in now?** A pile of *n* pillows is worth `n(n+1)/2`, multiplied by one extra for every star cushion
+and two for every moon cushion, so tall piles are worth far more than short ones — and tall piles are exactly the ones that fall.
+Three things make it a real decision rather than a reflex:
+
+- **The rings.** Above the pile a badge shows its pot and up to three little rings: how big a yawn it can take. When she yawns, a
+  bubble by her beak fills with rings one at a time, in the same glyph. A ring the pile cannot take topples it *the moment it
+  appears*, so the choice has to be made before the next ring, not as a reaction to it. A pillow that would leave no rings at all
+  topples the pile as it lands — "I got greedy", never "that was unfair".
+- **The pillows differ in kind.** A cushion is ordinary. A bolster is wide and low: a steady base, worth nothing extra. Star and
+  moon cushions multiply the score but are narrow, so they are a weak point anywhere except the top. Only two pillows are in
+  reach, the next one is visible coming down the line, and the line moves on by itself, so waiting costs a pillow.
+- **The yawns change through the round.** The odds of a big yawn are fixed per phase and the same every round, so a child who
+  plays a few rounds learns that early yawns are small and bedtime yawns are big.
+
+Stability is plain arithmetic, so it can be explained to a grown-up: each layer's stress is the height of everything above it
+divided by its own width; the pile's worst layer decides its rings (3 at stress ≤ 1.30, 2 at ≤ 2.05, 1 at ≤ 2.90). A topple
+breaks the pile at that weakest layer: what is above it falls, the weak pillow and everything under it stay.
+
+### The shape of a round
+
+| Time | What happens |
+| --- | --- |
+| 0–14 s | Cushions and bolsters only, no yawns. The first yawn, at 14 s, is always a single ring. |
+| 14–30 s | Star cushions appear (never two before 20 s). Yawns about every 8 s, one or two rings. |
+| 30–55 s | Yawns about every 6 s, up to three rings. The line speeds up. |
+| 55–65 s | **The lull.** No yawns and more bolsters: a safe window to build something big. |
+| 65–80 s | Yawns about every 5 s, mostly two or three rings. |
+| 80–90 s | Bedtime: moon cushions (×3) arrive and the yawns come every 3.5 s. At 90 s whatever is still standing is tucked in for free. |
+
+Offers come from a seeded, shuffled bag per phase, with two fairness rules: never two stars in the first 20 seconds, and never
+six pillows in a row without a bolster.
+
+### The decision is checked, not hoped for
+
+The simulation is pure and seeded, and `?test=1` plays a few thousand rounds with bots before printing PASS/FAIL. The bots
+include every fixed rule a child might settle into — tuck at 3, 4, 5, 6, 7 or 9 pillows, tuck at every yawn, never tuck — and
+a careful player who reads the rings. Over 240 seeds the careful player banks about **643** a round against **428** for the best
+fixed rule (tuck at five), **343** for tucking at every yawn and **62** for never tucking; it still topples about 9% of its
+piles; and both a more timid and a more reckless version of it score less — some risk pays, too much does not. The same tests
+check that banked points never go down, that a topple keeps the weak layer and everything under it, that tucking in before the
+fatal ring is always safe, and the fairness and timing rules above.
+
+The first script in the page is pure, so the tests also run under node:
+
+```
+node -e "const h=require('fs').readFileSync('goose-down/index.html','utf8');const s=h.split('<script id=\"sim\">')[1].split('</script>')[0];const m={exports:{}};new Function('module','location','document',s)(m,{search:''});const r=m.exports.runTests();r.out.forEach(t=>console.log(t.ok?'PASS':'FAIL',t.name,t.detail));console.log(r.pass+' passed, '+r.fail+' failed')"
+```
+
+### No failure state
+
+No "Game Over", no lives, no failure sound. A topple costs the pillows that fell, nothing else — the score in bed is never
+touched. Her eyes pop open for a moment (the only time they ever do), she gives one small honk, a few feathers drift down, and
+she goes back to dozing. The end card leads with a drawing of the round's best pile, then one honest line picked from what
+actually happened ("A star low in the pile is a weak spot. Stars are safest on top.").
+
+### Built with
+
+Plain canvas 2D and the Web Audio API. The attic — sloped beams, the round window with its night wood, floorboards, braided rug,
+shelf and lamplight — is baked once per resize. Each pillow kind and pattern is drawn once into a sprite (patterned fabric,
+light from the top left, a warm rim from the lantern, a stitched seam, tassels on the star and moon cushions) and blitted. The
+goose is drawn live into her own small canvas every frame — body, neck and head filled as one silhouette, then shaded with
+`source-atop` so she reads as a single soft plush — with a beak that opens on a hinge for the yawn, the plush's embroidered
+closed eyes, and breathing that scales her about the floor line. The pile sways on a damped spring kicked by landings and yawn
+rings, more as it nears its limit, and the weakest pillow jiggles and is outlined while a yawn could break it.
+
+Audio is a slow music box in C major pentatonic, a soft "pff" for every landing that climbs a step per layer, breathy filtered
+noise for each yawn ring, a warm chord when the pile is tucked in, and a bell at the end. `prefers-reduced-motion` keeps the
+sway small and drops the feathers and motes.
+
+`window.__GD` exposes the game state for debugging.
