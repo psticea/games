@@ -922,7 +922,12 @@ function resize(){
   cv.width = Math.round(VW * DPR); cv.height = Math.round(VH * DPR);
   const land = VW > VH * 1.15;
   L.land = land;
-  L.lineY = 70;
+  /* The line hangs clear of the home/menu buttons and the score, wherever the
+     safe area puts them, so a pillow and its peg never sit under a button. */
+  const chromeEl = document.getElementById('chrome'), hudEl = document.getElementById('hud');
+  const chromeB = chromeEl ? chromeEl.getBoundingClientRect().bottom : 54;
+  const hudB = hudEl ? hudEl.getBoundingClientRect().bottom : 66;
+  L.lineY = Math.round(Math.max(70, chromeB + 26, hudB + 14));
   const floor0 = VH - 16;
   const U = Math.max(20, Math.min(VW / 6.0, (floor0 - L.lineY) / 8.25, 118));
   L.U = U;
@@ -2659,7 +2664,7 @@ document.addEventListener('visibilitychange', function(){
 resize();
 startAttract();
 show(cardTitle);
-if (document.fonts && document.fonts.load){ document.fonts.load('800 20px "Baloo 2"').catch(function(){}); }
+if (document.fonts && document.fonts.load){ document.fonts.load('800 20px "Baloo 2"').then(resize, function(){}); }
 requestAnimationFrame(frame);
 
 /* for debugging and for screenshots */
