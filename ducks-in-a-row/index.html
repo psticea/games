@@ -946,7 +946,23 @@ function teachLine(S){
 
 /* OKLCH -> sRGB. Hand-picked hex drifts in lightness and gets muddy halfway
    along a ramp; a perceptual ramp does not. */
+/* The same few colours are asked for hundreds of times a frame, so the rgb
+   triple is memoised on the exact arguments; only the alpha is appended. */
+const oklchMemo = new Map(), pondMemo = new Map();
+function memoSet(memo, key, c){
+  if (memo.size > 512) memo.clear();
+  memo.set(key, c);
+  return c;
+}
+function withAlpha(c, alpha){
+  return alpha == null ? 'rgb(' + c + ')' : 'rgba(' + c + ',' + alpha + ')';
+}
 function oklch(L, C, H, alpha){
+  const key = L + ',' + C + ',' + H;
+  const c = oklchMemo.get(key);
+  return withAlpha(c !== undefined ? c : memoSet(oklchMemo, key, oklchRgb(L, C, H)), alpha);
+}
+function oklchRgb(L, C, H){
   const hr = H * Math.PI / 180;
   const a = C * Math.cos(hr), b = C * Math.sin(hr);
   const l_ = L + 0.3963377774 * a + 0.2158037573 * b;
@@ -960,8 +976,7 @@ function oklch(L, C, H, alpha){
     x = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x < 0 ? 0 : x, 1 / 2.4) - 0.055;
     return Math.round(clamp(x, 0, 1) * 255);
   }
-  const c = ch(rr) + ',' + ch(gg) + ',' + ch(bb);
-  return alpha == null ? 'rgb(' + c + ')' : 'rgba(' + c + ',' + alpha + ')';
+  return ch(rr) + ',' + ch(gg) + ',' + ch(bb);
 }
 /* One ramp: deep teal water at 0, the sun on the water at 1. */
 /* One ramp, but the hue path matters as much as the lightness: water stays in
@@ -977,11 +992,15 @@ const RAMP = [
 ];
 function pond(t, alpha){
   t = clamp(t, 0, 1);
+  const c = pondMemo.get(t);
+  return withAlpha(c !== undefined ? c : memoSet(pondMemo, t, pondRgb(t)), alpha);
+}
+function pondRgb(t){
   let i = 0;
   while (i < RAMP.length - 2 && t > RAMP[i + 1].p) i++;
   const a = RAMP[i], b = RAMP[i + 1];
   const f = (t - a.p) / (b.p - a.p);
-  return oklch(lerp(a.L, b.L, f), lerp(a.C, b.C, f), lerp(a.H, b.H, f), alpha);
+  return oklchRgb(lerp(a.L, b.L, f), lerp(a.C, b.C, f), lerp(a.H, b.H, f));
 }
 
 /* Seeded value noise — the water surface, the reed sway and the drift of the
@@ -1640,7 +1659,8 @@ const STORE_BEST = 'ducksInARow.best', STORE_SND = 'ducksInARow.sound';
 let VW = 0, VH = 0, dpr = 1, scale = 1;
 let tex = { key: '', mother: null, motherFront: null, motherBack: null,
             duckling: null, ducklingFront: null, ducklingBack: null,
-            pad: null, reed: null, s: 1 };
+            pad: null, reed: null, s: 1,
+            shKey: '', shadowMother: null, shadowDuckling: null };
 let noise = makeNoise(1);
 let pool = makePool(900);
 let pops = [];                       // floating "+50" marks
@@ -1672,9 +1692,13 @@ function resize(){
      away; window.innerHeight can lag it by a frame or lie by the toolbar's
      height. Fall back when it is not there. */
   const vv = window.visualViewport;
-  VW = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
-  VH = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
-  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(vv ? vv.width : window.innerWidth));
+  const h = Math.max(1, Math.round(vv ? vv.height : window.innerHeight));
+  const d = Math.min(window.devicePixelRatio || 1, 2);
+  // visualViewport scroll fires this constantly; reallocating the canvas then
+  // would clear it and rebuild every texture for nothing
+  if (w === VW && h === VH && d === dpr && vignette) return;
+  VW = w; VH = h; dpr = d;
   cv.width = Math.round(VW * dpr);
   cv.height = Math.round(VH * dpr);
   cv.style.width = VW + 'px';
@@ -1683,8 +1707,47 @@ function resize(){
      so she is ~50 px either way and a ten-duckling line stays on screen. */
   scale = clamp(Math.min(VW, VH) / 330, 0.95, 1.95);
   buildTextures();
+  buildVignette();
+}
+/* The vignette depends only on the viewport, so it is painted once here at
+   full device resolution and laid over each frame with a single drawImage. */
+let vignette = null;
+function buildVignette(){
+  vignette = offscreen(cv.width, cv.height);
+  const g = vignette.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const vg = g.createRadialGradient(VW / 2, VH * 0.46, Math.min(VW, VH) * 0.32,
+                                    VW / 2, VH * 0.46, Math.max(VW, VH) * 0.78);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(4,20,26,.44)');
+  g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
+}
+/* Contact shadow under a floater of radius r: a soft radial falloff clipped to
+   a flat ellipse. Baked once per size; drawn with its origin at the duck. The
+   sprite covers the ellipse's bounds plus a pixel of antialiasing margin. */
+function bakeShadow(r, s){
+  const pad = 1 / s;
+  const x0 = -r * 1.72 - pad, y0 = r * 0.5 - r * 0.78 - pad;
+  const w = r * 3 + pad * 2, h = r * 1.56 + pad * 2;
+  const c = offscreen(w * s, h * s);
+  const g = c.getContext('2d');
+  g.scale(s, s); g.translate(-x0, -y0);
+  const sh = g.createRadialGradient(-r * 0.22, r * 0.42, r * 0.15, -r * 0.22, r * 0.42, r * 1.5);
+  sh.addColorStop(0, 'rgba(6,32,38,.38)'); sh.addColorStop(1, 'rgba(6,32,38,0)');
+  g.fillStyle = sh;
+  g.beginPath(); g.ellipse(-r * 0.22, r * 0.5, r * 1.5, r * 0.78, 0, 0, TAU); g.fill();
+  return { img: c, x: x0, y: y0, w: c.width / s, h: c.height / s };
 }
 function buildTextures(){
+  /* Shadows are soft but hard-edged top and bottom, so they are baked at the
+     largest scale the camera reaches on this screen rather than the capped
+     sprite scale, or the edge would go fuzzy when magnified. */
+  const ss = dpr * scale * 1.25;
+  const shKey = ss.toFixed(2);
+  if (tex.shKey !== shKey){
+    tex.shKey = shKey;
+    tex.shadowMother = bakeShadow(20, ss);
+    tex.shadowDuckling = bakeShadow(10.5, ss);
+  }
   const s = Math.min(2.4, dpr * scale * 1.15);
   const key = s.toFixed(2);
   if (tex.key === key) return;
@@ -1917,10 +1980,8 @@ function drawFloater(x, y, ang, isMother, bobT, popT, lift, face){
   const r = isMother ? 20 : 10.5;
   ctx.save();
   ctx.translate(x, y + Math.sin(bobT) * (isMother ? 0.9 : 1.4));
-  const sh = ctx.createRadialGradient(-r * 0.22, r * 0.42, r * 0.15, -r * 0.22, r * 0.42, r * 1.5);
-  sh.addColorStop(0, 'rgba(6,32,38,.38)'); sh.addColorStop(1, 'rgba(6,32,38,0)');
-  ctx.fillStyle = sh;
-  ctx.beginPath(); ctx.ellipse(-r * 0.22, r * 0.5, r * 1.5, r * 0.78, 0, 0, TAU); ctx.fill();
+  const sh = isMother ? tex.shadowMother : tex.shadowDuckling;
+  ctx.drawImage(sh.img, sh.x, sh.y, sh.w, sh.h);
   ctx.strokeStyle = pond(0.92, 0.3);
   ctx.lineWidth = isMother ? 1.5 : 1.1;
   ctx.beginPath(); ctx.ellipse(0, r * 0.36, r * 1.16, r * 0.42, 0, 0, TAU); ctx.stroke();
@@ -2235,10 +2296,9 @@ function render(S, time){
   const late = lateness(S);
   ctx.fillStyle = oklch(0.80, 0.125, 70, 0.035 + 0.17 * late);
   ctx.fillRect(0, 0, VW, VH);
-  const vg = ctx.createRadialGradient(VW / 2, VH * 0.46, Math.min(VW, VH) * 0.32,
-                                      VW / 2, VH * 0.46, Math.max(VW, VH) * 0.78);
-  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(4,20,26,.44)');
-  ctx.fillStyle = vg; ctx.fillRect(0, 0, VW, VH);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(vignette, 0, 0);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
   if (state === 'play') drawEdgeArrows(S);
 }
@@ -2342,14 +2402,25 @@ function frame(now){
   if (state === 'play') updateHud(S);
 }
 
-function updateHud(S){
+/* Only touches the DOM when something shown has changed: writing it every
+   frame forced a style and layout pass on every one of them. */
+const hudLast = { score: null, left: null, line: null };
+function updateHud(S, force){
   const left = Math.max(0, Math.ceil(S.round - S.t));
-  hudScore.textContent = S.score;
-  hudTime.textContent = left;
-  hudLine.textContent = S.line.length;
-  lineLabel.textContent = S.line.length === 1 ? 'Duckling' : 'Ducklings';
-  body.classList.toggle('lowtime', left <= 10);
-  body.classList.toggle('hasline', S.line.length > 0);
+  const n = S.line.length;
+  if (force){ hudLast.score = hudLast.left = hudLast.line = null; }
+  if (S.score !== hudLast.score){ hudLast.score = S.score; hudScore.textContent = S.score; }
+  if (left !== hudLast.left){
+    hudLast.left = left;
+    hudTime.textContent = left;
+    body.classList.toggle('lowtime', left <= 10);
+  }
+  if (n !== hudLast.line){
+    hudLast.line = n;
+    hudLine.textContent = n;
+    lineLabel.textContent = n === 1 ? 'Duckling' : 'Ducklings';
+    body.classList.toggle('hasline', n > 0);
+  }
 }
 
 /* ---------- screens ---------- */
@@ -2386,7 +2457,7 @@ function startRun(){
   state = 'play';
   body.classList.add('playing');
   hide(cardTitle); hide(cardEnd);
-  updateHud(sim);
+  updateHud(sim, true);
 }
 function finish(){
   endedAt = 1;
