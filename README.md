@@ -24,14 +24,15 @@ The picker fits all six games on one screen: three pairs on a portrait phone, tw
 
 ## Shadowstep Tower
 
-Wick the dormouse rides the shadows of a key, a spoon and other clockroom treasures to ring the morning bell.
-Drag the lantern, or hold **Left/Right**. When the edges meet, **release** to step across; a tap or **Space/Enter** also works.
-To find a hidden bit of melody, ride past the crossing, collect a hanging chime, then bring the shadows back together.
-All eight chimes are optional. A missed crossing costs nothing, and a quiet hint marks the rail if Wick waits.
-**Q** opens the grown-ups menu; **H** returns to the picker.
+Wick the dormouse rides the shadows of a key, spoon, spool, comb, scissors and teacup to ring the morning bell.
+A brass lantern slides along a visible rail below the footlight deck, projecting **true straight-line beams** through large front, medium middle, and small back brass props onto the backlit paper sky.
+Each of the four floors escalates the physical theatre stage: Floor 1 introduces the **Brass Cradle** rail (2 props), Floor 2 tilts the rail into a **Curved Ramp** (3 props), Floor 3 clamps a **Cut-Paper Shutter** over one wing of a **Hill or Cradle** rail, and Floor 4 hangs **Twin Chimes** in the Grand Belfry where only one prop's sweep connects both notes.
+At each crossing, **pick a brass prop or shadow** (tap or **Arrow keys + Space/Enter**, or **1–3**), **slide the lantern** (drag or hold **Left/Right** — releasing never crosses prematurely) to ring the golden chime(s), then **tap the glowing perch / Step button** or press **Space/Enter** to cross.
+You can switch props anytime before crossing (**tap another prop**, **Switch prop**, or **Esc / 1–3**) so missed picks are always recoverable, while first-try reads are celebrated separately. Every climb composes its own morning-bell melody from the chimes' heights and tower key, playable on the animated Dawn Belfry bell at the end.
+**Q** opens the grown-ups menu (including sound, restart floor, and new tower); **H** returns to the picker.
 
 The art takes its cues from *Scherenschnitt* (scissor-cut paper): pierced ink silhouettes, joint pins, layers of translucent paper and one vermilion scarf. The picker and the game share the same locally drawn `wick.svg`; there are no generated paintings or remote art assets.
-Open `shadowstep-tower/index.html?test=1` to exercise the crossing and chime rules across 256 seeded towers.
+Open `shadowstep-tower/index.html?test=1` to exercise the straight-line optical projection, non-softlock crossings, kind recovery, replay variety, and classifier resistance across 256 seeded towers (or pass `?seed=N` to replay a specific tower).
 
 Two older games are still here and still playable, just no longer listed on the picker, to keep the front page short:
 Comet Catch — [play](https://psticea.github.io/games/comet-catch/) · [`comet-catch/`](comet-catch/index.html) — and
