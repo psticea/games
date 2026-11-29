@@ -44,7 +44,7 @@
   canvas#screen.riding{cursor:grab}
   canvas#screen.riding:active{cursor:grabbing}
   canvas#screen:focus-visible{outline:2px solid rgba(255,201,100,.65);outline-offset:-3px}
-  footer{min-height:54px;padding:5px 10px 8px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 12px;text-align:center}
+  footer{height:64px;padding:5px 10px 8px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;gap:6px 12px;text-align:center;overflow:hidden}
   .cue-wrap{display:grid;justify-items:center;gap:1px}
   #cue{font-weight:800;font-size:clamp(15px,2vw,19px);line-height:1.18}
   #keys{font-size:12px;color:#e3cda9}
@@ -53,15 +53,15 @@
   .stage-btn.go{background:var(--red);border-color:var(--cream);color:#fff8e3;box-shadow:0 0 0 2px rgba(240,190,99,.45)}
   .stage-btn.go:hover,.stage-btn.go:active{background:#d8513c}
   .stage-btn[hidden]{display:none}
-  @media(pointer:coarse){#keys{display:none}footer{min-height:48px;padding:4px 8px 6px}}
-  @media(max-width:530px){h1:before,h1:after{display:none}h1{font-size:clamp(18px,5.3vw,24px)}.subbar{gap:4px 8px;font-size:13px}}
+  @media(pointer:coarse){#keys{display:none}footer{padding:4px 8px 6px}}
+  @media(max-width:530px){h1:before,h1:after{display:none}h1{font-size:clamp(18px,5.3vw,24px)}.subbar{gap:4px 8px;font-size:13px}footer{height:100px}.cue-wrap{flex-basis:100%}}
   @media(max-height:460px){
     header{padding:2px 10px;gap:6px}
     .titlebar{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap}
     h1{font-size:18px}h1:before,h1:after{display:none}
     .subbar{font-size:12px;gap:6px}
     .tool{width:38px;height:38px}
-    footer{padding:3px 8px;min-height:38px}#cue{font-size:14px}#keys{display:none}
+    footer{padding:3px 8px;height:46px}.cue-wrap{flex-basis:auto}#cue{font-size:14px}#keys{display:none}
     .stage-btn{min-height:34px;padding:4px 12px;font-size:13px}
   }
   dialog{width:min(400px,calc(100% - 24px));max-height:calc(100% - 14px);overflow:auto;border:3px double #6d4e43;background:#ffe6ad;color:var(--ink);padding:20px;text-align:center;box-shadow:6px 7px 0 #181a27}
@@ -111,14 +111,14 @@
       <span id="cue" role="status"></span>
       <span id="keys"></span>
     </div>
-    <button id="switchBtn" class="stage-btn" type="button" hidden>Switch prop</button>
+    <button id="switchBtn" class="stage-btn" type="button" hidden>↩ Try another prop</button>
     <button id="crossBtn" class="stage-btn go" type="button" hidden>Step across →</button>
   </footer>
 </main>
 <dialog id="settings" aria-labelledby="helpTitle">
   <h2 id="helpTitle">Behind the curtain</h2>
   <p>A straight beam shines from the lantern through each brass prop onto the paper sky. Larger front props swing wider shadows; smaller back props stay compact. Later floors tilt, arch, or shutter the lantern rail, and the belfry hangs twin chimes.</p>
-  <p>Pick a prop, slide the lantern to ring the chime, then tap the glowing perch or press Space to cross. You can switch props anytime before crossing — no timer, and Wick never falls.</p>
+  <p>Tap a brass prop and Wick hops onto its shadow. A dotted trail shows everywhere that shadow can go as the lantern slides. If the trail misses the chime, tap another prop — nothing is lost. Ring the chime, slide to the glowing perch and let go: Wick steps across. Picking the right prop first time earns a gold pip. No timer, and Wick never falls.</p>
   <div class="actions">
     <button id="resume" class="action primary">Keep climbing</button>
     <button id="sound" class="action">Sound: on</button>
@@ -160,7 +160,8 @@ const Tower = (() => {
     { name: 'G major', root: 392.00, notes: [392.00, 440.00, 493.88, 587.33, 659.25, 783.99, 880.00, 987.77, 1174.66] },
     { name: 'C lydian', root: 261.63, notes: [261.63, 329.63, 369.99, 392.00, 493.88, 523.25, 659.25, 739.99, 783.99] }
   ];
-  const CHIME_HIT = 0.042;
+  // A chime rings when the shadow Wick stands on passes this close to it (normalized stage units).
+  const CHIME_HIT = 0.055;
   const DISTRACTOR_GAP = 0.088;
   const CROSS_U_TOL = 0.052;
   const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
@@ -464,8 +465,7 @@ const Tower = (() => {
       found: room.bays.map(b => b.chimes.map(() => false)),
       switched: room.bays.map(() => false),
       firstTryBay: room.bays.map(() => false),
-      missed: room.bays.map(() => false),
-      triedLimit: false
+      missed: room.bays.map(() => false)
     };
   }
 
@@ -475,7 +475,6 @@ const Tower = (() => {
     if (!bay || idx < 0 || idx >= bay.props.length) return false;
     s.chosen = idx;
     s.stage = 'ride';
-    s.triedLimit = false;
     return true;
   }
 
@@ -484,21 +483,33 @@ const Tower = (() => {
     const bay = s.room.bays[s.bay];
     if (!bay || idx < 0 || idx >= bay.props.length || idx === s.chosen) return false;
     s.switched[s.bay] = true;
-    s.found[s.bay] = bay.chimes.map(() => false);
     s.chosen = idx;
-    s.triedLimit = false;
     return true;
   }
 
   function unchoose(s) {
     if (s.stage !== 'ride') return false;
-    const bay = s.room.bays[s.bay];
     s.switched[s.bay] = true;
-    s.found[s.bay] = bay.chimes.map(() => false);
     s.chosen = -1;
-    s.triedLimit = false;
     s.stage = 'choose';
     return true;
+  }
+
+  // Can the current shadow still reach every chime that has not rung yet?
+  function canReachRemaining(s) {
+    if (s.stage !== 'ride') return false;
+    return s.room.bays[s.bay].chimes.every((c, ci) => s.found[s.bay][ci] || canReachChime(s, ci));
+  }
+
+  function canReachChime(s, ci) {
+    if (s.stage !== 'ride') return false;
+    const bay = s.room.bays[s.bay];
+    const pts = sampleCurve(bay.rail, bay.props[s.chosen], 96);
+    return minDistToPoint(pts, bay.chimes[ci]).d <= CHIME_HIT;
+  }
+
+  function allRung(s) {
+    return s.stage === 'ride' && s.found[s.bay].every(Boolean);
   }
 
   function currentBay(s) {
@@ -542,31 +553,15 @@ const Tower = (() => {
         }
       }
     }
-
-    // Track if a non-winning prop has reached its closest point to an uncollected chime
-    if (!p.winner && !s.triedLimit) {
-      const pts = sampleCurve(bay.rail, p, 32);
-      for (let ci = 0; ci < bay.chimes.length; ci++) {
-        if (s.found[s.bay][ci]) continue;
-        const md = minDistToPoint(pts, bay.chimes[ci]);
-        if (md.d > CHIME_HIT && Math.abs(s.lamp - md.u) <= 0.085) {
-          s.triedLimit = true;
-          break;
-        }
-      }
-    }
     return newlyFound;
   }
 
+  // Crossing needs the chime(s): a missed pick is fixed by trying another prop, never by skipping.
   function step(s) {
-    if (!aligned(s)) return false;
-    const bay = s.room.bays[s.bay];
-    const allGot = s.found[s.bay].every(Boolean);
-    if (allGot && !s.switched[s.bay]) s.firstTryBay[s.bay] = true;
-    if (!allGot) s.missed[s.bay] = true;
+    if (!aligned(s) || !allRung(s)) return false;
+    if (!s.switched[s.bay]) s.firstTryBay[s.bay] = true;
     s.bay++;
     s.chosen = -1;
-    s.triedLimit = false;
     if (s.bay >= s.room.bays.length) {
       s.stage = 'done';
     } else {
@@ -578,7 +573,7 @@ const Tower = (() => {
 
   return {
     build, railPoint, shadowAt, sampleCurve, minDistToPoint, canReachAllChimes,
-    enter, choose, switchProp, unchoose, currentBay, currentProp, aligned, move, step,
+    enter, choose, switchProp, unchoose, canReachRemaining, canReachChime, allRung, currentBay, currentProp, aligned, move, step,
     random, TIERS, SCALES, CHIME_HIT, CROSS_U_TOL
   };
 })();
@@ -648,7 +643,12 @@ const Tower = (() => {
           sRec.bay = b; sRec.lamp = bay.startLamp;
           const wrongIdx = bay.props.findIndex(p => !p.winner);
           Tower.choose(sRec, wrongIdx);
+          if (Tower.canReachRemaining(sRec)) throw Error('Wrong prop claims it can reach the chime');
+          Tower.move(sRec, bay.props[wrongIdx].uExit);
+          if (!Tower.aligned(sRec)) throw Error('Wrong prop cannot reach its perch');
+          if (Tower.step(sRec)) throw Error('Crossed without ringing the chime');
           Tower.switchProp(sRec, bay.winnerIdx);
+          if (!Tower.canReachRemaining(sRec)) throw Error('Winner cannot reach the chime');
           for (const c of bay.chimes) Tower.move(sRec, c.u);
           Tower.move(sRec, bay.props[bay.winnerIdx].uExit);
           if (!Tower.aligned(sRec)) throw Error('Recovery alignment failed');
@@ -735,9 +735,10 @@ const Tower = (() => {
 
   let rooms, floor, s, chimeLog, bayLog, phase, age, sceneAge, enterAnim = 0;
   let focusIdx = 0, pointer = null, held = 0, hop = null, prev = 0;
-  let sparks = [], rings = [], chimeFlash = 0, chooseNudge = 0, missFlash = 0, missWinner = null;
+  let showFocus = false, crossDelay = 0, lanternMoved = false;
+  let sparks = [], rings = [], chimeFlash = 0, chooseNudge = 0;
   let hoverTone = false, soundOn = true, audio = null, bedNodes = null;
-  let bestSongPct = 0, bestFirstBays = 0;
+  let bestFirstBays = 0;
   let w = 0, h = 0, scale = 1, ox = 0, H = 400, optTop = 8, optBot = 392, optH = 384, dpr = 1;
   let arch = null, frameId = 0, rafRunning = false, dirty = true;
   let bellAnimT = 0, bellFrameId = 0, bellPrev = 0, bellMel = [];
@@ -758,7 +759,6 @@ const Tower = (() => {
     catch (e) { if (e.name !== 'SecurityError' && e.name !== 'QuotaExceededError') console.warn('Shadowstep storage write failed:', e.message); }
   }
   soundOn = readStorage('shadowstep.sound', 'on') !== 'off';
-  bestSongPct = parseInt(readStorage('shadowstep.bestPct', '0'), 10) || 0;
   bestFirstBays = parseInt(readStorage('shadowstep.bestFirst', '0'), 10) || 0;
 
   function unlock() {
@@ -881,8 +881,8 @@ const Tower = (() => {
   function enterFloor() {
     s = Tower.enter(rooms[floor]);
     phase = 'play'; age = 0; sceneAge = 0; enterAnim = floor > 0 && !reduced.matches ? 0.34 : 0;
-    hop = null; sparks = []; rings = []; chimeFlash = 0; chooseNudge = 0; missFlash = 0; missWinner = null;
-    hoverTone = false;
+    hop = null; sparks = []; rings = []; chimeFlash = 0; chooseNudge = 0;
+    hoverTone = false; lanternMoved = false; crossDelay = 0;
     focusIdx = sortedPropOrder()[0];
     $('room').textContent = s.room.name;
     $('steps').replaceChildren();
@@ -936,48 +936,42 @@ const Tower = (() => {
     } else if (s.stage === 'choose') {
       crossBtn.hidden = true;
       switchBtn.hidden = true;
-      if (missFlash > 0 && missWinner) {
-        text = 'The ' + missWinner.kind + ' could reach it';
-      } else if (chooseNudge > 0) {
-        text = 'Tap a brass prop or shadow';
+      if (chooseNudge > 0) {
+        text = 'Tap one of the brass props';
       } else if (bay.chimes.length > 1) {
-        text = 'Pick one shadow for both chimes';
-      } else if (floor === 2 && s.bay === 0) {
-        text = 'Mind the shutter — pick a prop';
+        text = 'Which shadow can reach both chimes? Tap a prop';
       } else {
-        text = 'Pick the prop that reaches the chime';
+        text = 'Which shadow can reach the chime? Tap a prop';
       }
-      keysText = 'Tap prop or shadow · ← → + Space';
+      keysText = 'Tap a prop or its shadow · ← → + Space · 1–3';
     } else {
       const ready = Tower.aligned(s);
-      const p = Tower.currentProp(s);
-      const gotCount = s.found[s.bay].filter(Boolean).length;
       const totalHere = bay.chimes.length;
-      const allGot = gotCount === totalHere;
+      const allGot = Tower.allRung(s);
+      const reach = Tower.canReachRemaining(s);
       const dest = (s.bay === 1 && floor === 3) ? 'bell' : (s.bay === 0 ? 'perch' : 'window');
 
       switchBtn.hidden = false;
-      switchBtn.classList.toggle('go', !allGot && !p.winner && s.triedLimit);
-      crossBtn.hidden = !ready;
-      if (ready) {
-        if (floor === 3 && s.bay === 1) crossBtn.textContent = allGot ? 'Ring the bell!' : 'Ring bell anyway';
-        else crossBtn.textContent = allGot ? 'Step across →' : 'Cross anyway →';
-      }
+      switchBtn.classList.toggle('go', !reach);
+      crossBtn.hidden = !(ready && allGot);
+      crossBtn.textContent = (floor === 3 && s.bay === 1) ? 'Ring the bell!' : 'Step across →';
 
-      if (chimeFlash > 0) {
-        text = allGot ? 'Chime! Slide to the ' + dest : 'One rung — catch the second!';
-      } else if (ready) {
-        text = allGot ? 'Tap ' + dest + ' or Step to cross' : 'Chime still waits — or cross';
-      } else if (!allGot && !p.winner && s.triedLimit) {
-        text = bay.rail.shutter ? 'Stopped short — switch prop' : 'Misses chime — switch prop';
-      } else if (!allGot) {
-        text = totalHere > 1 ? 'Slide lantern to ring both chimes' : 'Slide lantern to ring the chime';
+      if (!reach) {
+        text = totalHere > 1
+          ? 'This trail can’t reach both chimes — try another prop'
+          : 'This trail misses the chime — try another prop';
+      } else if (chimeFlash > 0) {
+        text = allGot ? 'Ding! Now Wick heads for the ' + dest : 'Ding! Now the other chime';
+      } else if (allGot && ready) {
+        text = pointer || held ? 'Let go to step across!' : 'Stepping across…';
+      } else if (allGot) {
+        text = 'Slide the lantern to the glowing dot';
       } else {
-        text = 'Slide lantern to the ' + dest;
+        text = totalHere > 1 ? 'Slide the lantern to ring both chimes' : 'Slide the lantern to ring the chime';
       }
-      keysText = ready
-        ? 'Space to cross · ← → slide · Esc switch prop'
-        : 'Drag or ← → to slide · Esc or 1–3 to switch prop';
+      keysText = allGot
+        ? 'Space or ← → to the dot · Esc another prop'
+        : 'Drag or ← → to slide · Esc or 1–3 for another prop';
     }
 
     if ($('cue').textContent !== text) $('cue').textContent = text;
@@ -1012,14 +1006,16 @@ const Tower = (() => {
     if (!Tower.choose(s, idx)) return;
     const to = wickCoords();
     hop = { fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, t: 0 };
-    hoverTone = false; chooseNudge = 0; missFlash = 0; missWinner = null;
+    hoverTone = false; chooseNudge = 0;
     burst((from.x + to.x) / 2, (from.y + to.y) / 2, 'step');
     tone(rooms.scale.notes[2 + idx], 0, 0.22, 0.055, true);
+    if (!Tower.canReachRemaining(s)) tone(rooms.scale.notes[0] * 0.85, 0.24, 0.22, 0.03, true);
     updateCue();
   }
 
   function doSwitchProp(idx) {
     if (phase !== 'play' || s.stage !== 'ride') return;
+    crossDelay = 0;
     const from = wickCoords();
     if (!Tower.switchProp(s, idx)) return;
     focusIdx = idx;
@@ -1029,11 +1025,13 @@ const Tower = (() => {
     hoverTone = false; chimeFlash = 0;
     burst(to.x, to.y, 'step');
     tone(rooms.scale.notes[1 + idx], 0, 0.20, 0.048, true);
+    if (!Tower.canReachRemaining(s)) tone(rooms.scale.notes[0] * 0.85, 0.22, 0.22, 0.03, true);
     updateCue();
   }
 
   function doUnchoose() {
     if (phase !== 'play' || s.stage !== 'ride') return;
+    crossDelay = 0;
     const from = wickCoords();
     const prevChosen = s.chosen;
     if (!Tower.unchoose(s)) return;
@@ -1051,7 +1049,7 @@ const Tower = (() => {
     if (phase !== 'play' || s.stage !== 'ride') return;
     const clamped = Math.max(0, Math.min(1, to));
     if (Math.abs(s.lamp - clamped) < 0.00001) return;
-    const wasTried = s.triedLimit;
+    lanternMoved = true;
     const gotList = Tower.move(s, clamped);
     const bay = Tower.currentBay(s);
     if (gotList.length) {
@@ -1065,31 +1063,36 @@ const Tower = (() => {
         tone(c.hz * 1.5, 0.07, 0.40, 0.030, true);
       }
     }
-    const ready = Tower.aligned(s);
+    const ready = Tower.aligned(s) && Tower.allRung(s);
     if (ready && !hoverTone) tone(rooms.scale.notes[4], 0, 0.12, 0.032);
-    if (!wasTried && s.triedLimit) tone(rooms.scale.notes[0] * 0.85, 0, 0.20, 0.024, true);
     hoverTone = ready;
+    scheduleCross();
     updateCue();
   }
 
+  // Once the chime has rung, letting go with Wick at (or close to) the perch steps across after a short beat.
+  function scheduleCross() {
+    const ridingNow = phase === 'play' && s.stage === 'ride';
+    if (ridingNow && !pointer && !held && Tower.allRung(s) && !Tower.aligned(s)) {
+      const uExit = Tower.currentProp(s).uExit;
+      if (Math.abs(s.lamp - uExit) <= 0.11) { moveLantern(uExit); return; }
+    }
+    const ready = ridingNow && Tower.aligned(s) && Tower.allRung(s);
+    if (!ready || pointer || held) { crossDelay = 0; return; }
+    if (crossDelay <= 0) { crossDelay = 0.45; wake(); }
+  }
+
   function doStep() {
+    crossDelay = 0;
     if (phase !== 'play' || s.stage !== 'ride') return;
-    if (!Tower.aligned(s)) { updateCue(); return; }
+    if (!Tower.aligned(s) || !Tower.allRung(s)) { updateCue(); return; }
     const prevBayIdx = s.bay;
-    const prevBay = s.room.bays[prevBayIdx];
     const from = wickCoords();
     if (!Tower.step(s)) { updateCue(); return; }
 
     syncBayChimeLog(prevBayIdx);
-    const allGot = s.found[prevBayIdx].every(Boolean);
-    bayLog[floor][prevBayIdx] = allGot ? (s.firstTryBay[prevBayIdx] ? 2 : 1) : -1;
-
-    if (!allGot) {
-      missWinner = prevBay.props[prevBay.winnerIdx];
-      missFlash = 1.7;
-    } else {
-      missWinner = null; missFlash = 0;
-    }
+    bayLog[floor][prevBayIdx] = s.firstTryBay[prevBayIdx] ? 2 : 1;
+    lanternMoved = false;
 
     const to = wickCoords();
     hop = { fromX: from.x, fromY: from.y, toX: to.x, toY: to.y, t: 0 };
@@ -1127,8 +1130,23 @@ const Tower = (() => {
   };
   $('restartFloor').onclick = () => { $('settings').close(); restartCurrentFloor(); canvas.focus({ preventScroll: true }); };
   $('newClimb').onclick = () => { $('settings').close(); start(true); canvas.focus({ preventScroll: true }); };
-  $('crossBtn').onclick = () => { unlock(); doStep(); canvas.focus({ preventScroll: true }); };
-  $('switchBtn').onclick = () => { unlock(); doUnchoose(); canvas.focus({ preventScroll: true }); };
+  // Stage buttons act on pointerup as well as click: a tap that lands right after a fast swipe can lose its click.
+  function pressable(btn, fn) {
+    let lastPress = 0;
+    btn.addEventListener('pointerup', e => {
+      if (e.button !== 0 || btn.hidden) return;
+      const r = btn.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      lastPress = performance.now();
+      fn();
+    });
+    btn.addEventListener('click', () => {
+      if (performance.now() - lastPress < 600) return;
+      fn();
+    });
+  }
+  pressable($('crossBtn'), () => { unlock(); doStep(); canvas.focus({ preventScroll: true }); });
+  pressable($('switchBtn'), () => { unlock(); doUnchoose(); canvas.focus({ preventScroll: true }); });
   $('again').onclick = () => { stopBellAnimation(); $('encore').close(); start(true); canvas.focus({ preventScroll: true }); };
   $('ring').onclick = () => { unlock(); peal(); };
   bellCanvas.onclick = () => { unlock(); peal(); };
@@ -1140,13 +1158,34 @@ const Tower = (() => {
     return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top) / scale };
   }
 
-  // Generous hit-testing for brass props AND shadows
+  // Hit-testing for brass props AND shadows: the silhouette you touch wins (front props first),
+  // then the nearest generous ellipse for near-misses.
+  const hitCtx = document.createElement('canvas').getContext('2d');
+  function insideSilhouette(kind, p, cx, cy, sx, sy) {
+    const lx = (p.x - cx) / sx, ly = (p.y - cy) / sy;
+    hitCtx.lineWidth = 12 / Math.abs(sx);
+    return hitCtx.isPointInPath(P2D[kind], lx, ly, 'evenodd') || hitCtx.isPointInStroke(P2D[kind], lx, ly);
+  }
   function hitPropOrShadow(p, excludeIdx = -1) {
     const bay = Tower.currentBay(s);
     if (!bay) return -1;
     let best = -1, bestDist = Infinity;
 
-    // 1. Check brass props on the footlight deck (large, tactile targets!)
+    const frontFirst = bay.props.map((prop, i) => ({ prop, i })).sort((a, b) => b.prop.M - a.prop.M);
+    for (const { prop, i } of frontFirst) {
+      if (i === excludeIdx) continue;
+      const pp = toStage(prop.px, prop.py), sc = PROP_SCALES[prop.tier];
+      if (insideSilhouette(prop.kind, p, pp.x, pp.y, sc, sc * 1.12)) return i;
+    }
+    const flipX = s.room.mirror ? -1 : 1;
+    for (const { prop, i } of frontFirst) {
+      if (i === excludeIdx) continue;
+      const sh = Tower.shadowAt(bay.rail, prop, s.lamp), sp = toStage(sh.x, sh.y);
+      const sc = SHADOW_SCALES[prop.tier];
+      if (insideSilhouette(prop.kind, p, sp.x, sp.y + restOffset[prop.kind] * sc, sc * flipX, sc)) return i;
+    }
+
+    // 1. Near-miss around brass props on the footlight deck
     bay.props.forEach((prop, i) => {
       if (i === excludeIdx) return;
       const pp = toStage(prop.px, prop.py);
@@ -1216,7 +1255,9 @@ const Tower = (() => {
     }
     if (s.stage === 'choose') {
       const hit = hitPropOrShadow(p);
-      if (hit >= 0 && hit !== focusIdx) { focusIdx = hit; wake(); }
+      if (e.pointerType === 'mouse') showFocus = hit >= 0;
+      if (hit >= 0 && hit !== focusIdx) focusIdx = hit;
+      wake();
     }
   });
 
@@ -1238,7 +1279,8 @@ const Tower = (() => {
       return;
     }
 
-    // Ride stage: begin tracking drag vs clean deliberate tap (lifting after a drag NEVER crosses!)
+    // Ride stage: begin tracking a drag vs a clean tap
+    crossDelay = 0;
     pointer = {
       id: e.pointerId,
       startX: p.x,
@@ -1258,10 +1300,10 @@ const Tower = (() => {
     pauseInput();
     if (phase !== 'play' || s.stage !== 'ride') return;
 
-    // Crucial: releasing a drag NEVER crosses! Only a clean deliberate tap acts.
-    if (wasDragged) return;
+    // Letting go after a drag steps across only when the chime has rung and Wick is at the perch.
+    if (wasDragged) { scheduleCross(); updateCue(); return; }
 
-    if (Tower.aligned(s) && hitExitTarget(p)) {
+    if (Tower.aligned(s) && Tower.allRung(s) && hitExitTarget(p)) {
       doStep();
     } else if (hitStartSill(p)) {
       doUnchoose();
@@ -1271,6 +1313,9 @@ const Tower = (() => {
         doSwitchProp(other);
       } else if (wasOnRail) {
         moveLantern(railUFromX(p.x));
+      } else {
+        scheduleCross();
+        updateCue();
       }
     }
   });
@@ -1287,6 +1332,7 @@ const Tower = (() => {
 
     const order = sortedPropOrder();
     if (s.stage === 'choose') {
+      if (key.startsWith('arrow')) showFocus = true;
       if (key === 'arrowleft' || key === 'arrowup') {
         e.preventDefault(); unlock();
         const pos = order.indexOf(focusIdx);
@@ -1315,7 +1361,12 @@ const Tower = (() => {
       moveLantern(s.lamp + held * 0.018);
       wake();
     } else if (key === ' ' || key === 'enter') {
-      e.preventDefault(); if (!e.repeat) { unlock(); doStep(); }
+      e.preventDefault();
+      if (!e.repeat) {
+        unlock();
+        if (Tower.allRung(s) && !Tower.aligned(s)) moveLantern(Tower.currentProp(s).uExit);
+        else doStep();
+      }
     } else if (key === 'escape' || key === 'backspace') {
       e.preventDefault(); if (!e.repeat) { unlock(); doUnchoose(); }
     } else if (key === 'arrowup' || key === 'arrowdown') {
@@ -1331,7 +1382,7 @@ const Tower = (() => {
 
   document.addEventListener('keyup', e => {
     const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
-    if (dir && dir === held) { e.preventDefault(); held = 0; }
+    if (dir && dir === held) { e.preventDefault(); held = 0; scheduleCross(); updateCue(); }
   });
 
   document.addEventListener('touchend', () => {
@@ -1680,16 +1731,28 @@ const Tower = (() => {
     const deckBot = optBot - 0.215 * optH;
     // Sort back-to-front (smaller M behind, larger M in front!) for true physical depth overlap
     const drawOrder = bay.props.map((p, i) => ({ p, i })).sort((a, b) => a.p.M - b.p.M);
+    const missing = s.stage === 'ride' && !Tower.canReachRemaining(s);
+    const pulse = reduced.matches ? 0.5 : 0.5 + 0.5 * Math.sin(sceneAge * 4.2);
     for (const { p: prop, i } of drawOrder) {
       const pp = toStage(prop.px, prop.py);
       const sc = PROP_SCALES[prop.tier];
-      const active = s.stage === 'choose' ? (i === focusIdx) : (i === s.chosen);
+      const active = s.stage === 'choose' ? (showFocus && i === focusIdx) : (i === s.chosen);
       const dimmed = s.stage === 'ride' && i !== s.chosen;
-      const highlightRecover = dimmed && s.triedLimit && !s.found[s.bay].every(Boolean);
+      const highlightRecover = dimmed && missing;
+      const invite = phase === 'play' && (s.stage === 'choose' || highlightRecover);
 
       ctx.save();
       if (dimmed && !highlightRecover) ctx.globalAlpha = 0.45;
-      else if (highlightRecover) ctx.globalAlpha = 0.88;
+      else if (highlightRecover) ctx.globalAlpha = 0.92;
+
+      // Breathing tap ring: every prop you may pick right now invites a touch
+      if (invite) {
+        ctx.save();
+        ctx.globalAlpha = 0.35 + 0.45 * pulse;
+        ctx.strokeStyle = cream; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(pp.x, pp.y, 30 + prop.tier * 9 + pulse * 4, 21 + prop.tier * 5 + pulse * 3, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
 
       // Brass stand pin anchoring the prop to the footlight deck
       const baseW = 10 + prop.tier * 4;
@@ -1757,44 +1820,41 @@ const Tower = (() => {
       ctx.translate(0, -((enterAnim / 0.34) ** 2) * H * 0.18);
     }
 
-    // Live exit balcony/bell when aligned or final bell so it glows & swings responsively
-    if (alignedNow || (floor === 3 && s.bay === 1)) {
-      drawExitSill(ctx, bay, alignedNow);
+    const riding = phase === 'play' && s.stage === 'ride';
+    const rungAll = riding && Tower.allRung(s);
+    const reachNow = riding && Tower.canReachRemaining(s);
+    const pulse = reduced.matches ? 0.5 : 0.5 + 0.5 * Math.sin(sceneAge * 4.2);
+
+    // Live exit balcony/bell: it glows once the chime has rung so the next goal is obvious
+    if (alignedNow || rungAll || (floor === 3 && s.bay === 1)) {
+      if (rungAll && !alignedNow) {
+        const ep = toStage(bay.exit.x, bay.exit.y);
+        disc(ctx, ep.x, ep.y - 12, 30 + pulse * 6, 'rgba(255,246,200,' + (0.35 + 0.3 * pulse).toFixed(2) + ')');
+      }
+      drawExitSill(ctx, bay, alignedNow || rungAll);
     }
 
-    // Subtle return affordance on Start Sill while riding so players can see they can hop back
-    if (phase === 'play' && s.stage === 'ride') {
+    // Return affordance on Start Sill while riding so players can see they can hop back
+    if (riding) {
       const sp = toStage(bay.start.x, bay.start.y);
       ctx.save();
-      ctx.globalAlpha = s.triedLimit ? 0.92 : 0.48;
+      ctx.globalAlpha = !reachNow ? 0.92 : 0.48;
       disc(ctx, sp.x, sp.y - 14, 9, ink);
       ctx.strokeStyle = cream; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(sp.x, sp.y - 14, 4.5, 0.4, Math.PI * 1.65); ctx.stroke();
       ctx.restore();
     }
 
-    // Brief educational ghost arc after crossing without a chime
-    if (missFlash > 0 && missWinner && s.stage === 'choose' && s.bay === 1) {
-      const prevBay = s.room.bays[0];
+    // Wick's trail: every spot this shadow can carry Wick as the lantern slides end to end
+    if (riding) {
+      const tp = bay.props[s.chosen];
       ctx.save();
-      ctx.globalAlpha = Math.min(1, missFlash / 0.6) * 0.58;
-      ctx.strokeStyle = red; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      for (let i = 0; i <= 24; i++) {
-        const pt = Tower.shadowAt(prevBay.rail, missWinner, i / 24);
+      for (let i = 0; i <= 30; i++) {
+        const pt = Tower.shadowAt(bay.rail, tp, i / 30);
         const sp = toStage(pt.x, pt.y);
-        if (i === 0) ctx.moveTo(sp.x, sp.y); else ctx.lineTo(sp.x, sp.y);
+        disc(ctx, sp.x, sp.y, i % 5 === 0 ? 3.4 : 2.4, reachNow ? 'rgba(196,69,51,.62)' : 'rgba(78,56,64,.42)');
       }
-      ctx.stroke();
       ctx.restore();
-    }
-
-    // Hanging golden chime(s) for this bay
-    if (s.stage !== 'done') {
-      bay.chimes.forEach((c, ci) => {
-        const cp = toStage(c.x, c.y);
-        drawChime(cp.x, cp.y, s.found[s.bay][ci], false);
-      });
     }
 
     // Optical straight beams & cast shadows
@@ -1802,7 +1862,7 @@ const Tower = (() => {
       const wickPos = wickCoords();
 
       // Floor 1 Bay 0 built-in physical optical demo: show faint straight sightlines from BOTH rail end-stops through the focused prop!
-      if (floor === 0 && s.bay === 0 && bay.props[focusIdx]) {
+      if (floor === 0 && s.bay === 0 && showFocus && bay.props[focusIdx]) {
         const fp = bay.props[focusIdx];
         const fPpt = toStage(fp.px, fp.py);
         for (const endU of [0, 1]) {
@@ -1817,14 +1877,14 @@ const Tower = (() => {
       bay.props.forEach((prop, i) => {
         const Ppt = toStage(prop.px, prop.py);
         const Spt = toStage(Tower.shadowAt(bay.rail, prop, s.lamp).x, Tower.shadowAt(bay.rail, prop, s.lamp).y);
-        drawStraightBeam(Lflame, Ppt, Spt, i === focusIdx, true);
+        drawStraightBeam(Lflame, Ppt, Spt, showFocus && i === focusIdx, true);
       });
 
       // Candidate shadows on the backlit paper sky
       const nudgeY = chooseNudge > 0 && !reduced.matches ? Math.sin(chooseNudge * 22) * 3 : 0;
       bay.props.forEach((prop, i) => {
         const Spt = toStage(Tower.shadowAt(bay.rail, prop, s.lamp).x, Tower.shadowAt(bay.rail, prop, s.lamp).y);
-        const focused = i === focusIdx;
+        const focused = showFocus && i === focusIdx;
         const sc = SHADOW_SCALES[prop.tier];
         const off = restOffset[prop.kind] * sc;
         const sy = Spt.y + (focused ? nudgeY : 0);
@@ -1868,8 +1928,8 @@ const Tower = (() => {
       puppet(ctx, prop.kind, Spt.x + 2, Spt.y + off + 3, sc * flip, sc, 'rgba(88,56,62,.24)');
       puppet(ctx, prop.kind, Spt.x, Spt.y + off, sc * flip, sc, ink, '#f7dfb0', 1.2);
 
-      // Large, unmistakable deliberate crossing medallion right on the Exit Balcony when aligned!
-      if (alignedNow) {
+      // Crossing medallion on the Exit Balcony once the chime has rung and Wick is there
+      if (alignedNow && rungAll) {
         const ep = toStage(bay.exit.x, bay.exit.y);
         const mx = ep.x, my = ep.y - 26;
         ctx.save();
@@ -1883,6 +1943,21 @@ const Tower = (() => {
         polygon(ctx, [-7, -2.5, 1, -2.5, 1, -7, 9, 0, 1, 7, 1, 2.5, -7, 2.5], '#fff8dc');
         ctx.restore();
       }
+    }
+
+    // Hanging golden chime(s), drawn over the shadows so a shadow never hides one
+    if (s.stage !== 'done') {
+      bay.chimes.forEach((c, ci) => {
+        const cp = toStage(c.x, c.y);
+        drawChime(cp.x, cp.y, s.found[s.bay][ci], false);
+        if (riding && !s.found[s.bay][ci] && !Tower.canReachChime(s, ci)) {
+          // Out-of-reach chime gets a grey dashed ring so a wrong trail reads at a glance
+          ctx.save();
+          ctx.strokeStyle = 'rgba(78,56,64,.8)'; ctx.lineWidth = 2.4; ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.arc(cp.x, cp.y, 24, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+      });
     }
 
     drawActor();
@@ -1902,15 +1977,28 @@ const Tower = (() => {
 
     // Footlight brass props & sliding brass lantern drawn crisp on top of the deck
     drawBrassProps(bay);
+    if (rungAll && !alignedNow) {
+      // Glowing notch on the rail: park the lantern here and Wick reaches the perch
+      const nu = Tower.railPoint(bay.rail, bay.props[s.chosen].uExit);
+      const np = toStage(nu.x, nu.y);
+      disc(ctx, np.x, np.y, 13 + pulse * 4, 'rgba(255,246,200,' + (0.25 + 0.35 * pulse).toFixed(2) + ')');
+      disc(ctx, np.x, np.y, 6, cream);
+      disc(ctx, np.x, np.y, 3, red);
+    }
     drawLantern(Lpt.x, Lpt.y);
 
-    // Subtle left/right guide chevrons beside lantern when riding on Floor 1
-    if (phase === 'play' && s.stage === 'ride' && floor === 0 && !pointer && !held) {
+    // Breathing left/right chevrons beside the lantern until it has been slid this crossing
+    if (riding && reachNow && !pointer && !held && (!lanternMoved || (rungAll && !alignedNow))) {
+      ctx.save();
+      ctx.globalAlpha = 0.55 + 0.45 * pulse;
+      ctx.strokeStyle = cream; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(Lpt.x, Lpt.y - 12, 22 + pulse * 4, 0, Math.PI * 2); ctx.stroke();
       for (const d of [-1, 1]) {
         if ((d < 0 && s.lamp <= 0.05) || (d > 0 && s.lamp >= 0.95)) continue;
-        const ax = Lpt.x + d * 22, ay = Lpt.y - 6;
-        polygon(ctx, [ax, ay - 4, ax + 6 * d, ay, ax, ay + 4], cream);
+        const ax = Lpt.x + d * (32 + pulse * 3), ay = Lpt.y - 12;
+        polygon(ctx, [ax, ay - 7, ax + 10 * d, ay, ax, ay + 7], cream);
       }
+      ctx.restore();
     }
 
     ctx.restore();
@@ -2004,27 +2092,15 @@ const Tower = (() => {
 
   function finishTower() {
     phase = 'end';
-    let got = 0, firstChimes = 0, firstBays = 0;
-    for (const v of chimeLog) {
-      if (v === 2) { got++; firstChimes++; }
-      else if (v === 1) got++;
-    }
+    let firstBays = 0;
     for (let f = 0; f < 4; f++) {
       for (let b = 0; b < 2; b++) if (bayLog[f][b] === 2) firstBays++;
     }
-    const pct = Math.round((100 * got) / rooms.totalChimes);
-    if (pct > bestSongPct) { bestSongPct = pct; writeStorage('shadowstep.bestPct', bestSongPct); }
     if (firstBays > bestFirstBays) { bestFirstBays = firstBays; writeStorage('shadowstep.bestFirst', bestFirstBays); }
 
-    if (got === rooms.totalChimes && firstBays === 8) {
-      $('result').textContent = 'Every single chime (' + got + '/' + rooms.totalChimes + ') — all 8 crossings on your first pick!';
-    } else if (got === rooms.totalChimes) {
-      $('result').textContent = 'All ' + got + ' of ' + rooms.totalChimes + ' chimes rung! (' + firstBays + '/8 crossings on first pick.)';
-    } else if (got > 0) {
-      $('result').textContent = 'Wick rang the morning bell with ' + got + ' of ' + rooms.totalChimes + ' chimes (' + firstBays + '/8 first-try).';
-    } else {
-      $('result').textContent = 'Wick reached the morning bell! Follow the straight beam through each brass prop next climb.';
-    }
+    $('result').textContent = firstBays === 8
+      ? 'All ' + rooms.totalChimes + ' chimes rung — and every shadow picked right first time!'
+      : 'All ' + rooms.totalChimes + ' chimes rung! You picked the right shadow first time at ' + firstBays + ' of 8 crossings.';
 
     // Build explanatory 4-floor journey strip
     const jEl = $('journey');
@@ -2044,8 +2120,8 @@ const Tower = (() => {
       card.append(lbl, pips);
       jEl.append(card);
     });
-    $('jlegend').textContent = 'Key: ' + rooms.scale.name + ' · Ringed gold = first pick · Solid = after switching';
-    $('bestNote').textContent = 'Best song: ' + bestSongPct + '% · Best first-try: ' + bestFirstBays + '/8 crossings';
+    $('jlegend').textContent = 'Key: ' + rooms.scale.name + ' · Ringed gold = right first time · Plain = after trying another';
+    $('bestNote').textContent = 'Best climb: ' + bestFirstBays + ' of 8 picked right first time';
 
     $('encore').showModal();
     $('again').focus();
@@ -2056,7 +2132,7 @@ const Tower = (() => {
   function resize() {
     const r = canvas.getBoundingClientRect(); w = r.width; h = r.height;
     if (!w || !h) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
     canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
     scale = Math.min(w / 428, h / 408);
     ox = (w - scale * STAGE_W) / 2;
@@ -2067,6 +2143,13 @@ const Tower = (() => {
     optBot = optTop + optH;
     paintFlat();
     draw();
+  }
+
+  function inviting() {
+    if (reduced.matches || phase !== 'play' || !s || resting() || document.hidden) return false;
+    if (s.stage === 'choose') return true;
+    if (s.stage !== 'ride') return false;
+    return !lanternMoved || !Tower.canReachRemaining(s) || (Tower.allRung(s) && !Tower.aligned(s));
   }
 
   function wake() {
@@ -2088,7 +2171,11 @@ const Tower = (() => {
       if (hop) { dirty = true; hop.t += dt; if (hop.t > 0.28) hop = null; }
       if (chimeFlash > 0) { chimeFlash -= dt; if (chimeFlash <= 0) updateCue(); }
       if (chooseNudge > 0) { chooseNudge -= dt; dirty = true; if (chooseNudge <= 0) updateCue(); }
-      if (missFlash > 0) { missFlash -= dt; dirty = true; if (missFlash <= 0) { missWinner = null; updateCue(); } }
+      if (crossDelay > 0) {
+        crossDelay -= dt;
+        if (crossDelay <= 0) { crossDelay = 0; if (!pointer && !held) doStep(); }
+      }
+      if (inviting()) dirty = true;
       if (sparks.length || rings.length) dirty = true;
       for (const a of sparks) { a.life -= dt; a.x += a.vx * dt; a.y += a.vy * dt; a.vy += 48 * dt; }
       sparks = sparks.filter(a => a.life > 0);
@@ -2107,8 +2194,8 @@ const Tower = (() => {
 
     // Demand-driven RAF: stop completely when idle (0 idle repaints!)
     const stillAnimating = !resting() && Boolean(
-      held || hop || enterAnim > 0 || chimeFlash > 0 || chooseNudge > 0 ||
-      missFlash > 0 || sparks.length || rings.length || phase === 'rise' || dirty
+      held || hop || enterAnim > 0 || chimeFlash > 0 || chooseNudge > 0 || crossDelay > 0 || inviting() ||
+      sparks.length || rings.length || phase === 'rise' || dirty
     );
     if (stillAnimating) {
       frameId = requestAnimationFrame(tick);
