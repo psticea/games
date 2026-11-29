@@ -1,0 +1,116 @@
+<!doctype html>
+<!-- Bell Hop — a paper-cut theatre game. Pull back, let go, and leap Wick the
+     dormouse up the clock tower, ledge by ledge, to ring the bell on every
+     floor. Classic scripts (no modules) so it also runs from file://:
+       sim.js  pure rules, physics, floor generator, solver and self-tests
+       art.js  all the scissor-cut paper drawing
+       game.js input, loop, sound, screens and wiring
+     They share one global, window.BellHop. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#252436">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Bell Hop — pull back, let go, and leap Wick the paper dormouse up the clock tower to ring the bell. No losing, ever.">
+<link rel="manifest" href="../site.webmanifest">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<link rel="icon" href="wick.svg">
+<title>Bell Hop — leap Wick to the bell</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <header id="bar">
+    <a id="homeBtn" class="tool" href="../index.html" aria-label="All games (H)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v10h5v-6h3v6h5V10"/></svg>
+    </a>
+    <div class="titles">
+      <h1>Bell Hop</h1>
+      <div class="sub">
+        <span id="floorPips" class="floors" aria-label="Floor"></span>
+        <span id="stars" class="stars" aria-label="Stars for this floor"></span>
+        <span id="hops" class="hops" aria-label="Leaps"></span>
+      </div>
+    </div>
+    <button id="menuBtn" class="tool" type="button" aria-label="Grown-ups menu (Q)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h6m5 0h7M3 17h12m5 0h1"/><circle cx="11.5" cy="7" r="2.5"/><circle cx="17.5" cy="17" r="2.5"/></svg>
+    </button>
+  </header>
+  <section id="stage" aria-label="Paper theatre">
+    <canvas id="cv" tabindex="0" role="application" aria-label="The clock tower. Pull back and let go to leap Wick towards the bell." aria-describedby="cue"></canvas>
+    <div id="cue" role="status"><span id="cueText"></span><span id="keysHint"></span></div>
+  </section>
+</main>
+
+<div id="endCard" class="card" hidden role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="paper">
+    <canvas id="endArt" width="600" height="220" aria-hidden="true"></canvas>
+    <h2 id="endTitle">Good morning, town!</h2>
+    <div id="endFloors" class="end-floors"></div>
+    <p id="endTotal" class="end-total"></p>
+    <p id="endTeach" class="end-teach"></p>
+    <p id="endBest" class="end-best"></p>
+    <div class="actions">
+      <button id="againBtn" class="btn primary" type="button">Climb again</button>
+      <a class="btn" href="../index.html">All games</a>
+    </div>
+  </div>
+</div>
+
+<div id="veil" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div id="sheet">
+    <h2 id="sheetTitle"><img src="wick.svg" alt="" width="40" height="37"> Bell Hop <small>for grown-ups · game paused</small></h2>
+    <p>Wick the paper dormouse is climbing the clock tower to ring the morning bell. On every floor the bell hangs
+    at the top. <b>Pull back anywhere and let go</b>: Wick leaps the opposite way, harder the further you pull. The
+    dots show how her leap begins; the faint line shows where the last one went.</p>
+    <div class="cols">
+      <div>
+        <h3>Controls</h3>
+        <ul>
+          <li><b>Touch or mouse:</b> drag back, let go.</li>
+          <li><span class="kbd">←</span><span class="kbd">→</span> aim, <span class="kbd">↑</span><span class="kbd">↓</span> stronger or softer, <span class="kbd">Space</span> leap.</li>
+          <li><span class="kbd">Q</span> this menu, <span class="kbd">H</span> all games.</li>
+        </ul>
+        <h3>Stars</h3>
+        <p>Every leap counts, missed or not. Ring a floor's bell in the fewest leaps it can be done in for three stars,
+        within two more for two, any way at all for one. Long leaps save hops but are harder to land; a near ledge is
+        sure but slow.</p>
+      </div>
+      <div>
+        <h3>What your child is practising</h3>
+        <ul>
+          <li><b>Judging a leap:</b> how angle and strength shape where a jump comes down.</li>
+          <li><b>Choosing a route:</b> picking a ledge they can really reach, and what it leads to.</li>
+          <li><b>Learning from a miss:</b> the last leap stays drawn, so the next pull can be corrected.</li>
+        </ul>
+        <p class="tiny">A game, not a physics lesson; it claims to make no one smarter. It keeps the best stars and how
+        many climbs you have done, in this browser only. Nothing else is stored or sent.</p>
+      </div>
+    </div>
+    <h3>No way to lose</h3>
+    <p>No timer, no lives, no Game Over. A missed leap opens Wick's scarf like a parachute and floats her back to
+    where she jumped from. Every ledge she can reach has a way on to the bell. Each new climb brings a different
+    tower: swinging lanterns, bouncy awnings, a windy floor.</p>
+    <div class="footrow">
+      <button class="btn" id="soundBtn" type="button">Sound: on</button>
+      <button class="btn" id="fullBtn" type="button">Full screen</button>
+      <button class="btn" id="restartBtn" type="button">Try this floor again</button>
+      <button class="btn" id="newClimbBtn" type="button">New climb</button>
+      <a class="btn" href="../index.html">All games</a>
+      <button class="btn primary" id="closeBtn" type="button">Back to the tower</button>
+    </div>
+    <p class="tiny">Drawn live with Canvas 2D and played with Web Audio. No libraries, no tracking, no ads.</p>
+  </div>
+</div>
+
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

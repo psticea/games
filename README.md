@@ -11,33 +11,80 @@ Small browser games for kids. No build step, no server, no accounts, no API keys
 | Beacon Bridge | [play](https://psticea.github.io/games/beacon-bridge/) · [`beacon-bridge/`](beacon-bridge/index.html) | ~7–10 | 90s a crossing | 2D canvas, no dependencies |
 | Foxglove Trail | [play](https://psticea.github.io/games/foxglove-trail/) · [`foxglove-trail/`](foxglove-trail/index.html) | ~7–10 | 3 nights, <2 min | 2D canvas, no dependencies |
 | Goose Down | [play](https://psticea.github.io/games/goose-down/) · [`goose-down/`](goose-down/index.html) | ~7–10 | 90s | 2D canvas, no dependencies |
-| Shadowstep Tower | [play](https://psticea.github.io/games/shadowstep-tower/) · [`shadowstep-tower/`](shadowstep-tower/index.html) | 7–9 | 4 untimed floors | 2D canvas and an original SVG puppet |
+| Bell Hop | [play](https://psticea.github.io/games/bell-hop/) · [`bell-hop/`](bell-hop/index.html) | ~7–10 | 3 untimed floors, 2–3 min | 2D canvas, a few classic scripts, no dependencies |
 
 None of them has a "Game Over". Beacon Bridge and Foxglove Trail use **arrow keys, Space, `Q` and `H` only** — no
 mouse — and `H` closes the game and comes straight back to the picker.
 Owlet Grove uses **Space** to fly and **`Q`** for the grown-ups menu on a keyboard, and a tap anywhere to fly on a touch screen.
 Ducks in a Row is steered by **holding anywhere** on a touch screen, or by holding `←` `→` on a keyboard.
 Goose Down is played by **tapping a pillow** to pile it on and **tapping the goose** to tuck the pile in, or with `←` `→` and `↓`.
+Bell Hop is played by **dragging back anywhere and letting go**, or by aiming with the arrow keys and leaping with `Space`.
 Beacon Bridge zooms out on a narrow screen just far enough to hold the reindeer and the span being mended in the same shot, and the
 sky and the gorge run past the top and bottom of the frame so the picture still fills the screen.
 The picker fits all six games on one screen: three pairs on a portrait phone, two rows of three on tablets, and one row on wide desktops and landscape phones.
 
-## Shadowstep Tower
+## Bell Hop
 
-Wick the dormouse rides the shadows of a key, spoon, spool, comb, scissors and teacup to ring the morning bell.
-A brass lantern slides along a visible rail below the footlight deck, projecting **true straight-line beams** through large front, medium middle, and small back brass props onto the backlit paper sky.
-Each of the four floors escalates the physical theatre stage: Floor 1 introduces the **Brass Cradle** rail (2 props), Floor 2 tilts the rail into a **Curved Ramp** (3 props), Floor 3 clamps a **Cut-Paper Shutter** over one wing of a **Hill or Cradle** rail, and Floor 4 hangs **Twin Chimes** in the Grand Belfry where only one prop's sweep connects both notes.
-At each crossing, **tap a brass prop** (the props breathe until one is picked; or **Arrow keys + Space/Enter**, or **1–3**) and Wick hops onto its shadow. A dotted trail then shows everywhere that shadow can carry her; if it misses the chime the game says so at once and the other props glow. **Slide the lantern** (drag the lantern or rail, or hold **Left/Right**) to ring the golden chime(s); the perch and a glowing dot on the rail then light up, and letting go there steps Wick across (**Space/Enter**, the perch, or **Step across** also work).
-Crossing always needs the chime, so a wrong guess is fixed by **trying another prop** (tap it, **↩ Try another prop**, or **Esc / 1–3**) and never skips the puzzle or strands Wick; first-try reads earn a ringed gold pip. Every climb composes its own morning-bell melody from the chimes' heights and tower key, playable on the animated Dawn Belfry bell at the end.
-**Q** opens the grown-ups menu (including sound, restart floor, and new tower); **H** returns to the picker.
+A trajectory game for roughly ages 7–10. Open `bell-hop/index.html` — no build step, no runtime dependencies, works offline
+(and from `file://`).
 
-The art takes its cues from *Scherenschnitt* (scissor-cut paper): pierced ink silhouettes, joint pins, layers of translucent paper and one vermilion scarf. The picker and the game share the same locally drawn `wick.svg`; there are no generated paintings or remote art assets.
-Open `shadowstep-tower/index.html?test=1` to exercise the straight-line optical projection, non-softlock crossings, that a wrong prop can never cross, kind recovery, replay variety, and classifier resistance across 256 seeded towers (or pass `?seed=N` to replay a specific tower).
+**Play:** drag back anywhere and let go — Wick leaps the opposite way, harder the further you pull · `←` `→` aim, `↑` `↓`
+stronger or softer, `Space` leap · `Q` grown-ups menu · `H` back to all games.
 
-Two older games are still here and still playable, just no longer listed on the picker, to keep the front page short:
+Wick the paper-cut dormouse climbs a clock tower to ring the morning bell. Each floor is one screen of backlit paper with ink
+ledges cut like lace, and the brass bell glowing at the top: touch it and the floor is done. A dotted line shows how a leap
+**begins**; the faint line of the last leap stays drawn, so a miss shows how far off it was. A leap that lands nowhere opens
+Wick's vermilion scarf like a parachute and floats her back to where she jumped from. Three floors make a climb (two or three
+minutes), ending at dawn with the town's morning bell.
+
+### The decision the whole game rests on
+
+**Which ledge, and can I make it?** Every leap counts, landed or missed. Three stars for ringing a floor's bell in the fewest
+leaps it can be done in (par), two for par + 2, one for any finish. The header shows the stars still possible, fills a pip per
+leap, and wobbles the star the next leap could cost. A high ledge skips a hop but is harder to land; a near one is sure but
+slow; and a ledge is worth what it leads to (one tucked under another blocks the next leap). The tower walls are springy and
+ledge undersides bonk, so bank shots exist. Each climb brings new pieces: climb 1 is still ledges → swinging lanterns → bouncy
+striped awnings; climb 2 adds a windy floor (a pennant and drifting leaves show the wind); climb 3 mixes wind with lanterns;
+later climbs shuffle. Layouts are seeded (`?seed=N` replays a climb).
+
+### Every floor is solved before you see it
+
+`sim.js` lays out each floor, then fires a grid of leaps (angle × strength, × the lanterns' swing) from every ledge a child
+can reach. A leap is **sure** when its neighbours in the grid land in the same place too; par uses sure leaps only. A layout is
+kept only if every reachable ledge has a sure way on to the bell (no soft locks), the bell is never one leap from the start,
+there is a slow, safe route, and par is 3 or 4. The next floor is built a few milliseconds per frame while you play.
+
+Open `bell-hop/index.html?test=1` (about 20 seconds) for the self-tests. Bots aim with a child-sized wobble (±3.5° and ±5%
+strength). Over 72 floors a careful bot (fewest expected leaps, counting misses) averages **2.1★ and 4.9 leaps a floor**,
+against **1.2★ and 7.6** for always taking the nearest ledge above, 2.0★ and 5.3 for always going for the highest ledge, and
+1.7★ and 6.6 for the highest thing any leap touches; one repeated pull never finishes, and random flinging averages about 29
+leaps. A perfect aim always makes par. The rules are pure, so the same tests run under node:
+
+```
+node -e "const r=require('./bell-hop/sim.js').runTests({seeds:6});r.out.forEach(t=>console.log(t.ok?'PASS':'FAIL',t.name,t.detail));console.log(r.pass+' passed, '+r.fail+' failed')"
+```
+
+### No failure state
+
+No timer, no lives, no Game Over. A miss costs a leap and nothing else; every floor can always be finished. After three misses
+in a row the dotted line grows longer. The end card shows each floor's stars and leaps against the fewest, and one honest line
+picked from what happened (misses, leaps that got Wick no closer, or "try skipping a ledge: floor 2 can be done in 3").
+
+### Built with
+
+Unlike the other games, Bell Hop is split into a few files, loaded as plain classic scripts (not modules, so `file://` works)
+that share one global, `window.BellHop`: `sim.js` (rules, physics, generator, solver, bots and tests; no DOM), `art.js` (all
+the Scherenschnitt drawing), `game.js` (input, loop, sound, screens), plus `index.html`, `style.css` and `wick.svg`, which
+the picker uses too. Canvas 2D at the device's full pixel ratio (up to 3×); each floor's still paper is baked once, and Wick is
+drawn from the same paths as `wick.svg`. Audio is Web Audio: plucks that climb with height, a brass bell, a parachute
+whistle, a quiet music-box bed. `prefers-reduced-motion` shortens the floor change and drops the drifting leaves.
+`window.__BH` exposes the state for debugging.
+
+Three older games are still here and still playable, just no longer listed on the picker, to keep the front page short:
 Comet Catch — [play](https://psticea.github.io/games/comet-catch/) · [`comet-catch/`](comet-catch/index.html) — and
 Starfall Meadow — [play](https://psticea.github.io/games/starfall-meadow/) ·
-[`starfall-meadow/`](starfall-meadow/index.html), which Ducks in a Row replaced in the first slot.
+[`starfall-meadow/`](starfall-meadow/index.html), which Ducks in a Row replaced in the first slot — and Shadowstep Tower —
+[play](https://psticea.github.io/games/shadowstep-tower/) · [`shadowstep-tower/`](shadowstep-tower/index.html), whose slot Bell Hop took.
 
 ## On a phone
 
@@ -710,3 +757,18 @@ noise for each yawn ring, a warm chord when the pile is tucked in, and a bell at
 sway small and drops the feathers and motes.
 
 `window.__GD` exposes the game state for debugging.
+
+## Shadowstep Tower
+
+> Not on the picker any more — reachable by link only: `shadowstep-tower/index.html`. Bell Hop took its slot.
+
+
+Wick the dormouse rides the shadows of a key, spoon, spool, comb, scissors and teacup to ring the morning bell.
+A brass lantern slides along a visible rail below the footlight deck, projecting **true straight-line beams** through large front, medium middle, and small back brass props onto the backlit paper sky.
+Each of the four floors escalates the physical theatre stage: Floor 1 introduces the **Brass Cradle** rail (2 props), Floor 2 tilts the rail into a **Curved Ramp** (3 props), Floor 3 clamps a **Cut-Paper Shutter** over one wing of a **Hill or Cradle** rail, and Floor 4 hangs **Twin Chimes** in the Grand Belfry where only one prop's sweep connects both notes.
+At each crossing, **tap a brass prop** (the props breathe until one is picked; or **Arrow keys + Space/Enter**, or **1–3**) and Wick hops onto its shadow. A dotted trail then shows everywhere that shadow can carry her; if it misses the chime the game says so at once and the other props glow. **Slide the lantern** (drag the lantern or rail, or hold **Left/Right**) to ring the golden chime(s); the perch and a glowing dot on the rail then light up, and letting go there steps Wick across (**Space/Enter**, the perch, or **Step across** also work).
+Crossing always needs the chime, so a wrong guess is fixed by **trying another prop** (tap it, **↩ Try another prop**, or **Esc / 1–3**) and never skips the puzzle or strands Wick; first-try reads earn a ringed gold pip. Every climb composes its own morning-bell melody from the chimes' heights and tower key, playable on the animated Dawn Belfry bell at the end.
+**Q** opens the grown-ups menu (including sound, restart floor, and new tower); **H** returns to the picker.
+
+The art takes its cues from *Scherenschnitt* (scissor-cut paper): pierced ink silhouettes, joint pins, layers of translucent paper and one vermilion scarf. It draws Wick from its own local `wick.svg` (Bell Hop keeps a copy, which the picker now uses); there are no generated paintings or remote art assets.
+Open `shadowstep-tower/index.html?test=1` to exercise the straight-line optical projection, non-softlock crossings, that a wrong prop can never cross, kind recovery, replay variety, and classifier resistance across 256 seeded towers (or pass `?seed=N` to replay a specific tower).

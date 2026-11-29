@@ -18,7 +18,7 @@ Six small, complete browser games, each practising one thinking skill in a short
 
 ## Positioning
 
-Each game offers practice with **no way to lose**: Ducks in a Row — route planning; Owlet Grove — timing; Beacon Bridge — mental rotation; Foxglove Trail — map reading; Goose Down — judging risk (push your luck); Shadowstep Tower — predicting how light changes a shadow. No accounts, no ads, no purchases, no streaks, no score-chasing loops.
+Each game offers practice with **no way to lose**: Ducks in a Row — route planning; Owlet Grove — timing; Beacon Bridge — mental rotation; Foxglove Trail — map reading; Goose Down — judging risk (push your luck); Bell Hop — judging a leap (how angle and strength shape a jump's arc). No accounts, no ads, no purchases, no streaks, no score-chasing loops.
 
 ## Operating Context
 
@@ -27,7 +27,7 @@ Opened from a phone browser or added to the home screen, then played full screen
 ## Capabilities and Constraints
 
 - Static site on GitHub Pages. No build step, no framework, no bundler, no dependencies.
-- Each game has an HTML entry point with inline CSS and JS, rendering to `<canvas>`. Shadowstep Tower shares its local SVG dormouse with the picker.
+- Each game renders to `<canvas>` from an HTML entry point with inline CSS and JS, except Bell Hop, which splits into `index.html`, `style.css` and three classic scripts (`sim.js`, `art.js`, `game.js`, not modules, so it still opens from `file://`) sharing one global. Bell Hop's local SVG dormouse is also used by the picker.
 - The home page is a plain `index.html` with inline SVG art for each game.
 - Fonts come from Google Fonts (Baloo 2, Nunito); network is otherwise unused.
 - Persistence is `localStorage` only (best score, sound, settings).
@@ -36,11 +36,11 @@ Opened from a phone browser or added to the home screen, then played full screen
 
 ## Brand Commitments
 
-The six games have their own illustrated cast: the mother duck and her ducklings, the owlet, the reindeer and the beacon, the trail fox, the sleepy plush goose, and Wick the paper-cut dormouse. The voice is warm, plain and unhurried, and speaks to a child without baby-talk. Starfall Meadow and its fox cub Pip are no longer on the picker but remain playable by link, so their art is preserved rather than retired.
+The six games have their own illustrated cast: the mother duck and her ducklings, the owlet, the reindeer and the beacon, the trail fox, the sleepy plush goose, and Wick the paper-cut dormouse (now in Bell Hop). The voice is warm, plain and unhurried, and speaks to a child without baby-talk. Starfall Meadow (and its fox cub Pip) and Shadowstep Tower are no longer on the picker but remain playable by link, so their art is preserved rather than retired.
 
 ## Evidence on Hand
 
-All six picker games exist and are playable in this repository, alongside two delisted ones (Comet Catch, Starfall Meadow) that remain reachable by link. Each has bespoke SVG key art on the home page and a canvas-drawn world inside. There are no testimonials, download counts, reviews, or usage numbers, and none may be invented.
+All six picker games exist and are playable in this repository, alongside three delisted ones (Comet Catch, Starfall Meadow, Shadowstep Tower) that remain reachable by link. Each has bespoke SVG key art on the home page and a canvas-drawn world inside. There are no testimonials, download counts, reviews, or usage numbers, and none may be invented.
 
 ## Product Principles
 

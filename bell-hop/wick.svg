@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 148">
+  <title>Wick, the paper dormouse</title>
+  <!-- The tail, coat and ears are cut from one dark sheet. The narrow
+       wedges are the scissor cuts; only the scarf is a second paper. -->
+  <g stroke-linejoin="round">
+    <path fill="#252436" stroke="#ffe8aa" stroke-width="2" d="M66 125C38 133 8 114 4 87L9 92C0 70 7 47 20 34L19 41C30 24 48 19 55 27L51 28C62 40 53 53 44 59L46 52C34 57 31 69 36 81L37 74C38 90 47 98 57 99Q62 86 79 74L90 63Q81 55 82 43C80 23 85 10 92 11Q108 11 115 38Q120 17 130 21Q139 26 131 50L137 60L151 68L158 69L154 76L132 87L124 103Q127 113 122 125L132 136L144 138L146 142L115 142L105 135Q92 141 75 137L76 139L87 141L86 144L54 144L48 140Z"/>
+    <path fill="#f3cea0" d="M89 22Q99 22 107 45L95 39L99 48Q90 42 89 22ZM122 40Q124 30 130 28L127 39Z"/>
+    <path fill="#fff0bd" d="M117 66L128 60L124 65L135 62L131 68L150 70L144 77L126 83L122 91L116 86L119 80L113 81Z"/>
+    <path fill="#171c2a" d="M128 62Q132 56 136 62L133 66Z M150 69L158 69L154 75Z"/>
+    <circle cx="133" cy="61.5" r="1.25" fill="#fff4cc"/>
+    <path fill="#b98469" d="M9 85Q10 107 30 118L16 104L24 108ZM22 48Q32 33 46 30L33 38L39 37ZM60 106L70 93L65 105L72 101L62 113Z"/>
+    <path fill="#d95238" stroke="#272638" stroke-width="1.6" d="M86 63Q99 76 126 80L121 90Q101 87 85 77L77 96L69 89L56 97L62 84L52 82L78 69Z"/>
+    <path fill="#ffe5a0" d="M84 69L93 75L89 79L81 73ZM113 82L117 85L114 89L111 86Z"/>
+    <path fill="#ead3a2" d="M124 97L120 115L112 125L115 113L110 116L116 103Z"/>
+    <path fill="none" stroke="#252436" stroke-linecap="round" stroke-width="1.4" d="M137 76L158 79M135 78L153 85"/>
+    <path fill="#252436" stroke="#d4ae83" stroke-width="1.4" d="M104 98Q108 108 120 103L127 97L124 96L119 98L122 94L118 94L112 99"/>
+    <circle cx="106" cy="99" r="2.5" fill="#edb65f"/><circle cx="106" cy="99" r=".9" fill="#332b38"/>
+  </g>
+</svg>
