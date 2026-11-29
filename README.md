@@ -641,10 +641,11 @@ its points for good. One round is 90 seconds, and **the moon crossing the round 
 and two for every moon cushion, so tall piles are worth far more than short ones — and tall piles are exactly the ones that fall.
 Three things make it a real decision rather than a reflex:
 
-- **The rings.** Above the pile a badge shows its pot and up to three little rings: how big a yawn it can take. When she yawns, a
-  bubble by her beak fills with rings one at a time, in the same glyph. A ring the pile cannot take topples it *the moment it
-  appears*, so the choice has to be made before the next ring, not as a reaction to it. A pillow that would leave no rings at all
-  topples the pile as it lands — "I got greedy", never "that was unfair".
+- **The rings.** Above the pile a badge shows its pot and up to three rings: how big a yawn it can take. Each breath of a yawn
+  *spends* one of those rings on the badge itself (it bursts and empties), so the warning and the pile are read in one place.
+  When a yawn has spent every ring and is not finished, the badge turns red and the whole pile trembles: the next breath topples
+  it. Breaths come 0.85 s apart, long enough for a child who sees the red badge to tuck in. A pillow that would leave no rings at
+  all topples the pile as it lands — "I got greedy", never "that was unfair".
 - **The pillows differ in kind.** A cushion is ordinary. A bolster is wide and low: a steady base, worth nothing extra. Star and
   moon cushions multiply the score but are narrow, so they are a weak point anywhere except the top. Only two pillows are in
   reach, the next one is visible coming down the line, and the line moves on by itself, so waiting costs a pillow.
@@ -673,9 +674,10 @@ six pillows in a row without a bolster.
 
 The simulation is pure and seeded, and `?test=1` plays a few thousand rounds with bots before printing PASS/FAIL. The bots
 include every fixed rule a child might settle into — tuck at 3, 4, 5, 6, 7 or 9 pillows, tuck at every yawn, never tuck — and
-a careful player who reads the rings. Over 240 seeds the careful player banks about **643** a round against **428** for the best
-fixed rule (tuck at five), **343** for tucking at every yawn and **62** for never tucking; it still topples about 9% of its
-piles; and both a more timid and a more reckless version of it score less — some risk pays, too much does not. The same tests
+a careful player who reads the rings. Over 240 seeds the careful player banks about **653** a round against **427** for the best
+fixed rule (tuck at five), **331** for tucking at every yawn and **47** for never tucking; it still topples about 8% of its
+piles; and both a more timid and a more reckless version of it score less — some risk pays, too much does not. A player who
+only reads the badge (tuck at one ring, tuck 0.8 s after it turns red) banks about **597**, 40% above the best fixed rule. The same tests
 check that banked points never go down, that a topple keeps the weak layer and everything under it, that tucking in before the
 fatal ring is always safe, and the fairness and timing rules above.
 
@@ -700,7 +702,8 @@ light from the top left, a warm rim from the lantern, a stitched seam, tassels o
 goose is drawn live into her own small canvas every frame — body, neck and head filled as one silhouette, then shaded with
 `source-atop` so she reads as a single soft plush — with a beak that opens on a hinge for the yawn, the plush's embroidered
 closed eyes, and breathing that scales her about the floor line. The pile sways on a damped spring kicked by landings and yawn
-rings, more as it nears its limit, and the weakest pillow jiggles and is outlined while a yawn could break it.
+rings, more as it nears its limit, and the weakest pillow jiggles and is outlined while a yawn could break it. The end card
+restarts only from its **Play again** button (or `Space`), so a stray tap after the bell can't start a new round.
 
 Audio is a slow music box in C major pentatonic, a soft "pff" for every landing that climbs a step per layer, breathy filtered
 noise for each yawn ring, a warm chord when the pile is tucked in, and a bell at the end. `prefers-reduced-motion` keeps the

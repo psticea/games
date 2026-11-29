@@ -146,6 +146,8 @@
     animation:breathe 2.8s ease-in-out infinite;
   }
   @keyframes breathe{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+  /* the end card only restarts from its button, so a stray tap can't */
+  #endCue{pointer-events:auto;cursor:pointer;border:0;}
   .card .best{
     margin-top:16px;font-family:var(--font);font-weight:700;
     font-size:clamp(21px,5.8vmin,30px);line-height:1.2;color:#ffe3a3;
@@ -302,7 +304,7 @@
   <div class="label" id="endLabel">Tucked in</div>
   <p class="teach" id="endTeach"></p>
   <p class="tally" id="endTally"></p>
-  <div class="cue" id="endCue">Play again</div>
+  <button class="cue" id="endCue" type="button">Play again</button>
 </div>
 
 <div id="veil" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
@@ -338,7 +340,9 @@
         </ul>
 
         <h2>How the pile works</h2>
-        <p>The rings above the pile show how big a yawn it can survive. Wide pillows belong at the bottom.
+        <p>The rings on the badge above the pile show how big a yawn it can survive. Each breath of a yawn
+        uses one up; when none are left the badge turns red and the pile trembles &mdash; tuck in before the
+        next breath. Wide pillows belong at the bottom.
         Star and moon cushions multiply the score but are narrow, so they are safest on top.
         One pillow too many and it falls at once.</p>
       </div>
@@ -397,8 +401,10 @@ const K = {
   C3: 1.30, C2: 2.05, C1: 2.90,
   /* A yawn: her eyelids droop, a ring appears every RING_GAP s up to the
      yawn's size, and it ends RING_END s after its last ring. A ring the pile
-     cannot take topples it the moment it appears. */
-  RING_FIRST: 0.45, RING_GAP: 0.55, RING_END: 0.5,
+     cannot take topples it the moment it appears. Each ring spends one of the
+     pile's rings on its badge; the gap is long enough for a child to see the
+     last one go and tuck in before the next. */
+  RING_FIRST: 0.6, RING_GAP: 0.85, RING_END: 0.5,
   FIRST_YAWN: 14,
   LULL_FROM: 55, LULL_TO: 65,
   BUFFER: 0.12,          // a tap on an empty peg waits this long for the line
@@ -685,6 +691,24 @@ function botCareful(ride){
   };
 }
 
+/* A child who only reads the badge, with a child's reaction time: piles on
+   whatever is free, tucks in when one ring is left, and tucks in `delay` s
+   after a yawn has spent every ring (the badge goes red). */
+function botReader(delay){
+  return function(S, mem){
+    const pips = pipsOf(S.pile), y = S.yawn;
+    if (y.on && S.pile.length && y.rings >= pips && y.rings < 3){
+      mem.react = (mem.react || 0) + DT;
+      if (mem.react >= delay){ S.actions.push({ type: 'tuck' }); mem.react = 0; }
+      return;
+    }
+    mem.react = 0;
+    if (S.pile.length && pips <= 1 && !y.on){ S.actions.push({ type: 'tuck' }); return; }
+    const s = freeSlot(S);
+    if (s >= 0 && !mem.cool){ S.actions.push({ type: 'take', slot: s }); mem.cool = 0.45; }
+  };
+}
+
 function playRun(seed, bot, onStep){
   const S = createSim(seed);
   const mem = { cool: 0 };
@@ -850,6 +874,11 @@ function runTests(){
        'timid ' + Math.round(timid) + ', careful ' + Math.round(careful.avg) + ', reckless ' + Math.round(reckless));
     ok('Good play still topples sometimes', careful.rate >= 0.03 && careful.rate <= 0.35,
        Math.round(careful.rate * 100) + '% of piles');
+    const reader = avg(botReader(0.8));
+    ok('Reading only the badge, 0.8 s to react, beats every fixed rule by 20%', reader.avg >= bestFixed * 1.2,
+       Math.round(reader.avg) + ' vs ' + Math.round(bestFixed) + ', ' + Math.round(reader.rate * 100) + '% fall');
+    ok('Planning the pile still beats reading the badge alone', careful.avg > reader.avg,
+       Math.round(careful.avg) + ' vs ' + Math.round(reader.avg));
   })();
 
   return { out: out, pass: pass, fail: fail };
@@ -858,7 +887,8 @@ function runTests(){
 if (typeof module !== 'undefined' && module.exports){
   module.exports = { K: K, KIND: KIND, PHASES: PHASES, createSim: createSim, stepSim: stepSim, playRun: playRun,
                      potOf: potOf, pipsOf: pipsOf, stressOf: stressOf, runTests: runTests,
-                     botFixed: botFixed, botNever: botNever, botYawnTucker: botYawnTucker, botCareful: botCareful };
+                     botFixed: botFixed, botNever: botNever, botYawnTucker: botYawnTucker, botCareful: botCareful,
+                     botReader: botReader };
 }
 
 if (typeof document !== 'undefined' && location.search.indexOf('test=1') >= 0){
@@ -2084,6 +2114,7 @@ function onEvents(S, live){
       case 'ring':
         rings.push({ k: e.a, t: 0 });
         ringsShown = e.a;
+        popIdx = pipsOf(S.pile) - e.a; popAt = time;
         leanV += (e.a % 2 ? 1 : -1) * (0.7 + 0.35 * e.a) * (REDUCED ? 0.3 : 1);
         if (live) Snd.ring(e.a);
         break;
@@ -2155,7 +2186,7 @@ function drawPile(S, time, dt){
   const U = L.U;
   const lay = pileLayout(S, time);
   const y = S.yawn;
-  const atRisk = y.on && S.pile.length > 1 && lay.pips <= y.rings;
+  const atRisk = y.on && S.pile.length > 1 && lay.pips <= y.rings && y.rings < 3;
   for (let i = 0; i < lay.items.length; i++){
     const it = lay.items[i], p = it.p, k = KIND[p.kind];
     let x = it.x, yy = it.y, rot = it.rot, sx = 1, sy = 1;
@@ -2180,6 +2211,8 @@ function drawPile(S, time, dt){
       yy += k.h * U * s * 0.5;
     }
     if (i === lay.weak && lay.pips === 1 && !REDUCED) x += Math.sin(time * 38) * 0.012 * U;
+    // no rings left mid-yawn: the whole pile trembles, more towards the top
+    if (atRisk && !REDUCED) x += Math.sin(time * 31 + i * 1.7) * 0.022 * U * (1 + i * 0.35);
     // contact shadow on what is below
     ctx.fillStyle = 'rgba(40,20,40,.22)';
     ctx.beginPath(); ctx.ellipse(x, yy + k.h * U * 0.46, k.w * U * 0.46, 0.06 * U, rot, 0, TAU); ctx.fill();
@@ -2187,7 +2220,7 @@ function drawPile(S, time, dt){
       const a = 0.55 + 0.35 * Math.sin(time * 10);
       ctx.save();
       ctx.globalAlpha = a;
-      ctx.strokeStyle = '#ffcf5a'; ctx.lineWidth = 0.07 * U;
+      ctx.strokeStyle = '#ff8f7e'; ctx.lineWidth = 0.07 * U;
       ctx.translate(x, yy); ctx.rotate(rot);
       roundRect(ctx, -k.w * U * 0.56, -k.h * U * 0.66, k.w * U * 1.12, k.h * U * 1.32, k.h * U * 0.5);
       ctx.stroke();
@@ -2199,9 +2232,15 @@ function drawPile(S, time, dt){
   return lay;
 }
 
+/* The pile's badge: its pot, and the rings it can still take. Each ring of a
+   yawn spends one; with none left (and the yawn not yet done) it goes red. */
+let popAt = -9, popIdx = -1;
 function drawBadge(S, lay, time){
   const U = L.U;
   if (!S.pile.length) return;
+  const y = S.yawn;
+  const left = y.on ? Math.max(0, lay.pips - y.rings) : lay.pips;
+  const danger = y.on && left === 0 && y.rings < 3;
   const topY = Math.min(lay.top, L.floorY - 1.3 * U) - 0.42 * U;
   const cx = lay.items.length ? lay.items[lay.items.length - 1].x : L.pileX;
   const pot = potOf(S.pile), mult = multOf(S.pile);
@@ -2212,25 +2251,36 @@ function drawBadge(S, lay, time){
   const label = String(pot);
   const tw = ctx.measureText(label).width;
   const mw = mult > 1 ? 0.62 * U : 0;
-  const bw = tw + mw + 0.42 * U, bh = 0.86 * U;
-  const bx = cx - bw / 2, by = topY - bh * 0.62;
-  ctx.fillStyle = 'rgba(24,16,56,.72)';
-  roundRect(ctx, bx, by, bw, bh, 0.22 * U); ctx.fill();
+  const pr = 0.15 * U, gap = 0.42 * U;
+  const bw = Math.max(tw + mw + 0.42 * U, 2 * gap + 2 * pr + 0.36 * U), bh = 1.14 * U;
+  const bx = cx - bw / 2, by = topY + 0.33 * U - bh;
+  const beat = danger ? 0.5 + 0.5 * Math.sin(time * 12) : 0;
+  if (danger && !REDUCED){
+    const s = 1 + 0.06 * beat;
+    ctx.translate(cx, by + bh / 2); ctx.scale(s, s); ctx.translate(-cx, -by - bh / 2);
+  }
+  ctx.fillStyle = danger ? 'rgba(' + Math.round(176 + 40 * beat) + ',46,74,.95)' : 'rgba(24,16,56,.72)';
+  roundRect(ctx, bx, by, bw, bh, 0.24 * U); ctx.fill();
+  const tx = cx - (mw ? mw / 2 : 0);
   ctx.fillStyle = '#fff6e4';
-  ctx.fillText(label, bx + 0.21 * U + tw / 2, by + 0.3 * U);
+  ctx.fillText(label, tx, by + 0.34 * U);
   if (mult > 1){
     ctx.fillStyle = '#ffd36b';
     ctx.font = '800 ' + Math.round(0.3 * U) + 'px "Baloo 2", system-ui, sans-serif';
-    ctx.fillText('\u00d7' + mult, bx + 0.21 * U + tw + mw / 2, by + 0.31 * U);
+    ctx.fillText('\u00d7' + mult, tx + tw / 2 + mw / 2, by + 0.35 * U);
   }
-  // the rings the pile can take
-  const y = S.yawn;
-  const danger = y.on && lay.pips <= y.rings;
+  const ry = by + 0.8 * U;
   for (let i = 0; i < 3; i++){
-    const has = i < lay.pips;
-    const col = has ? (lay.pips === 1 ? '#ffcf5a' : '#fff6e4') : 'rgba(255,246,228,.32)';
-    const pulse = danger && i === lay.pips - 1 ? 1 + 0.25 * Math.sin(time * 12) : 1;
-    ringGlyph(bx + bw / 2 + (i - 1) * 0.26 * U, by + 0.66 * U, 0.075 * U * pulse, has, col);
+    const has = i < left;
+    const col = has ? (left === 1 ? '#ffcf5a' : '#fff6e4') : danger ? 'rgba(255,246,228,.55)' : 'rgba(255,246,228,.3)';
+    ringGlyph(cx + (i - 1) * gap, ry, pr, has, col);
+  }
+  // the ring a yawn just spent bursts
+  const pt = time - popAt;
+  if (pt >= 0 && pt < 0.4 && popIdx >= 0 && popIdx < 3){
+    ctx.globalAlpha = 1 - pt / 0.4;
+    ctx.strokeStyle = '#fff6e4'; ctx.lineWidth = 0.05 * U;
+    ctx.beginPath(); ctx.arc(cx + (popIdx - 1) * gap, ry, pr * (1.1 + 2.2 * easeOut(pt / 0.4)), 0, TAU); ctx.stroke();
   }
   ctx.restore();
 }
@@ -2258,29 +2308,7 @@ function drawYawn(S, time, dt){
     ctx.beginPath(); ctx.arc(mx, my, (0.14 + 0.17 * r.k) * U * (0.6 + 0.4 * grow), Math.PI * 0.72, Math.PI * 1.28); ctx.stroke();
     ctx.restore();
   }
-  // the yawn's bubble: its rings so far, in the same glyphs as the pile's badge
-  const y = S.yawn;
-  yawnBubble += ((y.on ? 1 : 0) - yawnBubble) * Math.min(1, dt * (y.on ? 14 : 6));
-  if (yawnBubble > 0.02){
-    const n = y.on ? ringsShown : yawnBubbleN;
-    if (y.on) yawnBubbleN = ringsShown;
-    const bw = 0.98 * U, bh = 0.44 * U;
-    const bx = mx - 0.15 * U - bw, by = my - 0.95 * U;
-    ctx.save();
-    ctx.globalAlpha = yawnBubble;
-    ctx.translate(bx + bw, by + bh); ctx.scale(0.8 + 0.2 * yawnBubble, 0.8 + 0.2 * yawnBubble); ctx.translate(-bx - bw, -by - bh);
-    ctx.fillStyle = 'rgba(24,16,56,.72)';
-    roundRect(ctx, bx, by, bw, bh, 0.2 * U); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(bx + bw - 0.28 * U, by + bh); ctx.lineTo(bx + bw - 0.02 * U, by + bh + 0.22 * U); ctx.lineTo(bx + bw - 0.06 * U, by + bh - 0.02 * U); ctx.fill();
-    for (let i = 0; i < 3; i++){
-      const filled = i < n;
-      ringGlyph(bx + bw / 2 + (i - 1) * 0.26 * U, by + bh / 2, 0.075 * U, filled,
-                filled ? '#eef0ff' : 'rgba(238,240,255,.22)', 1);
-    }
-    ctx.restore();
-  }
 }
-let yawnBubble = 0, yawnBubbleN = 0;
 
 function stepBodies(dt, time){
   const U = L.U, g = 12 * U;
@@ -2472,7 +2500,7 @@ function resetVisuals(){
   for (const k in vis) delete vis[k];
   for (const k in lastPos) delete lastPos[k];
   leaving.length = 0; falling.length = 0; flyers.length = 0; parts.length = 0; rings.length = 0;
-  lean = 0; leanV = 0; lineSlide = 0; yawnBubble = 0; ringsShown = 0;
+  lean = 0; leanV = 0; lineSlide = 0; ringsShown = 0; popAt = -9;
 }
 function titleText(){
   el('titleBest').textContent = best > 0 ? 'Best: ' + best : '';
@@ -2500,7 +2528,7 @@ function teachLine(st){
   if (st.tucks === 0) return 'Tap the goose to tuck in!';
   if (st.lowStar > 0) return 'Stars are safest on top.';
   if (st.greedy >= 2 && st.greedy >= st.yawned) return 'One ring left? Tuck in!';
-  if (st.yawned >= 2) return 'Tuck in sooner at bedtime.';
+  if (st.yawned >= 2) return 'Badge went red? Tuck in fast!';
   if (st.small > st.tucks / 2) return 'Taller piles score more!';
   if (st.topples === 0) return 'No falls! Try one more pillow.';
   return 'Wide pillows go at the bottom.';
@@ -2575,7 +2603,7 @@ function press(e){
   Snd.init(); Snd.resume();
   if (TOUCH) goFullscreen();
   if (veil.classList.contains('open')) return;
-  if (state === 'end' && !endShown){ return; }
+  if (state === 'end') return;
   if (state !== 'play'){ startRun(); return; }
   const r = cv.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -2587,6 +2615,10 @@ function press(e){
 }
 cv.addEventListener('pointerdown', function(e){ e.preventDefault(); press(e); }, { passive: false });
 cv.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+el('endCue').addEventListener('click', function(){
+  Snd.init(); Snd.resume();
+  if (state === 'end' && endShown) startRun();
+});
 
 window.addEventListener('keydown', function(e){
   const k = e.key;
