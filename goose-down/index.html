@@ -144,6 +144,8 @@
     padding:.42em 1.25em .36em;border-radius:999px;
     box-shadow:0 4px 0 rgba(20,14,50,.45),0 12px 26px rgba(10,6,30,.4);
     animation:breathe 2.8s ease-in-out infinite;
+    /* a felt button: running stitch just inside the edge */
+    outline:2.5px dashed rgba(42,34,87,.38);outline-offset:-7px;
   }
   @keyframes breathe{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
   /* the end card only restarts from its button, so a stray tap can't */
@@ -340,9 +342,10 @@
         </ul>
 
         <h2>How the pile works</h2>
-        <p>The rings on the badge above the pile show how big a yawn it can survive. Each breath of a yawn
-        uses one up; when none are left the badge turns red and the pile trembles &mdash; tuck in before the
-        next breath. Wide pillows belong at the bottom.
+        <p>The rings on the badge above the pile show how big a yawn it can survive. When she yawns, a row
+        of puffs appears under the rings, one per breath; each breath uses up the ring above it. A puff with
+        no ring above it is red and the goose ripples &mdash; tuck in before that breath. While she yawns the
+        pillows on the line wait. Wide pillows belong at the bottom.
         Star and moon cushions multiply the score but are narrow, so they are safest on top.
         One pillow too many and it falls at once.</p>
       </div>
@@ -582,6 +585,8 @@ function stepSim(S){
   for (let i = 0; i < S.actions.length; i++){
     const a = S.actions[i];
     if (a.type === 'take'){
+      /* While she yawns the line holds still: you can only tuck in or wait. */
+      if (S.yawn.on){ emit(S, 'hush', a.slot); continue; }
       if (!takeSlot(S, a.slot)) S.pending = { slot: a.slot, until: S.t + K.BUFFER };
     } else if (a.type === 'tuck'){
       S.pending = null;
@@ -594,7 +599,7 @@ function stepSim(S){
 
   if (S.t >= S.line.nextShift){
     shiftLine(S);
-    if (S.pending && S.t <= S.pending.until) takeSlot(S, S.pending.slot);
+    if (S.pending && S.t <= S.pending.until && !S.yawn.on) takeSlot(S, S.pending.slot);
     S.pending = null;
   }
   if (S.pending && S.t > S.pending.until) S.pending = null;
@@ -651,32 +656,38 @@ function botNever(S, mem){
   const s = freeSlot(S);
   if (s >= 0 && !mem.cool){ S.actions.push({ type: 'take', slot: s }); mem.cool = 0.35; }
 }
+/* Mashing: a tap every ~0.4 s, mostly on the line, sometimes on the goose. */
+function botRandom(S, mem){
+  if (!mem.r) mem.r = mulberry32(S.seed ^ 0x5eed);
+  if (mem.cool) return;
+  mem.cool = 0.2 + mem.r() * 0.4;
+  if (mem.r() < 0.25) S.actions.push({ type: 'tuck' });
+  else S.actions.push({ type: 'take', slot: mem.r() < 0.5 ? 0 : 1 });
+}
+/* A yawn shows its breaths on the badge the moment it starts. A breath with
+   no ring under it is red: tuck in before it comes. */
+function yawnTooBig(S){ return S.yawn.on && S.pile.length > 0 && S.yawn.size > pipsOf(S.pile); }
+
 /* A child who has worked it out: bolster at the base, stars on the crown,
-   reads the rings, and rides a yawn when the odds are worth it. `ride` is how
-   much they value keeping a pile growing; higher is greedier. */
-function botCareful(ride){
+   tucks in `react` s after a yawn shows more breaths than rings, rides the
+   yawns the pile can take, and never adds a pillow a yawn would then break. */
+function botCareful(react){
+  if (react == null) react = 0.5;
   return function(S, mem){
     const pile = S.pile, y = S.yawn;
-    const pips = pipsOf(pile);
-    if (y.on && pile.length && pips <= y.rings){
-      const w = PHASES[phaseAt(S.t)].w;
-      let more = 0;
-      for (let k = y.rings; k < 3; k++) more += w[k];
-      const here = y.rings ? w[y.rings - 1] : 0;
-      const qStop = here + more > 0 ? here / (here + more) : 1;
-      const pot = potOf(pile);
-      const keep = potOf(pile.slice(0, stressOf(pile).weak + 1));
-      if (y.rings === 0 || qStop * pot * ride + (1 - qStop) * keep < pot){
-        S.actions.push({ type: 'tuck' }); return;
-      }
+    if (yawnTooBig(S)){
+      mem.react = (mem.react || 0) + DT;
+      if (mem.react >= react){ S.actions.push({ type: 'tuck' }); mem.react = 0; }
+      return;
     }
-    if (mem.cool) return;
+    mem.react = 0;
+    if (mem.cool || y.on) return;
     let bestSlot = -1, bestScore = -1e9;
     for (let s = 0; s < 2; s++){
       const c = S.line.slots[s];
       if (!c) continue;
       const pa = pipsOf(pile.concat([c]));
-      let sc = pa === 0 ? -100 : pa * 10;
+      let sc = pa === 0 || (y.on && pa < y.size) ? -100 : pa * 10;
       if (c.kind === 'bolster') sc += pile.length === 0 ? 12 : -4;
       const shiny = c.kind === 'star' || c.kind === 'moon';
       if (shiny && pile.length >= 3) sc += 9;
@@ -693,11 +704,11 @@ function botCareful(ride){
 
 /* A child who only reads the badge, with a child's reaction time: piles on
    whatever is free, tucks in when one ring is left, and tucks in `delay` s
-   after a yawn has spent every ring (the badge goes red). */
+   after a yawn shows a red breath. */
 function botReader(delay){
   return function(S, mem){
     const pips = pipsOf(S.pile), y = S.yawn;
-    if (y.on && S.pile.length && y.rings >= pips && y.rings < 3){
+    if (yawnTooBig(S)){
       mem.react = (mem.react || 0) + DT;
       if (mem.react >= delay){ S.actions.push({ type: 'tuck' }); mem.react = 0; }
       return;
@@ -733,7 +744,7 @@ function runTests(){
 
   /* 1. determinism */
   (function(){
-    const a = playRun(4242, botCareful(2.5)), b = playRun(4242, botCareful(2.5));
+    const a = playRun(4242, botCareful()), b = playRun(4242, botCareful());
     ok('Same seed and same play give the same round', a.banked === b.banked && a.stats.takes === b.stats.takes,
        a.banked + ' vs ' + b.banked);
   })();
@@ -745,7 +756,7 @@ function runTests(){
       let last = 0;
       playRun(s * 131, botNever, function(S){ if (S.banked < last) worst++; last = S.banked; });
       last = 0;
-      playRun(s * 137, botCareful(5), function(S){ if (S.banked < last) worst++; last = S.banked; });
+      playRun(s * 137, botCareful(1.6), function(S){ if (S.banked < last) worst++; last = S.banked; });
     }
     ok('Points tucked into bed are never taken away', worst === 0, worst + ' drops');
   })();
@@ -862,23 +873,25 @@ function runTests(){
     const fixed = [3, 4, 5, 6, 7, 9].map(function(h){ return avg(botFixed(h)).avg; });
     const yawner = avg(botYawnTucker).avg;
     const never = avg(botNever).avg;
-    const careful = avg(botCareful(2.5));
-    const bestFixed = Math.max.apply(null, fixed.concat([yawner, never]));
-    ok('Reading the pile beats every fixed rule by at least 15%', careful.avg >= bestFixed * 1.15,
-       Math.round(careful.avg) + ' vs best fixed ' + Math.round(bestFixed));
+    const random = avg(botRandom).avg;
+    const careful = avg(botCareful());
+    const bestFixed = Math.max.apply(null, fixed.concat([yawner, never, random]));
+    ok('Reading the pile beats every fixed rule and random play by at least 20%', careful.avg >= bestFixed * 1.2,
+       Math.round(careful.avg) + ' vs best other ' + Math.round(bestFixed) + ' (random ' + Math.round(random) + ')');
     ok('Tucking in at every yawn is not a winning shortcut', yawner < careful.avg * 0.9,
        Math.round(yawner) + ' vs ' + Math.round(careful.avg));
     ok('Never tucking in scores poorly', never < careful.avg * 0.3, Math.round(never));
-    const reckless = avg(botCareful(50)).avg, timid = avg(botCareful(1)).avg;
-    ok('Some risk pays, too much does not', careful.avg > reckless && careful.avg >= timid * 0.98,
-       'timid ' + Math.round(timid) + ', careful ' + Math.round(careful.avg) + ', reckless ' + Math.round(reckless));
-    ok('Good play still topples sometimes', careful.rate >= 0.03 && careful.rate <= 0.35,
-       Math.round(careful.rate * 100) + '% of piles');
     const reader = avg(botReader(0.8));
     ok('Reading only the badge, 0.8 s to react, beats every fixed rule by 20%', reader.avg >= bestFixed * 1.2,
-       Math.round(reader.avg) + ' vs ' + Math.round(bestFixed) + ', ' + Math.round(reader.rate * 100) + '% fall');
+       Math.round(reader.avg) + ' vs ' + Math.round(bestFixed));
     ok('Planning the pile still beats reading the badge alone', careful.avg > reader.avg,
        Math.round(careful.avg) + ' vs ' + Math.round(reader.avg));
+    let yawned = 0;
+    for (let s = 1; s <= N; s++) yawned += playRun(s * 7919 + 13, botReader(0.8)).stats.yawned;
+    ok('A yawn never topples a pile tucked in within 0.8 s of a red breath', yawned === 0, yawned + ' piles');
+    let slowFalls = 0;
+    for (let s = 1; s <= 60; s++) slowFalls += playRun(s * 7919 + 13, botCareful(1.6)).stats.yawned;
+    ok('Dawdling still costs piles: 1.6 s to react loses some', slowFalls > 0, slowFalls + ' piles in 60 rounds');
   })();
 
   return { out: out, pass: pass, fail: fail };
@@ -888,7 +901,7 @@ if (typeof module !== 'undefined' && module.exports){
   module.exports = { K: K, KIND: KIND, PHASES: PHASES, createSim: createSim, stepSim: stepSim, playRun: playRun,
                      potOf: potOf, pipsOf: pipsOf, stressOf: stressOf, runTests: runTests,
                      botFixed: botFixed, botNever: botNever, botYawnTucker: botYawnTucker, botCareful: botCareful,
-                     botReader: botReader };
+                     botReader: botReader, botRandom: botRandom };
 }
 
 if (typeof document !== 'undefined' && location.search.indexOf('test=1') >= 0){
@@ -962,6 +975,7 @@ function ropeY(x){
 }
 
 function resize(){
+  feltTile = null; feltMain = null;
   DPR = Math.min(2, window.devicePixelRatio || 1);
   VW = Math.max(240, window.innerWidth | 0);
   VH = Math.max(240, window.innerHeight | 0);
@@ -982,7 +996,10 @@ function resize(){
   L.wallBase = L.floorY - 0.78 * U;
   L.pileX = Math.max(VW * 0.5 + (land ? 0.55 * U : 0), 3.7 * U);
   L.gx = L.pileX - 0.25 * U;
-  L.slotX = [L.pileX - 1.17 * U, L.pileX + 1.17 * U, Math.min(L.pileX + 3.45 * U, VW - 0.28 * U)];
+  /* Two pillows hang in reach; the next one waits off-screen and slides in,
+     so nothing on the line is half-shown and out of reach. */
+  const lineC = Math.min(L.pileX, VW / 2);
+  L.slotX = [lineC - 1.17 * U, lineC + 1.17 * U, VW + 1.4 * U];
   L.bed = { cx: L.gx - 2.3 * U, w: 2.15 * U, h: 0.78 * U };
   const wr = clamp(1.32 * U, 40, VH * 0.17);
   L.win = { r: wr, cx: Math.max(L.pileX - 1.75 * U, wr + 0.3 * U), cy: L.lineY + 1.35 * U + wr };
@@ -1180,6 +1197,7 @@ function pillowSprite(p){
     rg.addColorStop(0, 'rgba(30,20,70,.12)'); rg.addColorStop(0.6, 'rgba(255,200,130,0)');
     rg.addColorStop(1, 'rgba(255,196,120,.24)');
     g.fillStyle = rg; g.fillRect(-w, -h, w * 2, h * 2);
+    feltOver(g, 0.9);
     g.restore();
     g.strokeStyle = col[2]; g.lineWidth = 0.03 * U; g.stroke();
   } else {
@@ -1196,6 +1214,7 @@ function pillowSprite(p){
       }
     }
     shadePillow(g, w, h, col, U);
+    feltOver(g, 0.9);
     g.restore();
     g.strokeStyle = col[1]; g.lineWidth = 0.032 * U; pillowPath(g, w, h); g.stroke();
     // stitched seam
@@ -1241,6 +1260,55 @@ function blitPillow(p, x, y, rot, sx, sy, alpha){
 }
 
 /* ---------------------------------------------------------------------------
+   Art direction: a hand-stitched felt nursery at bedtime. Everything soft is
+   wool felt (a baked fibre tile laid over it), seams are cream running
+   stitches, and coral thread marks the one thing to tap.
+   --------------------------------------------------------------------------- */
+let feltTile = null, feltMain = null;
+function getFeltTile(){
+  if (feltTile) return feltTile;
+  const T = Math.round(160 * DPR);
+  const c = offscreen(T, T), g = c.getContext('2d');
+  const r = hashR(77);
+  g.lineCap = 'round';
+  for (let i = 0; i < 1500; i++){
+    const x = r() * T, y = r() * T, a = r() * TAU, len = (2 + r() * 5) * DPR, bend = (r() - 0.5) * len;
+    const light = r() < 0.5;
+    g.strokeStyle = light ? 'rgba(255,248,235,' + (0.05 + r() * 0.08).toFixed(3) + ')'
+                          : 'rgba(10,5,25,' + (0.06 + r() * 0.1).toFixed(3) + ')';
+    g.lineWidth = (0.5 + r() * 0.5) * DPR;
+    const dx = Math.cos(a) * len, dy = Math.sin(a) * len;
+    for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++){
+      const sx = x + ox * T, sy = y + oy * T;
+      if (sx + len < 0 || sx - len > T || sy + len < 0 || sy - len > T) continue;
+      g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(sx + dx / 2 - dy * bend / len, sy + dy / 2 + dx * bend / len, sx + dx, sy + dy); g.stroke();
+    }
+  }
+  feltTile = c;
+  return c;
+}
+/* Lays the felt grain over whatever is already drawn (in device pixels, so
+   the grain is the same size on every sprite). */
+function feltOver(g, alpha){
+  const pat = g.createPattern(getFeltTile(), 'repeat');
+  g.save();
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalCompositeOperation = 'source-atop';
+  g.globalAlpha = alpha == null ? 1 : alpha;
+  g.fillStyle = pat; g.fillRect(0, 0, g.canvas.width, g.canvas.height);
+  g.restore();
+}
+/* A running stitch along the current path. */
+function stitch(g, U, col, w){
+  g.save();
+  g.setLineDash([0.075 * U, 0.055 * U]);
+  g.lineCap = 'round';
+  g.strokeStyle = col; g.lineWidth = (w || 0.024) * U;
+  g.stroke();
+  g.restore();
+}
+
+/* ---------------------------------------------------------------------------
    The attic, baked once per resize: wall, sloped beams, the window glass,
    floorboards, the rug, a shelf, the lantern's warm light.
    --------------------------------------------------------------------------- */
@@ -1251,16 +1319,23 @@ function bakeRoom(){
   const g = room.getContext('2d');
   g.scale(DPR, DPR);
 
-  // wall
+  // wall: indigo felt panels, sewn together with cream running stitches
   const wg = g.createLinearGradient(0, 0, 0, L.wallBase);
   wg.addColorStop(0, '#15123a'); wg.addColorStop(0.55, '#231d52'); wg.addColorStop(1, '#3a2c63');
   g.fillStyle = wg; g.fillRect(0, 0, VW, L.wallBase + 2);
-  // board seams
   const bw = 0.82 * U;
   for (let x = (VW / 2) % bw; x < VW; x += bw){
-    g.fillStyle = 'rgba(8,4,24,.22)'; g.fillRect(x, 0, Math.max(1, 0.02 * U), L.wallBase);
-    g.fillStyle = 'rgba(255,240,220,.035)'; g.fillRect(x + 0.025 * U, 0, Math.max(1, 0.015 * U), L.wallBase);
+    g.fillStyle = 'rgba(8,4,24,.2)'; g.fillRect(x - 0.01 * U, 0, Math.max(1, 0.02 * U), L.wallBase);
+    g.beginPath(); g.moveTo(x + 0.06 * U, 0); g.lineTo(x + 0.06 * U, L.wallBase);
+    stitch(g, U, 'rgba(255,240,220,.11)', 0.018);
   }
+  g.save();
+  g.beginPath(); g.rect(0, 0, VW, L.wallBase); g.clip();
+  const wallPat = g.createPattern(getFeltTile(), 'repeat');
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 0.45;
+  g.fillStyle = wallPat; g.fillRect(0, 0, VW * DPR, L.wallBase * DPR);
+  g.restore();
 
   // sloped ceiling in both corners, with a beam along each slope
   const slopeW = L.land ? VW * 0.2 : VW * 0.17, slopeH = L.land ? VH * 0.62 : VH * 0.3;
@@ -1384,12 +1459,14 @@ function bakeRoom(){
     }
   }
 
-  // a framed star picture on the right wall when there is room for it
-  const fx = L.lantern.x + (L.land ? 1.5 * U : -0.25 * U), fyy = L.land ? L.lantern.y - 0.9 * U : L.lantern.y - 1.55 * U;
-  if (fx + 0.4 * U < VW && (L.land || fx - 0.4 * U > L.pileX + 1.25 * U)){
-    g.fillStyle = '#5c3b27'; g.fillRect(fx - 0.38 * U, fyy - 0.48 * U, 0.76 * U, 0.96 * U);
-    g.fillStyle = '#26306e'; g.fillRect(fx - 0.3 * U, fyy - 0.4 * U, 0.6 * U, 0.8 * U);
-    g.fillStyle = '#FFD36B'; starPath(g, fx, fyy, 0.18 * U, 0.08 * U); g.fill();
+  // an embroidery hoop on the wall: a cross-stitched moon and stars
+  {
+    const hr = 0.62 * U;
+    let hx, hy;
+    if (L.land){ hx = L.lantern.x + 1.5 * U; hy = L.lantern.y - 0.9 * U; }
+    else { hx = VW - hr - 0.35 * U; hy = L.lineY + 2.25 * U + hr * 0.4; }
+    const clearWin = hx - hr > L.win.cx + L.win.r + 0.45 * U;
+    if (hx + hr < VW - 0.1 * U && clearWin) drawHoop(g, hx, hy, hr, U);
   }
 
   // the lantern's bracket
@@ -1411,6 +1488,60 @@ function bakeRoom(){
   const vg = g.createRadialGradient(VW / 2, VH * 0.55, Math.min(VW, VH) * 0.3, VW / 2, VH * 0.55, Math.max(VW, VH) * 0.85);
   vg.addColorStop(0, 'rgba(8,4,24,0)'); vg.addColorStop(1, 'rgba(8,4,24,.5)');
   g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
+}
+
+/* The embroidery hoop: linen stretched in a wooden ring, a crescent moon and
+   three stars worked in cross-stitch, a coral thread left hanging. */
+function drawHoop(g, hx, hy, hr, U){
+  // hanging ribbon and nail
+  g.strokeStyle = '#c9605a'; g.lineWidth = 0.035 * U; g.lineCap = 'round';
+  g.beginPath(); g.moveTo(hx - 0.14 * U, hy - hr - 0.08 * U); g.lineTo(hx, hy - hr - 0.42 * U); g.lineTo(hx + 0.14 * U, hy - hr - 0.08 * U); g.stroke();
+  g.fillStyle = '#d8c7a0'; g.beginPath(); g.arc(hx, hy - hr - 0.42 * U, 0.035 * U, 0, TAU); g.fill();
+  // shadow, linen
+  g.fillStyle = 'rgba(6,3,18,.35)';
+  g.beginPath(); g.arc(hx + 0.05 * U, hy + 0.07 * U, hr + 0.06 * U, 0, TAU); g.fill();
+  g.save();
+  g.beginPath(); g.arc(hx, hy, hr, 0, TAU); g.clip();
+  const lg = g.createRadialGradient(hx - hr * 0.3, hy - hr * 0.4, hr * 0.1, hx, hy, hr * 1.1);
+  lg.addColorStop(0, '#f3e8cf'); lg.addColorStop(1, '#d9c7a2');
+  g.fillStyle = lg; g.fillRect(hx - hr, hy - hr, hr * 2, hr * 2);
+  // the weave
+  g.strokeStyle = 'rgba(150,120,80,.12)'; g.lineWidth = Math.max(0.5, 0.008 * U);
+  const st = 0.06 * U;
+  g.beginPath();
+  for (let k = -hr; k <= hr; k += st){ g.moveTo(hx + k, hy - hr); g.lineTo(hx + k, hy + hr); g.moveTo(hx - hr, hy + k); g.lineTo(hx + hr, hy + k); }
+  g.stroke();
+  // cross-stitches on the grid: a crescent, then three little stars
+  const xs = function(cx, cy, col){
+    const d = st * 0.36;
+    g.strokeStyle = col; g.lineWidth = st * 0.3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(cx - d, cy - d); g.lineTo(cx + d, cy + d); g.moveTo(cx + d, cy - d); g.lineTo(cx - d, cy + d); g.stroke();
+  };
+  const mcx = hx - hr * 0.12, mcy = hy + hr * 0.05, mr = hr * 0.52;
+  for (let gy = -hr; gy <= hr; gy += st) for (let gx = -hr; gx <= hr; gx += st){
+    const x = hx + gx + st / 2, y = hy + gy + st / 2;
+    const inMoon = Math.hypot(x - mcx, y - mcy) < mr && Math.hypot(x - (mcx + mr * 0.48), y - (mcy - mr * 0.3)) > mr * 0.86;
+    if (inMoon) xs(x, y, '#e9b949');
+  }
+  const stars = [[0.42, -0.42], [0.55, 0.18], [0.12, -0.62]];
+  for (let i = 0; i < stars.length; i++){
+    const sx = hx + stars[i][0] * hr, sy = hy + stars[i][1] * hr;
+    xs(sx, sy, '#e8735a'); xs(sx - st, sy, '#e8735a'); xs(sx + st, sy, '#e8735a'); xs(sx, sy - st, '#e8735a'); xs(sx, sy + st, '#e8735a');
+  }
+  g.restore();
+  // the wooden hoop: two rings and a brass screw on top
+  g.lineWidth = 0.11 * U; g.strokeStyle = '#a8743f';
+  g.beginPath(); g.arc(hx, hy, hr + 0.03 * U, 0, TAU); g.stroke();
+  g.lineWidth = 0.03 * U; g.strokeStyle = 'rgba(255,220,170,.35)';
+  g.beginPath(); g.arc(hx, hy, hr + 0.05 * U, -2.6, -0.9); g.stroke();
+  g.strokeStyle = 'rgba(60,30,10,.45)';
+  g.beginPath(); g.arc(hx, hy, hr - 0.02 * U, 0, TAU); g.stroke();
+  g.fillStyle = '#c9a25a';
+  g.fillRect(hx - 0.07 * U, hy - hr - 0.12 * U, 0.14 * U, 0.1 * U);
+  // a loose coral thread
+  g.strokeStyle = '#e8735a'; g.lineWidth = 0.02 * U;
+  g.beginPath(); g.moveTo(hx + hr * 0.7, hy + hr * 0.7);
+  g.bezierCurveTo(hx + hr * 0.95, hy + hr * 1.1, hx + hr * 0.55, hy + hr * 1.3, hx + hr * 0.8, hy + hr * 1.6); g.stroke();
 }
 
 /* The basket bed: its back and its front are baked; what is tucked in it and
@@ -1613,6 +1744,9 @@ function drawWing(g, lift){
   wg.addColorStop(0, '#fffaf0'); wg.addColorStop(1, '#efe2c8');
   g.fillStyle = wg; g.fill();
   g.strokeStyle = 'rgba(170,135,95,.42)'; g.lineWidth = 0.022; g.stroke();
+  // the wing is a felt patch sewn on
+  g.save(); g.translate(0.33, -0.76); g.scale(0.86, 0.8); g.translate(-0.33, 0.76); wp(); g.restore();
+  stitch(g, 1, 'rgba(176,138,96,.6)', 0.02);
   g.strokeStyle = 'rgba(170,135,95,.3)'; g.lineWidth = 0.018; g.lineCap = 'round';
   g.beginPath();
   g.moveTo(0.62, -0.62); g.quadraticCurveTo(0.85, -0.6, 1.02, -0.5);
@@ -1654,11 +1788,14 @@ function renderGoose(time, breathe){
   sg = g.createRadialGradient(-1.12, -2.32, 0.02, -1.12, -2.32, 0.45);
   sg.addColorStop(0, 'rgba(255,255,255,.55)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = sg; g.fillRect(-2.4, -3, 4.4, 3.2);
+  feltOver(g, 0.55);
   g.globalCompositeOperation = 'source-over';
 
-  // a soft fold where the neck meets the body
+  // a soft fold where the neck meets the body, and the plush's seam along her belly
   g.strokeStyle = 'rgba(170,135,100,.28)'; g.lineWidth = 0.03; g.lineCap = 'round';
   g.beginPath(); g.moveTo(-1.16, -0.86); g.quadraticCurveTo(-0.96, -0.98, -0.7, -0.96); g.stroke();
+  g.beginPath(); g.moveTo(-0.9, -0.2); g.bezierCurveTo(-0.4, -0.1, 0.6, -0.1, 1.1, -0.32);
+  stitch(g, 1, 'rgba(176,138,96,.55)', 0.022);
 
   drawWing(g, goose.wing);
 
@@ -1808,6 +1945,8 @@ function drawWindow(progress, time){
   ctx.beginPath(); ctx.arc(w.cx, w.cy, w.r + 0.2 * U, -2.4, -0.6); ctx.stroke();
   ctx.lineWidth = 0.04 * U; ctx.strokeStyle = 'rgba(10,5,20,.5)';
   ctx.beginPath(); ctx.arc(w.cx, w.cy, w.r - 0.01 * U, 0, TAU); ctx.stroke();
+  ctx.beginPath(); ctx.arc(w.cx, w.cy, w.r + 0.1 * U, 0, TAU);
+  stitch(ctx, U, 'rgba(255,226,180,.45)', 0.022);
   // sill
   ctx.fillStyle = '#5c3b27';
   ctx.fillRect(w.cx - w.r * 0.72, w.cy + w.r + 0.12 * U, w.r * 1.44, 0.13 * U);
@@ -1997,7 +2136,7 @@ const Snd = {
 let state = 'title', sim = null, attract = null, paused = false;
 let acc = 0, lastFrame = 0;
 const botMem = { cool: 0 };
-const attractBot = botCareful(2.5);
+const attractBot = botCareful();
 const vis = {};                 // pillow id -> { t, fx, fy, landed, squash }
 const lastPos = {};             // pillow id -> where it was last drawn
 let lineSlide = 0, leaving = [], falling = [], flyers = [], parts = [], rings = [];
@@ -2015,8 +2154,10 @@ function slotPos(i, p, time){
   const x = slotXAt(i, lineSlide);
   const h = KIND[p ? p.kind : 'cushion'].h * L.U;
   const y = ropeY(x) + 0.1 * L.U + h / 2;
-  return { x: x, y: y, sw: REDUCED ? 0 : Math.sin(time * 1.3 + (p ? p.id : i)) * 0.035 + lineSlide * 0.12 };
+  const hush = REDUCED ? 0 : lineHush * Math.sin(time * 34 + i) * 0.14;
+  return { x: x, y: y, sw: REDUCED ? 0 : Math.sin(time * 1.3 + (p ? p.id : i)) * 0.035 + lineSlide * 0.12 + hush };
 }
+let lineHush = 0;
 
 /* Where each pillow on her back sits this frame, sway included. */
 function pileLayout(S, time, extra){
@@ -2083,6 +2224,10 @@ function onEvents(S, live){
         if (live) Snd.empty();
         goose.bob = 0.6;
         break;
+      case 'hush':
+        lineHush = 1;
+        if (live) Snd.empty();
+        break;
       case 'topple': {
         const fallen = e.a;
         const ghost = pileLayout(S, time, fallen);
@@ -2114,7 +2259,7 @@ function onEvents(S, live){
       case 'ring':
         rings.push({ k: e.a, t: 0 });
         ringsShown = e.a;
-        popIdx = pipsOf(S.pile) - e.a; popAt = time;
+        popIdx = e.a - 1; popAt = time;
         leanV += (e.a % 2 ? 1 : -1) * (0.7 + 0.35 * e.a) * (REDUCED ? 0.3 : 1);
         if (live) Snd.ring(e.a);
         break;
@@ -2157,9 +2302,12 @@ function drawLine(S, time){
   ctx.restore();
   for (let i = 0; i < leaving.length; i++){
     const lv = leaving[i];
-    const x = lv.x - easeOut(Math.min(1, lv.t / 0.35)) * 2.3 * U;
-    blitPillow(lv.p, x, lv.y, 0.1, 1, 1, Math.max(0, 1 - lv.t / 0.35));
+    const x = lv.x - easeOut(Math.min(1, lv.t / 0.22)) * 2.3 * U;
+    blitPillow(lv.p, x, lv.y, 0.1, 1, 1, Math.max(0, 1 - lv.t / 0.22));
   }
+  // while she yawns the line waits: pillows dim and can't be taken
+  const waiting = state === 'play' && S.yawn.on;
+  lineWait += ((waiting ? 1 : 0) - lineWait) * Math.min(1, (1 / 60) * 10);
   const slots = S.line.slots;
   for (let i = 2; i >= 0; i--){
     const p = slots[i];
@@ -2170,10 +2318,9 @@ function drawLine(S, time){
       const h = k.h * U;
       ctx.save();
       ctx.translate(sp.x, pegY); ctx.rotate(sp.sw); ctx.translate(-sp.x, -pegY);
-      const prev = i === 2;
-      const pulse = state === 'play' && firstRun && sim && sim.t < 6 && !prev ? 1 + 0.035 * Math.sin(time * 6) : 1;
-      if (prev) ctx.globalAlpha = 0.75;
-      blitPillow(p, sp.x, pegY + 0.1 * U + h / 2, 0, pulse * (prev ? 0.86 : 1), pulse * (prev ? 0.86 : 1));
+      const pulse = state === 'play' && firstRun && sim && sim.t < 6 ? 1 + 0.035 * Math.sin(time * 6) : 1;
+      ctx.globalAlpha = 1 - 0.45 * lineWait;
+      blitPillow(p, sp.x, pegY + 0.1 * U + h / 2, 0, pulse, pulse);
       ctx.restore();
       drawPeg(sp.x, pegY, sp.sw * 0.6);
     } else {
@@ -2181,12 +2328,13 @@ function drawLine(S, time){
     }
   }
 }
+let lineWait = 0;
 
 function drawPile(S, time, dt){
   const U = L.U;
   const lay = pileLayout(S, time);
   const y = S.yawn;
-  const atRisk = y.on && S.pile.length > 1 && lay.pips <= y.rings && y.rings < 3;
+  const atRisk = yawnTooBig(S);
   for (let i = 0; i < lay.items.length; i++){
     const it = lay.items[i], p = it.p, k = KIND[p.kind];
     let x = it.x, yy = it.y, rot = it.rot, sx = 1, sy = 1;
@@ -2232,15 +2380,26 @@ function drawPile(S, time, dt){
   return lay;
 }
 
-/* The pile's badge: its pot, and the rings it can still take. Each ring of a
-   yawn spends one; with none left (and the yawn not yet done) it goes red. */
+/* The pile's badge: its pot, and the rings it can take, one column each.
+   When she yawns a row of puffs appears under them, one per breath, and each
+   breath uses up the ring above its puff. A puff with no ring above it is red:
+   that breath will topple the pile, so tuck in before it comes. */
 let popAt = -9, popIdx = -1;
+function puffGlyph(x, y, r, col){
+  ctx.fillStyle = col;
+  ctx.beginPath();
+  ctx.arc(x - r * 0.55, y + r * 0.15, r * 0.55, 0, TAU);
+  ctx.arc(x + r * 0.55, y + r * 0.15, r * 0.55, 0, TAU);
+  ctx.arc(x, y - r * 0.2, r * 0.68, 0, TAU);
+  ctx.fill();
+}
 function drawBadge(S, lay, time){
   const U = L.U;
   if (!S.pile.length) return;
   const y = S.yawn;
-  const left = y.on ? Math.max(0, lay.pips - y.rings) : lay.pips;
-  const danger = y.on && left === 0 && y.rings < 3;
+  const spent = y.on ? y.rings : 0;
+  const left = Math.max(0, lay.pips - spent);
+  const danger = yawnTooBig(S);
   const topY = Math.min(lay.top, L.floorY - 1.3 * U) - 0.42 * U;
   const cx = lay.items.length ? lay.items[lay.items.length - 1].x : L.pileX;
   const pot = potOf(S.pile), mult = multOf(S.pile);
@@ -2251,16 +2410,28 @@ function drawBadge(S, lay, time){
   const label = String(pot);
   const tw = ctx.measureText(label).width;
   const mw = mult > 1 ? 0.62 * U : 0;
-  const pr = 0.15 * U, gap = 0.42 * U;
-  const bw = Math.max(tw + mw + 0.42 * U, 2 * gap + 2 * pr + 0.36 * U), bh = 1.14 * U;
+  const pr = 0.15 * U, gap = 0.46 * U;
+  const bw = Math.max(tw + mw + 0.42 * U, 2 * gap + 2 * pr + 0.4 * U);
+  const bh = y.on ? 1.66 * U : 1.14 * U;
   const bx = cx - bw / 2, by = topY + 0.33 * U - bh;
   const beat = danger ? 0.5 + 0.5 * Math.sin(time * 12) : 0;
   if (danger && !REDUCED){
     const s = 1 + 0.06 * beat;
     ctx.translate(cx, by + bh / 2); ctx.scale(s, s); ctx.translate(-cx, -by - bh / 2);
   }
-  ctx.fillStyle = danger ? 'rgba(' + Math.round(176 + 40 * beat) + ',46,74,.95)' : 'rgba(24,16,56,.72)';
+  ctx.fillStyle = danger ? 'rgba(' + Math.round(150 + 40 * beat) + ',40,70,.95)' : 'rgba(30,22,68,.9)';
   roundRect(ctx, bx, by, bw, bh, 0.24 * U); ctx.fill();
+  // a felt patch: grain, then a running stitch just inside the edge
+  ctx.save();
+  ctx.clip();
+  if (!feltMain) feltMain = ctx.createPattern(getFeltTile(), 'repeat');
+  const m = ctx.getTransform();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = feltMain; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(m);
+  ctx.restore();
+  roundRect(ctx, bx + 0.08 * U, by + 0.08 * U, bw - 0.16 * U, bh - 0.16 * U, 0.17 * U);
+  stitch(ctx, U, 'rgba(255,240,220,.5)', 0.022);
   const tx = cx - (mw ? mw / 2 : 0);
   ctx.fillStyle = '#fff6e4';
   ctx.fillText(label, tx, by + 0.34 * U);
@@ -2269,19 +2440,45 @@ function drawBadge(S, lay, time){
     ctx.font = '800 ' + Math.round(0.3 * U) + 'px "Baloo 2", system-ui, sans-serif';
     ctx.fillText('\u00d7' + mult, tx + tw / 2 + mw / 2, by + 0.35 * U);
   }
-  const ry = by + 0.8 * U;
-  for (let i = 0; i < 3; i++){
-    const has = i < left;
-    const col = has ? (left === 1 ? '#ffcf5a' : '#fff6e4') : danger ? 'rgba(255,246,228,.55)' : 'rgba(255,246,228,.3)';
-    ringGlyph(cx + (i - 1) * gap, ry, pr, has, col);
+  const ry = by + 0.8 * U, py = by + 1.3 * U;
+  for (let c = 0; c < 3; c++){
+    const x = cx + (c - 1) * gap;
+    const has = c < lay.pips && c >= spent;
+    const col = has ? (left === 1 && !y.on ? '#ffcf5a' : '#fff6e4') : 'rgba(255,246,228,.3)';
+    ringGlyph(x, ry, pr, has, col);
+    if (y.on && c < y.size && c >= spent){
+      const red = c >= lay.pips;
+      if (red){
+        const b = REDUCED ? 1 : 1 + 0.12 * Math.sin(time * 12);
+        puffGlyph(x, py, 0.2 * U * b, '#ff6f6f');
+      } else puffGlyph(x, py, 0.2 * U, '#eef0ff');
+    }
   }
-  // the ring a yawn just spent bursts
+  // the ring and puff a breath just used burst
   const pt = time - popAt;
   if (pt >= 0 && pt < 0.4 && popIdx >= 0 && popIdx < 3){
+    const x = cx + (popIdx - 1) * gap;
     ctx.globalAlpha = 1 - pt / 0.4;
     ctx.strokeStyle = '#fff6e4'; ctx.lineWidth = 0.05 * U;
-    ctx.beginPath(); ctx.arc(cx + (popIdx - 1) * gap, ry, pr * (1.1 + 2.2 * easeOut(pt / 0.4)), 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, ry, pr * (1.1 + 2.2 * easeOut(pt / 0.4)), 0, TAU); ctx.stroke();
+    ctx.beginPath(); ctx.arc(x, py, pr * (1.3 + 2.4 * easeOut(pt / 0.4)), 0, TAU); ctx.stroke();
   }
+  ctx.restore();
+}
+/* A red puff on the badge: ripples on the goose say "tap me". */
+function drawTuckCall(S, time){
+  if (!yawnTooBig(S)) return;
+  const U = L.U, x = L.gx + 0.35 * U, y = L.floorY - 0.85 * U;
+  ctx.save();
+  ctx.strokeStyle = '#ff8f7e'; ctx.lineCap = 'round';
+  for (let k = 0; k < 2; k++){
+    const u = REDUCED ? 0.5 : (time * 1.6 + k * 0.5) % 1;
+    ctx.globalAlpha = (1 - u) * 0.9;
+    ctx.lineWidth = 0.08 * U * (1 - u * 0.5);
+    ctx.beginPath(); ctx.ellipse(x, y, (0.35 + 0.9 * u) * U, (0.22 + 0.55 * u) * U, 0, 0, TAU); ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.fillStyle = '#ff8f7e';
+  ctx.beginPath(); ctx.arc(x, y, 0.13 * U, 0, TAU); ctx.fill();
   ctx.restore();
 }
 function roundRect(g, x, y, w, h, r){
@@ -2299,13 +2496,13 @@ function drawYawn(S, time, dt){
     const r = rings[i];
     r.t += dt;
     if (!S.yawn.on && r.fadeFrom == null) r.fadeFrom = r.t;
-    const a = r.fadeFrom == null ? 0.6 : 0.6 - (r.t - r.fadeFrom) * 1.5;
+    const a = r.fadeFrom == null ? 0.9 : 0.9 - (r.t - r.fadeFrom) * 2;
     if (a <= 0){ rings.splice(i, 1); continue; }
     const grow = easeOut(Math.min(1, r.t / 0.4));
     ctx.save();
     ctx.globalAlpha = a;
-    ctx.strokeStyle = '#eef0ff'; ctx.lineWidth = 0.05 * U; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(mx, my, (0.14 + 0.17 * r.k) * U * (0.6 + 0.4 * grow), Math.PI * 0.72, Math.PI * 1.28); ctx.stroke();
+    ctx.strokeStyle = '#eef0ff'; ctx.lineWidth = 0.08 * U; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(mx, my, (0.2 + 0.24 * r.k) * U * (0.6 + 0.4 * grow), Math.PI * 0.7, Math.PI * 1.3); ctx.stroke();
     ctx.restore();
   }
 }
@@ -2411,10 +2608,10 @@ function render(S, time, dt){
   breatheNow = 1 + (REDUCED ? 0 : 0.012 * Math.sin(time * 1.7));
   // her face follows the yawn
   const y = S.yawn;
-  const mouthT = y.on ? (y.t < K.RING_FIRST ? 0.18 : 0.22 + 0.2 * y.rings) : 0;
+  const mouthT = y.on ? (y.t < K.RING_FIRST ? 0.3 : 0.36 + 0.2 * y.rings) : 0;
   goose.mouth += (mouthT - goose.mouth) * Math.min(1, dt * (mouthT > goose.mouth ? 9 : 5));
   goose.droop += ((y.on ? 1 : 0) - goose.droop) * Math.min(1, dt * 6);
-  goose.tilt = -goose.mouth * 0.35;
+  goose.tilt = -goose.mouth * 0.5;
   goose.wing = Math.max(0, goose.wing - dt * 3);
   goose.bob = Math.max(0, goose.bob - dt * 3);
   goose.eyes = Math.max(0, goose.eyes - dt);
@@ -2428,6 +2625,7 @@ function render(S, time, dt){
   stepBodies(dt, time);
   drawYawn(S, time, dt);
   drawBadge(S, lay, time);
+  if (state === 'play') drawTuckCall(S, time);
   quiltPuff = Math.max(0, quiltPuff - dt * 2.5);
 
   // motes in the lamplight, and the odd z while she dozes between rounds
@@ -2443,6 +2641,7 @@ function render(S, time, dt){
 
   for (let i = leaving.length - 1; i >= 0; i--){ leaving[i].t += dt; if (leaving[i].t > 0.4) leaving.splice(i, 1); }
   lineSlide = Math.max(0, lineSlide - dt / 0.32);
+  lineHush = Math.max(0, lineHush - dt / 0.35);
 }
 
 /* ---------- the loop ---------- */
@@ -2528,7 +2727,7 @@ function teachLine(st){
   if (st.tucks === 0) return 'Tap the goose to tuck in!';
   if (st.lowStar > 0) return 'Stars are safest on top.';
   if (st.greedy >= 2 && st.greedy >= st.yawned) return 'One ring left? Tuck in!';
-  if (st.yawned >= 2) return 'Badge went red? Tuck in fast!';
+  if (st.yawned >= 2) return 'Red puff? Tap the goose!';
   if (st.small > st.tucks / 2) return 'Taller piles score more!';
   if (st.topples === 0) return 'No falls! Try one more pillow.';
   return 'Wide pillows go at the bottom.';
@@ -2585,14 +2784,29 @@ function drawEndPile(rec){
 }
 
 /* ---------- input ---------- */
+/* A tap takes a pillow only if it lands on (or just around) that pillow.
+   Taps that miss, or land on the pillow leaving the line, do nothing. */
 function hitSlot(x, y){
   const U = L.U, time = performance.now() / 1000;
+  let best = -1, bestD = 1e9;
   for (let s = 0; s < 2; s++){
     const p = sim.line.slots[s];
     if (!p) continue;
     const sp = slotPos(s, p, time), k = KIND[p.kind];
-    if (Math.abs(x - sp.x) < k.w * U / 2 + 0.25 * U && Math.abs(y - sp.y) < k.h * U / 2 + 0.35 * U) return s;
+    const dx = Math.abs(x - sp.x);
+    if (dx < k.w * U / 2 + 0.15 * U && y > ropeY(sp.x) - 0.45 * U && y < sp.y + k.h * U / 2 + 0.4 * U && dx < bestD){
+      best = s; bestD = dx;
+    }
   }
+  for (let i = 0; i < leaving.length; i++){
+    const lv = leaving[i];
+    const gx = lv.x - easeOut(Math.min(1, lv.t / 0.22)) * 2.3 * U;
+    if (lv.t < 0.22 && Math.abs(x - gx) < bestD) return -1;
+  }
+  return best;
+}
+function emptyPegAt(x){
+  for (let s = 0; s < 2; s++) if (!sim.line.slots[s] && Math.abs(x - L.slotX[s]) < 0.9 * L.U) return s;
   return -1;
 }
 function act(type, slot){
@@ -2610,7 +2824,7 @@ function press(e){
   const s = hitSlot(x, y);
   if (s >= 0){ act('take', s); return; }
   const band = ropeY(L.pileX) + 1.25 * L.U;
-  if (y < band){ act('take', x < (L.slotX[0] + L.slotX[1]) / 2 ? 0 : 1); return; }
+  if (y < band){ const e = emptyPegAt(x); if (e >= 0) act('take', e); return; }
   act('tuck');
 }
 cv.addEventListener('pointerdown', function(e){ e.preventDefault(); press(e); }, { passive: false });

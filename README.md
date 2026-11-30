@@ -688,14 +688,16 @@ its points for good. One round is 90 seconds, and **the moon crossing the round 
 and two for every moon cushion, so tall piles are worth far more than short ones — and tall piles are exactly the ones that fall.
 Three things make it a real decision rather than a reflex:
 
-- **The rings.** Above the pile a badge shows its pot and up to three rings: how big a yawn it can take. Each breath of a yawn
-  *spends* one of those rings on the badge itself (it bursts and empties), so the warning and the pile are read in one place.
-  When a yawn has spent every ring and is not finished, the badge turns red and the whole pile trembles: the next breath topples
-  it. Breaths come 0.85 s apart, long enough for a child who sees the red badge to tuck in. A pillow that would leave no rings at
-  all topples the pile as it lands — "I got greedy", never "that was unfair".
+- **The rings.** Above the pile a badge shows its pot and up to three rings: how big a yawn it can take. When she yawns, a row
+  of puffs appears under the rings straight away — one per breath — so the yawn's size is never a surprise. Each breath uses up the
+  ring above its puff. A puff with no ring above it is red, the pile trembles and coral ripples circle the goose: tuck in before
+  that breath. Breaths come 0.85 s apart, and while she yawns the line waits (taps on a pillow just make it wiggle), so the only
+  choices are tuck in or ride it out. A pillow that would leave no rings at all topples the pile as it lands — "I got greedy",
+  never "that was unfair".
 - **The pillows differ in kind.** A cushion is ordinary. A bolster is wide and low: a steady base, worth nothing extra. Star and
   moon cushions multiply the score but are narrow, so they are a weak point anywhere except the top. Only two pillows are in
-  reach, the next one is visible coming down the line, and the line moves on by itself, so waiting costs a pillow.
+  reach and the next one waits off-screen, so nothing on the line is half-shown and out of reach; a tap takes a pillow only if it
+  lands on it. The line moves on by itself, so waiting costs a pillow.
 - **The yawns change through the round.** The odds of a big yawn are fixed per phase and the same every round, so a child who
   plays a few rounds learns that early yawns are small and bedtime yawns are big.
 
@@ -721,10 +723,10 @@ six pillows in a row without a bolster.
 
 The simulation is pure and seeded, and `?test=1` plays a few thousand rounds with bots before printing PASS/FAIL. The bots
 include every fixed rule a child might settle into — tuck at 3, 4, 5, 6, 7 or 9 pillows, tuck at every yawn, never tuck — and
-a careful player who reads the rings. Over 240 seeds the careful player banks about **653** a round against **427** for the best
-fixed rule (tuck at five), **331** for tucking at every yawn and **47** for never tucking; it still topples about 8% of its
-piles; and both a more timid and a more reckless version of it score less — some risk pays, too much does not. A player who
-only reads the badge (tuck at one ring, tuck 0.8 s after it turns red) banks about **597**, 40% above the best fixed rule. The same tests
+a careful player who reads the rings. Over 240 seeds the careful player banks about **677** a round against **409** for the best
+fixed rule (tuck at five), **331** for tucking at every yawn, **164** for mashing and **53** for never tucking. A player who only
+reads the badge (tuck at one ring, tuck 0.8 s after a red puff) banks about **596** and never loses a pile to a yawn; one who
+takes 1.6 s to react still does. The same tests
 check that banked points never go down, that a topple keeps the weak layer and everything under it, that tucking in before the
 fatal ring is always safe, and the fairness and timing rules above.
 
@@ -742,6 +744,11 @@ she goes back to dozing. The end card leads with a drawing of the round's best p
 actually happened ("A star low in the pile is a weak spot. Stars are safest on top.").
 
 ### Built with
+
+**Art direction: a hand-stitched felt nursery at bedtime.** Everything soft is wool felt — a fibre texture baked once and laid
+over the walls, pillows, goose and badge — and seams are cream running stitches (wall panels, the window ring, her sewn-on wing
+and belly seam, the badge, the buttons). An embroidery hoop with a cross-stitched moon hangs on the wall. Coral thread marks the
+one thing to tap when it matters: the red puff, and the ripples around the goose.
 
 Plain canvas 2D and the Web Audio API. The attic — sloped beams, the round window with its night wood, floorboards, braided rug,
 shelf and lamplight — is baked once per resize. Each pillow kind and pattern is drawn once into a sprite (patterned fabric,
